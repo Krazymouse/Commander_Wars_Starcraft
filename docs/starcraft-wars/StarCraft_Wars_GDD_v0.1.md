@@ -1,6 +1,6 @@
 # StarCraft Wars — Game Design Document
 
-**Version:** 0.1 · **Date:** December 3, 2026 · **Status:** first playable build design baseline (not implemented or playtested)
+**Version:** 0.1 (revised) · **Date:** December 3, 2026 · **Status:** first playable build design baseline (not implemented or playtested)
 
 **Target:** Commander Wars add-on, inspired by StarCraft II Co-op commanders. This replaces the old standalone browser-game design as the active design baseline; it does not modify the old project or the native game.
 
@@ -34,7 +34,7 @@ Create a StarCraft-themed Advance Wars experience using Commander Wars' native t
 | Base modifiers | All units have 100% base attack and defense. Unit durability and matchup differences reside in the damage matrix, not an extra armor statistic. |
 | Indirect attacks | No counterattack when initiating an indirect attack, and indirect-only units never counterattack, even if attacked from adjacent tiles. |
 | Fixed damage | Psionic Storm and Orbital Strike ignore ordinary terrain and defense modifiers; nonlethal, minimum 1 HP. |
-| Repair and supply | Native eligible property healing and ammunition resupply; Reaver is excluded from normal ammo resupply. Medic adds active resupply. |
+| Repair and supply | Native eligible property healing and ammunition resupply, including Reaver Scarabs. Medic adds active resupply but cannot restore Scarabs. |
 | Fuel | No fuel logistics for StarCraft units. Implement effectively unlimited hidden native fuel so movement remains functional. Do not alter native units' fuel system. |
 | Energy | Separate scripted resource, described in section 6; not native fuel or ammo. |
 | Fog | Native fog of war and visibility, with explicit exceptions for area abilities and Observer stealth. |
@@ -94,7 +94,7 @@ All prices and current movement assignments are the balance baseline. Range, vis
 | High Templar | 8,000 | Mech | 2 | 2 | — | — | — | Yes |
 | Phoenix | 14,000 | Air | 8 | 3 | 1 | ∞ | A | No |
 | Immortal | 10,000 | Walker | 4 | 2 | 1 | ∞ | G | No |
-| Reaver | 13,000 | Treads | 3 | 2 | 2–3 | 3 | G | No |
+| Reaver | 13,000 | Treads | 3 | 2 | 2–3 | 2 | G | No |
 | Archon | 16,000 | Mech | 5 | 2 | 1 | ∞ | G+A | No |
 | Arbiter | 20,000 | Air | 5 | 3 | 1 | ∞ | G+A | No |
 | Tempest | 22,000 | Air | 2 | 3 | 2–4 | ∞ | G+A | No |
@@ -110,10 +110,9 @@ Default purchase form: Fighter. Fighter attacks air; Assault attacks ground. Bot
 | Action | Effect |
 |---|---|
 | Land | Move in Fighter form, land on valid ground, end action. |
-| Land and Attack | Move in Fighter form, land on valid ground and attack an adjacent ground target using Assault damage, ammo and normal ground counterattack rules; ends action. |
 | Take Off | Move in Assault form, transform into Fighter; ends action, no air attack that turn. |
 
-Only Fighter is purchased. No attack before transformation followed by an additional attack. Preserve HP and shared remaining ammo exactly.
+Only Fighter is purchased. Land and Take Off are standard actions; neither allows another attack or movement after transformation. Preserve HP and shared remaining ammo exactly.
 
 ### 5.2 Siege Tank transformation
 
@@ -121,7 +120,7 @@ Default Tank form is a direct-fire ground vehicle. It may move and then Siege, t
 
 ### 5.3 Reaver Scarabs
 
-Reaver starts with 3 Scarabs; maximum 3. It may move and fire indirectly (range 2–3), consuming one Scarab per conventional attack. No conventional counterattacks and no splash damage. **Create Scarab** restores one ammo for 250 funds, consumes the action, and may follow movement. Disabled when full or funds are insufficient. Property resupply and Medic Resupply cannot restore Scarabs. The unit retains normal eligible property healing.
+Reaver starts with 2 Scarabs; maximum 2. It may move and fire indirectly (range 2–3), consuming one Scarab per conventional attack. No conventional counterattacks and no splash damage. **Create Scarab** restores one ammo for 250 funds, consumes the action, and may follow movement. Disabled when full or funds are insufficient. Eligible properties restore Scarabs normally and retain normal healing. Medic Resupply remains excluded. Cargo refill behavior is not newly specified.
 
 ### 5.4 Observer stealth
 
@@ -166,17 +165,17 @@ Both are free of funds cost, manual, and consume action. Do not heal mechanical 
 
 ## 7. Commanders and powers
 
-No day-to-day modifiers for either commander. Native power charge and normal power bonuses remain active. Powers are not energy abilities. Charge thresholds use native star semantics; verify charge accrual and funds-to-charge mapping in-game rather than importing the old browser game's charge formula.
+No day-to-day modifiers for either commander. All CO powers activate automatically, using the native one-click power workflow with no manual targeting. Native power charge and normal power bonuses remain active. Powers are not energy abilities. Charge thresholds use native star semantics; verify charge accrual and funds-to-charge mapping in-game rather than importing the old browser game's charge formula.
 
 ### 7.1 Raynor
 
 **CO Power: Stimpack — 4 stars.** Refresh owned Marines, Firebats and Marauders at the cost of 2 HP each. Units with 2 HP or less are skipped entirely. Eligible already-acted units can act again; new units may be refreshed; double capture is intentionally allowed. Standard native power modifiers apply. No Medic or vehicle refresh.
 
-**Super CO Power: Orbital Command — 6 stars.** Automatically scan a 3×3 area with the highest enemy army value; no player choice of scan center. After the scan, manually choose a visible deployment center. Spawn up to five free permanent Marines, one per tile in a five-tile cross (center and four orthogonal neighbors). Skip occupied or impassable tiles. Spawned Marines are immediately ready to act. Exact scan scoring, tie-breaking, legal centers and visibility timing need a deterministic implementation specification; no additional free spawns or alternative scan choice assumed.
+**Super CO Power: Orbital Command — 6 stars.** Automatically spawn one free, permanent, full-HP Marine belonging to the activating Raynor on every empty controlled Factory on the entire map, including owned, allied and enemy Factories. Neutral or occupied Factories spawn nothing. Airports and Harbours do not qualify. All successfully spawned Marines are immediately ready to move and act. Raynor gains **1,000 funds per Marine actually spawned**; failed spawns grant no funds. No five-Marine cap, no scan, and no manual targeting. Factory ownership is unchanged until captured normally. Verify native unit-limit behavior rather than silently bypassing it.
 
 ### 7.2 Artanis
 
-**CO Power: Orbital Strike — 6 stars.** Three independently targeted five-tile crosses (center plus four orthogonal neighbors), each dealing fixed 3 HP damage to all units in the area, including allied and own units. Nonlethal, ignores terrain and ordinary defense, may target anywhere including fog. Overlapping strikes are intentional: up to 9 HP removed from a healthy unit. Standard native power modifiers apply.
+**CO Power: Orbital Strike — 6 stars.** Automatically target enemy concentrations using native meteor/missile-style targeting; no manual targeting. Retain three five-tile crosses (center plus four orthogonal neighbors), each dealing fixed 3 HP damage to all units in the area, including allies and own units, nonlethal and ignoring terrain and ordinary defense. Can affect units in fog. Overlap remains allowed, up to 9 HP removed from a healthy unit. Standard native power modifiers apply. Exact targeting priorities and whether selection is recalculated after each impact remain open; Rachel-style targeting is a proposal, not yet approved.
 
 **Super CO Power: Shield Overcharge — 8 stars.** Owned and allied units gain +30 percentage points of regular defense until the start of Artanis's next turn. This is additional to standard native power bonuses, not terrain stars or a separate HP shield. Verify alliance handling, power expiration and interaction with native modifiers.
 
@@ -267,7 +266,7 @@ All conventional damage values below reflect the latest approved revisions. Rows
 ## 9. UI, presentation and assets
 
 - Preserve Commander Wars' menus, unit purchasing, movement selection, native terrain/map tiles and general UI. Add custom actions and descriptions with costs, targeting and effects; no new independent gameplay interface unless required.
-- Show custom units' ammo and spellcaster energy clearly; avoid exposing misleading fuel values. Ability menus must disable invalid actions and distinguish Land, Land and Attack, Take Off, Siege, Un-Siege, Create Scarab, Heal, Resupply, Psionic Storm, Recall and Stasis Field.
+- Show custom units' ammo and spellcaster energy clearly; avoid exposing misleading fuel values. Ability menus must disable invalid actions and distinguish Land, Take Off, Siege, Un-Siege, Create Scarab, Heal, Resupply, Psionic Storm, Recall and Stasis Field.
 - Use native placeholder sprites/effects first. Later use custom StarCraft-themed map sprites, directional movement animations, commander portraits, ability icons, soundtracks, then detailed battle animations.
 - Use the extracted installed-version resources as the implementation and art reference, especially `resources/scripts/units/`, `weapons/`, `actions/`, `cos/`, `movementtables/`, and `resources/images/units/`, `battleanimations/`, `colortables/`, `animations/` (paths relative to extractedResources). Match existing sprite XML definitions and team-color palette/mask pipeline. Do not redistribute the complete extracted resources archive or assume rights to Blizzard assets.
 - Native commander music can be integrated later, using existing music-loading conventions after verification.
@@ -279,9 +278,9 @@ This is a design baseline, not evidence that custom scripts already work. The in
 1. Set up an isolated add-on with custom commander/unit/weapon IDs and native placeholders. Confirm native coexistence and load order. Implement roster-restricted factory/airport menus and both commanders with no day-to-day modifier.
 2. Populate unit stats and all damage values from the matrix, including separate form IDs, prohibited targets and unarmed units. Test native damage, counterattacks and purchase eligibility.
 3. Implement Walker, effectively unlimited hidden fuel, spellcaster energy storage and turn regeneration. Test every terrain variant and native movement restrictions.
-4. Implement Viking and Siege Tank transformations, including Land and Attack, preserving HP/ammo/action status. Verify movement paths, legal terrain, attack selection and counterattacks after conversion.
+4. Implement standard-action Viking and Siege Tank transformations, preserving HP/ammo/action status. Verify movement paths, legal terrain and no attack or extra movement after conversion.
 5. Implement Medic actions, Reaver manufacturing, Observer stealth, mobile indirect fire, Psionic Storm, Recall and paralysis. Reuse native actions where feasible.
-6. Implement CO powers, especially multi-stage targeting and deterministic Orbital Command scan. Validate charge, refresh, double capture, overlapping damage, ally protection and turn expiration.
+6. Implement automatic CO powers using native activation; validate charge, refresh, double capture, factory spawning and funds, automated strike targeting, ally protection and turn expiration.
 7. Test multiplayer synchronization, saves/reloads, fog and allied interactions before replacing placeholder art. Trusted-group multiplayer does not remove the need for deterministic state transitions.
 
 ### Acceptance tests
@@ -290,22 +289,22 @@ This is a design baseline, not evidence that custom scripts already work. The in
 |---|---|
 | Matrix | Every allowed attacker/target pair matches its base value; prohibited attacks cannot be selected. No vanilla weapon values modified. |
 | Movement | Walker traverses forests at 1 MP, cannot enter mountains or water, uses bridges; Vulture MP 6, Dragoon MP 4, Tempest MP 2. |
-| Transformations | Correct default purchase forms; HP and ammo persist; no extra movement/actions; Viking lands before ground attack. |
+| Transformations | Correct default purchase forms; HP and ammo persist; no extra movement/actions; All transformations consume the action; no combined transformation and attack. |
 | Indirect fire | Siege form stationary; Reaver/Tempest move and fire; none of the three counterattack, including adjacency. |
-| Logistics | Fuel never restricts custom unit movement in ordinary play. Property ammo supply works except Reaver. Medic resupplies conventional ammo without energy refill or non-infantry healing. |
+| Logistics | Fuel never restricts custom unit movement in ordinary play. Eligible property ammo supply includes Reaver, whose cap is 2 Scarabs. Medic resupplies conventional ammo without energy refill or non-infantry healing. |
 | Energy | Start 50, +10 per owner turn, cap 100; ability costs exact; invalid actions do not drain energy. Test persistence on save/load and cargo. |
 | Recall | Global owned target; capacity 2; disallow other Arbiters; preserve cargo HP/ammo/state; cargo lost on destruction; standard unloading. |
 | Paralysis | Single target misses next normal turn of actions but can counterattack and take damage; correct duration in team games. |
 | Observer | Revealed by orthogonally adjacent enemies, not diagonals; hides again; test fog on/off. |
 | Storm / Strike | Cross coverage, friendly fire, hidden target damage, nonlethality and correct overlap. |
-| CO powers | Stim skips ≤2 HP, refreshes valid infantry incl. newly built, permits double capture; Orbital Command deterministic scan and ready Marines; Shield Overcharge regular defense and correct expiry. |
+| CO powers | Stim skips ≤2 HP, refreshes valid infantry incl. newly built, permits double capture; Orbital Command spawns ready full-HP Marines on empty controlled Factories, awards 1,000 funds per successful spawn, skips neutral and occupied Factories; Shield Overcharge regular defense and correct expiry. |
 | Multiplayer | Both players see identical results for transformations, cargo, fog, energy, powers, and saves; no accidental vanilla unit edits. |
 
 ## 11. Balance baseline and playtesting
 
 The approved damage table and current unit costs are locked as the first-playtest baseline, not a claim of competitive balance. Do not automatically apply earlier audit suggestions.
 
-Watch Marine spam and early capture snowballing; Dragoon value and forest traversal; Vulture harassment; Banshee viability at 12,000; Tempest mobile anti-air artillery at 2 movement; Arbiter survivability and energy economy; Orbital Strike overlap at 6 stars. Test small urban, forest/mountain, river-heavy, open artillery, airport-heavy, high-income, fog and team maps. Swap factions/starting positions. Record purchases, first captures, funds, trades, power timings, ability uses and match outcomes. No automatic nerfs until playtesting supports them.
+Watch Marine spam and early capture snowballing; Dragoon value and forest traversal; Vulture harassment; Banshee viability at 12,000; Tempest mobile anti-air artillery at 2 movement; Arbiter survivability and energy economy; Orbital Strike overlap at 6 stars; Orbital Command's uncapped Factory scaling, immediate captures and funds generation at 6 stars. Test small urban, forest/mountain, river-heavy, open artillery, airport-heavy, high-income, fog and team maps. Swap factions/starting positions. Record purchases, first captures, funds, trades, power timings, ability uses and match outcomes. No automatic nerfs until playtesting supports them.
 
 ## 12. Decision log and remaining implementation questions
 
@@ -323,7 +322,11 @@ Watch Marine spam and early capture snowballing; Dragoon value and forest traver
 | Immortal damage | Archon 40%, not the earlier 49% entry. |
 | Arbiter incoming | Marine 40%, Viking Fighter 110%, Battlecruiser 90%; vulnerability intentional. |
 | Medic | 5,000; infantry-only Heal; active Resupply 25 energy. |
-| Orbital Strike | 6 stars. |
+| Viking transformation | Standard Land/Take Off only; combined attack removed. |
+| Reaver ammunition | 2 starting/max Scarabs; normal eligible property resupply. |
+| CO power targeting | All automatic; no manual targeting. |
+| Orbital Command | 6 stars; full-HP ready Marine on every empty controlled Factory and 1,000 funds per successful spawn, no cap or scan. |
+| Orbital Strike | 6 stars; automatic enemy-concentration targeting; exact priorities pending. |
 | Research | Deferred until after slice; future design intent: player-specific permanent nonrepeatable funds purchases via relevant structures' purchase menus. Details pending. |
 | Unit classifications | Withdrawn; no biological/mechanical/psionic framework. |
 
@@ -333,9 +336,9 @@ Watch Marine spam and early capture snowballing; Dragoon value and forest traver
 - Exact Walker edge terrain mapping; native stealth adjacency and fog-off behavior; effectively unlimited fuel and energy UI presentation.
 - Cargo energy timing and native unload action rules; prevent Recall nesting with native transports if mixed-roster matches become supported.
 - Targeting/validation of multi-step actions; paralysis persistence across turn reset; save/load and multiplayer determinism.
-- Orbital Command scan scoring/tie-breaks and visible deployment timing; actual native power charge scale and allied defense modifiers.
+- Orbital Strike automatic targeting priorities and impact sequencing; actual native charge scale; allied Shield Overcharge remains approved unless explicitly changed. Native power mode expires at caster's next turn; ally handling needs verification.
 - Placeholder asset mapping, custom art and music, distribution rights, and implementation testing remain open.
 
 ### Consolidation notes
 
-Compiled from the design decisions in the StarCraft Wars project conversation, not the retired browser-game GDD. Latest explicit revisions take precedence; approvals of entire rows preserve all unmentioned values. The last full Reaver proposal (130 Marine / 105 Firebat / 55 Immortal / 135 Reaver, etc.) was used because it is the version explicitly followed by approval. Earlier draft tables were not silently averaged. Movement, vision and other carried-forward baseline values are not all separately voted on; they are the working statistics used in the approved roster reviews. The matrix is structurally checked for 21×21 dimensions, exact targeting coverage and three all-prohibited unarmed rows; this does not establish in-engine correctness. No code or repository changes have been made.
+Compiled from the design decisions in the StarCraft Wars project conversation, not the retired browser-game GDD. Latest explicit revisions take precedence; approvals of entire rows preserve all unmentioned values. The last full Reaver proposal (130 Marine / 105 Firebat / 55 Immortal / 135 Reaver, etc.) was used because it is the version explicitly followed by approval. Earlier draft tables were not silently averaged. Movement, vision and other carried-forward baseline values are not all separately voted on; they are the working statistics used in the approved roster reviews. The matrix is structurally checked for 21×21 dimensions, exact targeting coverage and three all-prohibited unarmed rows; this does not establish in-engine correctness. No gameplay code has been implemented. This document is maintained in the development branch.
