@@ -175,9 +175,9 @@ No day-to-day modifiers for either commander. All CO powers activate automatical
 
 ### 7.2 Artanis
 
-**CO Power: Orbital Strike — 6 stars.** Automatically target enemy concentrations using native meteor/missile-style targeting; no manual targeting. Retain three five-tile crosses (center plus four orthogonal neighbors), each dealing fixed 3 HP damage to all units in the area, including allies and own units, nonlethal and ignoring terrain and ordinary defense. Can affect units in fog. Overlap remains allowed, up to 9 HP removed from a healthy unit. Standard native power modifiers apply. Exact targeting priorities and whether selection is recalculated after each impact remain open; Rachel-style targeting is a proposal, not yet approved.
+**CO Power: Orbital Strike — 6 stars.** Automatically launch three strikes using Rachel's native missile targeting system, in order: `RocketTarget_HpLowMoney` (HP damage weighted toward inexpensive units), `RocketTarget_HpHighMoney` (HP damage weighted toward more expensive units), and `RocketTarget_Money` (funds-value damage). Select all three centers at activation before applying any impact, as Rachel does; use native friendly-unit scoring penalty (1.2) and native tie selection, with synchronized RNG verified in multiplayer. Each strike affects a five-tile cross (radius 1, center plus four orthogonal neighbors), deals fixed 3 HP damage to all units in the area including allies and own units, ignores terrain and ordinary defense, and is nonlethal (minimum 1 HP under the GDD). Hidden units can be hit. Overlap is allowed, up to 9 HP removed from a healthy unit. Standard native power modifiers apply. No manual targeting. Native source scores inexpensive/expensive unit HP rather than literally filtering infantry/all unit HP; this is the intended reuse of Rachel's system, not a separate custom scoring algorithm.
 
-**Super CO Power: Shield Overcharge — 8 stars.** Owned and allied units gain +30 percentage points of regular defense until the start of Artanis's next turn. This is additional to standard native power bonuses, not terrain stars or a separate HP shield. Verify alliance handling, power expiration and interaction with native modifiers.
+**Super CO Power: Shield Overcharge — 8 stars.** Artanis's owned units only gain +30 percentage points of regular defense until the start of Artanis's next turn, including all intervening enemy turns. Allied units receive no bonus. This is additional to standard native power bonuses, not terrain stars or a separate HP shield. Implement through native CO power-mode defense modifiers; verify expiry and stacking.
 
 ## 8. Complete damage matrix
 
@@ -280,7 +280,7 @@ This is a design baseline, not evidence that custom scripts already work. The in
 3. Implement Walker, effectively unlimited hidden fuel, spellcaster energy storage and turn regeneration. Test every terrain variant and native movement restrictions.
 4. Implement standard-action Viking and Siege Tank transformations, preserving HP/ammo/action status. Verify movement paths, legal terrain and no attack or extra movement after conversion.
 5. Implement Medic actions, Reaver manufacturing, Observer stealth, mobile indirect fire, Psionic Storm, Recall and paralysis. Reuse native actions where feasible.
-6. Implement automatic CO powers using native activation; validate charge, refresh, double capture, factory spawning and funds, automated strike targeting, ally protection and turn expiration.
+6. Implement automatic CO powers using native activation; validate charge, refresh, double capture, factory spawning and funds, Rachel-style automatic strike targeting, owned-only defense and turn expiration.
 7. Test multiplayer synchronization, saves/reloads, fog and allied interactions before replacing placeholder art. Trusted-group multiplayer does not remove the need for deterministic state transitions.
 
 ### Acceptance tests
@@ -297,7 +297,7 @@ This is a design baseline, not evidence that custom scripts already work. The in
 | Paralysis | Single target misses next normal turn of actions but can counterattack and take damage; correct duration in team games. |
 | Observer | Revealed by orthogonally adjacent enemies, not diagonals; hides again; test fog on/off. |
 | Storm / Strike | Cross coverage, friendly fire, hidden target damage, nonlethality and correct overlap. |
-| CO powers | Stim skips ≤2 HP, refreshes valid infantry incl. newly built, permits double capture; Orbital Command spawns ready full-HP Marines on empty controlled Factories, awards 1,000 funds per successful spawn, skips neutral and occupied Factories; Shield Overcharge regular defense and correct expiry. |
+| CO powers | Stim skips ≤2 HP, refreshes valid infantry incl. newly built, permits double capture; Orbital Command spawns ready full-HP Marines on empty controlled Factories, awards 1,000 funds per successful spawn, skips neutral and occupied Factories; Orbital Strike chooses three Rachel-style centers before impacts and uses radius 1 with overlap and nonlethality; Shield Overcharge gives owned units +30 regular defense, no bonus to allies, and expires at Artanis's next turn. |
 | Multiplayer | Both players see identical results for transformations, cargo, fog, energy, powers, and saves; no accidental vanilla unit edits. |
 
 ## 11. Balance baseline and playtesting
@@ -326,7 +326,8 @@ Watch Marine spam and early capture snowballing; Dragoon value and forest traver
 | Reaver ammunition | 2 starting/max Scarabs; normal eligible property resupply. |
 | CO power targeting | All automatic; no manual targeting. |
 | Orbital Command | 6 stars; full-HP ready Marine on every empty controlled Factory and 1,000 funds per successful spawn, no cap or scan. |
-| Orbital Strike | 6 stars; automatic enemy-concentration targeting; exact priorities pending. |
+| Orbital Strike | 6 stars; Rachel's native three targeting modes (low-cost HP, high-cost HP, funds damage); centers selected at activation; radius 1, 3 HP each. |
+| Shield Overcharge | 8 stars; owned units only gain +30 regular defense until Artanis's next turn; no allied protection. |
 | Research | Deferred until after slice; future design intent: player-specific permanent nonrepeatable funds purchases via relevant structures' purchase menus. Details pending. |
 | Unit classifications | Withdrawn; no biological/mechanical/psionic framework. |
 
@@ -336,7 +337,7 @@ Watch Marine spam and early capture snowballing; Dragoon value and forest traver
 - Exact Walker edge terrain mapping; native stealth adjacency and fog-off behavior; effectively unlimited fuel and energy UI presentation.
 - Cargo energy timing and native unload action rules; prevent Recall nesting with native transports if mixed-roster matches become supported.
 - Targeting/validation of multi-step actions; paralysis persistence across turn reset; save/load and multiplayer determinism.
-- Orbital Strike automatic targeting priorities and impact sequencing; actual native charge scale; allied Shield Overcharge remains approved unless explicitly changed. Native power mode expires at caster's next turn; ally handling needs verification.
+- Verify native charge scale, synchronized rocket target tie selection, and power-mode defense stacking/expiration. The targeting algorithm and owned-only Shield Overcharge scope are settled.
 - Placeholder asset mapping, custom art and music, distribution rights, and implementation testing remain open.
 
 ### Consolidation notes
