@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<resources>
+    <set path="resources/images/co/os" />
+    <atlas linearFilter="false">
+        <image id="co_sc_raynor+face" file="co_andy+face.png" cols="3" />
+        <image id="co_sc_raynor+info" file="co_andy+info.png" />
+        <image id="co_sc_raynor+mini" file="co_andy+mini.png" />
+        <image id="co_sc_raynor+nrm" file="co_andy+nrm.png" />
+    </atlas>
+</resources>

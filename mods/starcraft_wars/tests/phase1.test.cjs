@@ -1,0 +1,163 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const vm = require("node:vm");
+
+const mod = path.resolve(__dirname, "..");
+const repo = process.env.STARCRAFT_WARS_SOURCE || path.resolve(mod, "../..");
+const context = vm.createContext({
+    ACTION: {},
+    WEAPON: {},
+    GameEnums: { UnitType_Infantry: 4, WeaponType_Direct: 0, Recoloring_Matrix: 1, Recoloring_None: 0 },
+    Qt: { point: (x, y) => ({ x, y }) },
+    qsTr: (text) => text,
+});
+
+function load(root, ...files)
+{
+    for (const file of files)
+    {
+        vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
+    }
+}
+
+load(path.join(repo, "resources/scripts"),
+    "general/global.js", "general/co.js", "general/unit.js",
+    "general/battleanimation.js", "units/infantry.js", "battleanimations/BATTLEANIMATION_INFANTRY.js",
+    "actions/ACTION_ACTIVATE_POWER_CO_0.js", "actions/ACTION_ACTIVATE_SUPERPOWER_CO_0.js",
+    "actions/ACTION_ACTIVATE_TAGPOWER.js");
+load(path.join(mod, "scripts"),
+    "cos/co_sc_raynor.js", "units/sc_marine.js", "weapons/weapon_sc_marine.js",
+    "battleanimations/battleanimation_sc_marine.js");
+
+const { CO_SC_RAYNOR: raynor, SC_MARINE: marine, WEAPON_SC_MARINE: weapon, GameEnums } = context;
+
+test("Marine uses native infantry movement, capture, direct fire and unlimited ammo settings", () =>
+{
+    const values = {};
+    const unit = {
+        getMaxFuel: () => values.MaxFuel,
+    };
+    for (const name of ["MaxAmmo1", "Weapon1ID", "Ammo1", "MaxAmmo2", "Weapon2ID", "Ammo2",
+        "MaxFuel", "Fuel", "BaseMovementPoints", "Vision", "MinRange", "MaxRange"])
+    {
+        unit["set" + name] = (value) => { values[name] = value; };
+    }
+
+    marine.init(unit);
+    assert.deepEqual(values, {
+        MaxAmmo1: -1, Weapon1ID: "WEAPON_SC_MARINE", Ammo1: -1,
+        MaxAmmo2: 0, Weapon2ID: "", Ammo2: 0, MaxFuel: 99, Fuel: 99,
+        BaseMovementPoints: 3, Vision: 2, MinRange: 1, MaxRange: 1,
+    });
+    unit.setFuel(1);
+    marine.startOfTurn(unit);
+    assert.equal(values.Fuel, values.MaxFuel);
+    assert.equal(marine.getBaseCost(), 1000);
+    assert.equal(marine.getMovementType(), "MOVE_FEET");
+    assert.equal(marine.getUnitType(), GameEnums.UnitType_Infantry);
+    assert.equal(marine.getTypeOfWeapon1(), GameEnums.WeaponType_Direct);
+    assert.equal(marine.canMoveAndFire(), true);
+    assert.ok(marine.actionList.includes("ACTION_CAPTURE"));
+    assert.ok(marine.actionList.includes("ACTION_FIRE"));
+});
+
+test("Marine rifle matches all 21 approved entries and rejects unknown targets", () =>
+{
+    const csv = fs.readFileSync(path.join(repo,
+        "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v0.1.csv"), "utf8");
+    const [header, marineRow] = csv.trim().split(/\r?\n/);
+    const columns = header.split(",").slice(1);
+    const [attacker, ...values] = marineRow.split(",");
+    assert.equal(attacker, "Marine");
+    assert.equal(columns.length, 21);
+    assert.equal(values.length, columns.length);
+    assert.equal(Object.keys(weapon.damageTable).length, columns.length);
+    for (const [index, name] of columns.entries())
+    {
+        const id = "SC_" + name.toUpperCase().replace(/[()]/g, "").replaceAll(" ", "_");
+        assert.equal(weapon.getBaseDamage({ getUnitDamageID: () => id }), Number(values[index]), name);
+    }
+    for (const id of ["INFANTRY", "FIGHTER", "UNKNOWN"])
+    {
+        assert.equal(weapon.getBaseDamage({ getUnitDamageID: () => id, getUnitDamage: () => 100 }), -1);
+    }
+});
+
+test("Raynor's roster survives native add, remove and allow-list precedence", () =>
+{
+    const enabled = ["INFANTRY", "FIGHTER", "LANDER", "ZCOUNIT_REPAIR_TANK", "SC_MARINE"];
+    const building = (id, buildList = enabled) => ({
+        getBuildingID: () => id,
+        getOwner: () => ({ getBuildList: () => buildList }),
+    });
+    // Mirrors Building::getConstructionList for scripts without map side effects.
+    const construction = (base, changes, allowed = enabled, coUnits = true) =>
+    {
+        const additions = changes.filter((id) => !id.startsWith("-"));
+        const removals = changes.filter((id) => id.startsWith("-")).map((id) => id.slice(1));
+        return [...new Set([...base, ...additions])].filter((id) =>
+            !removals.includes(id) && allowed.includes(id) &&
+            (id !== "SC_MARINE" || !marine.getCOSpecificUnit() || coUnits));
+    };
+
+    const factory = raynor.getCOUnits(null, building("FACTORY"));
+    assert.deepEqual(construction(["INFANTRY"], factory), ["SC_MARINE"]);
+    assert.deepEqual(construction(["INFANTRY"], [...factory, "ZCOUNIT_REPAIR_TANK"]), ["SC_MARINE"]);
+    assert.deepEqual(construction(["INFANTRY"], []), ["INFANTRY"]);
+    assert.deepEqual(construction(["INFANTRY"], factory, enabled, false), []);
+    assert.deepEqual(construction(["INFANTRY"], factory, ["INFANTRY"]), []);
+    for (const id of ["AIRPORT", "HARBOUR", "AMPHIBIOUSFACTORY", "TEMPORARY_AIRPORT",
+        "TEMPORARY_HARBOUR", "HQ", "TOWN", "FIELD_BASE"])
+    {
+        const changes = raynor.getCOUnits(null, building(id));
+        assert.deepEqual(construction(["INFANTRY", "FIGHTER", "LANDER"],
+            [...changes, "ZCOUNIT_REPAIR_TANK", "SC_MARINE"]), [], id);
+    }
+});
+
+test("Raynor retains a 4+2 star meter with no combat charge or implementation for either power", () =>
+{
+    const co = {
+        stars: 0,
+        setPowerStars(value) { this.normal = value; },
+        setSuperpowerStars(value) { this.extra = value; },
+        setPowerFilled(value) { this.stars = value; },
+        canUsePower() { return this.stars >= this.normal; },
+        canUseSuperpower() { return this.stars >= this.normal + this.extra; },
+    };
+    raynor.init(co);
+    assert.equal(co.normal, 4);
+    assert.equal(co.normal + co.extra, 6);
+    raynor.gainPowerstar(co, 100000, 0, 0, 100, true, false);
+    assert.equal(co.stars, 0);
+    const map = { getCurrentPlayer: () => ({ getCO: (slot) => slot === 0 ? co : { canUseSuperpower: () => true } }) };
+    assert.equal(context.ACTION_ACTIVATE_POWER_CO_0.canBePerformed(null, map), false);
+    assert.equal(context.ACTION_ACTIVATE_SUPERPOWER_CO_0.canBePerformed(null, map), false);
+    assert.equal(context.ACTION_ACTIVATE_TAGPOWER.canBePerformed(null, map), false);
+    assert.equal(raynor.activatePower, context.CO.activatePower);
+    assert.equal(raynor.activateSuperpower, context.CO.activateSuperpower);
+});
+
+test("Native infantry map and battle sprites are reused through the Marine ID", () =>
+{
+    const sprites = [];
+    const unit = {
+        getOwner: () => ({ getArmy: () => "OS" }),
+        loadSpriteV2: (id) => sprites.push(id),
+    };
+    const walk = {
+        loadSpriteV2: (id) => sprites.push(id),
+        setSound: (sound) => assert.equal(sound, "movewalk.wav"),
+    };
+    context.GameAnimationFactory = { createWalkingAnimation: () => walk };
+    marine.loadSprites(unit);
+    assert.deepEqual(sprites, ["infantry+os+mask", "infantry+os"]);
+    sprites.length = 0;
+    assert.equal(marine.doWalkingAnimation({ getTargetUnit: () => unit }, {}), walk);
+    assert.deepEqual(sprites, ["infantry+os+walk+mask", "infantry+os+walk"]);
+    assert.equal(context.BATTLEANIMATION_SC_MARINE.loadFireAnimation,
+        context.BATTLEANIMATION_INFANTRY.loadFireAnimation);
+    assert.equal(typeof context.BATTLEANIMATION_SC_MARINE.loadFireAnimation, "function");
+});

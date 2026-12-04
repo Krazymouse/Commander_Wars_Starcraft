@@ -1,0 +1,8 @@
+name=StarCraft Wars
+description=Phase 1 prototype with Raynor and the Marine.
+version=0.1.0
+compatible_mods=
+incompatible_mods=
+required_mods=
+cosmetic=false
+tags=COs;Units

@@ -1,0 +1,38 @@
+var WEAPON_SC_MARINE = Object.create(WEAPON);
+
+WEAPON_SC_MARINE.getName = function()
+{
+    return qsTr("Marine Rifle");
+};
+
+// Approved Marine row from StarCraft_Wars_Damage_Matrix_v0.1.csv.
+WEAPON_SC_MARINE.damageTable = {
+    SC_MARINE: 55,
+    SC_FIREBAT: 25,
+    SC_VULTURE: 45,
+    SC_MEDIC: 65,
+    SC_MARAUDER: 30,
+    SC_BANSHEE: 25,
+    SC_VIKING_FIGHTER: 20,
+    SC_VIKING_ASSAULT: 20,
+    SC_SIEGE_TANK_TANK: 20,
+    SC_SIEGE_TANK_SIEGE: 20,
+    SC_BATTLECRUISER: 5,
+    SC_ZEALOT: 35,
+    SC_OBSERVER: 55,
+    SC_DRAGOON: 30,
+    SC_HIGH_TEMPLAR: 65,
+    SC_PHOENIX: 25,
+    SC_IMMORTAL: 10,
+    SC_REAVER: 30,
+    SC_ARCHON: 10,
+    SC_ARBITER: 40,
+    SC_TEMPEST: 10
+};
+
+WEAPON_SC_MARINE.getBaseDamage = function(unit)
+{
+    var damage = WEAPON_SC_MARINE.damageTable[unit.getUnitDamageID()];
+    // Avoid the native table helper's fallback to the defender's damage hook.
+    return typeof damage === "number" ? damage : -1;
+};
