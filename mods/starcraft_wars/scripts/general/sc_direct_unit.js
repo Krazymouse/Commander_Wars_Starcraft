@@ -1,11 +1,14 @@
-function SC_createGroundUnit(spec)
+function SC_createDirectUnit(spec)
 {
-    var unitScript = Object.create(UNIT);
+    var aircraft = spec.movementType === "MOVE_AIR";
+    // Keep native aircraft visibility, terrain defense, and animation backgrounds.
+    var unitScript = Object.create(aircraft ? spec.placeholder : UNIT);
+    var ammo = spec.ammo === undefined ? -1 : spec.ammo;
     unitScript.init = function(unit)
     {
-        unit.setMaxAmmo1(-1);
+        unit.setMaxAmmo1(ammo);
         unit.setWeapon1ID(spec.weapon);
-        unit.setAmmo1(-1);
+        unit.setAmmo1(ammo);
         unit.setMaxAmmo2(0);
         unit.setWeapon2ID("");
         unit.setAmmo2(0);
@@ -13,6 +16,10 @@ function SC_createGroundUnit(spec)
         unit.setFuel(unit.getMaxFuel());
         unit.setBaseMovementPoints(spec.movementPoints);
         unit.setVision(spec.vision);
+        if (aircraft)
+        {
+            unit.setVisionHigh(999);
+        }
         unit.setMinRange(1);
         unit.setMaxRange(1);
     };

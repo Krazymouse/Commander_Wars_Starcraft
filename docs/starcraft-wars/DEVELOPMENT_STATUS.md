@@ -1,5 +1,47 @@
 # StarCraft Wars development status
 
+## Phase 2B air combat and heavy ground units
+
+StarCraft Wars 0.3.0 runs on official Commander Wars Beta 40.1 Build 1. Raynor's Factory builds Marine, Firebat, Vulture, and Marauder. His Airport builds Banshee. Artanis's Factory builds Zealot, Dragoon, Immortal, and Archon. His Airport builds Phoenix. The two COs have empty rosters at other facilities. The mod keeps the existing CO and unit IDs, damage values, and inactive powers.
+
+| New unit | Cost | Movement | MP | Vision | Ammo | Targets | Capture | Native placeholder |
+| --- | ---: | --- | ---: | ---: | ---: | --- | --- | --- |
+| Marauder | 6,000 | Mech | 3 | 2 | 5 | Ground | Yes | Mech |
+| Immortal | 10,000 | Walker | 4 | 2 | Unlimited | Ground | No | Heavy Tank |
+| Archon | 16,000 | Mech | 5 | 2 | Unlimited | Ground and air | No | Anti Air |
+| Banshee | 12,000 | Air | 5 | 3 | 6 | Ground | No | Bomber |
+| Phoenix | 14,000 | Air | 8 | 3 | Unlimited | Air | No | Fighter |
+
+All five have direct-fire range 1. Marauder and Banshee each have one weapon with a finite magazine. Ordinary turns preserve remaining rounds. Native attacks and eligible counters consume one round, and owned eligible properties replenish it. Immortal uses the same Walker table as Dragoon. Archon uses the native ground category so that Mech movement does not classify it as infantry. The aircraft inherit native Air classification, visibility, terrain defense, and battle backgrounds. Their turn-start hook resets fuel to 99 before the engine checks for fuel destruction. Native movement still deducts fuel within a turn. The stock info panel still displays fuel.
+
+### Phase 2B verification
+
+| Evidence | Result |
+| --- | --- |
+| Official Linux AppImage, native rules | Native queries matched all ten stat lines, all four Factory and Airport rosters, empty Harbours, and all 100 implemented attacker–defender pairings. The engine returned −1 for prohibited entries. Immortal's Walker costs and Banshee's Air costs matched expectations across 29 terrain variants. Walker cost queries also covered an Oilrig, a bridge, and a beach over sea. |
+| Official client, combat and animations | Played Marine versus Phoenix, Banshee versus Archon, Phoenix versus Banshee, and Marauder versus Immortal in the native match. The client ran detailed battle-animation frames. Archon countered Banshee, Immortal and Marauder countered when eligible, and the air-only and ground-only restrictions prevented the inappropriate counters. Phoenix flew six movement points and ended on a sea tile. |
+| Official client, limited ammunition | Banshee fired from 6 to 5 and Marauder fired from 5 to 4, then spent another round counterattacking. In a separate local match, prepared one-round Banshee and Marauder units reached zero after an attack and a counterattack, respectively. The native attackability check rejected both at zero with no secondary weapon. The native Airport and Factory start-of-turn handlers refilled separate zero-round units to 6 and 5. During the multiplayer match, the damaged Banshee landed at its Airport with 5/6 ammo and 94/99 fuel, then began its next turn with 6/6 ammo and 99/99 fuel. The field Marauder retained 3/5 over successive turns. |
+| Official client, save and reload | A local quicksave after the Banshee–Archon fight restored the complete observed snapshot, including both COs, funds, positions, HP, ammo, fuel, property ownership, acted flags, and the active player. The saved Banshee had 5.8 HP and 5/6 rounds. |
+| Official client, two-client Direct Host | Separate Raynor and Artanis profiles played over loopback. All 17 post-start action snapshots and sync counters matched. Comparisons covered all unit IDs and owners, positions, HP, current and maximum ammo, fuel, capture progress, acted flags, both players' funds, Town ownership, day and active player. The sequence included five combats, three purchases including a Phoenix from the Airport, air movement, Banshee resupply, and a two-action Town capture. The match reached Artanis's Day 3 turn with 5,600 Raynor funds and 2,000 Artanis funds after the Phoenix purchase. |
+| Official client, vanilla comparison | Andy's stock Factory offered the same 18 units with the mod enabled and disabled. Both runs bought Infantry for 1,000, moved a stock Infantry two tiles and resolved a native Infantry fight with a counterattack. Both used the stock 55% base damage, and the defender spent one round. Fractional HP varied within native luck. |
+| Node regression tests | Ten tests passed. The tests compare all 210 weapon entries directly with the approved CSV and reject unknown vanilla targets. Production isolation, aircraft prototype and animation delegation, unit setup, and start-turn fuel are covered with mocked engine objects. Every mod gameplay script passed `node --check`. |
+
+### Reproduce the Phase 2B checks
+
+1. Follow **Install and play** below. Use one CO per side, enable **CO Units**, allow all ten units in each enabled build list, and enable detailed battle animations. Use clear weather, no ranks, no fog, and no perks for the test. Use separate profiles with the same mod version and port for a Direct Host match.
+2. Make a two-player plains map at least 14 tiles wide by 10 tiles high. Using zero-based editor coordinates, place Raynor's HQ at (1,3), Factory at (2,3), and Airport at (4,2). Place Artanis's HQ at (10,3), Factory at (9,3), Airport at (9,2), and Harbour at (12,2). For the income in the verified network run place an Artanis Oilrig over sea at (2,12) on a taller map. Place a neutral Town at (3,3), Sea at (5,3), and Mountain at (6,3).
+3. Deploy Raynor's Marine at (4,4), Firebat at (4,5), Vulture at (2,6), Marauder at (4,7), and Banshees at (6,5) and (9,6). Deploy Artanis's Zealot at (10,4), Dragoon at (9,5), Immortal at (5,7), Archon at (7,5), and Phoenix at (5,4). Compare unit information, capture action eligibility, and the four production rosters. To test both Airport purchases immediately, set starting funds to at least 16,000 per player and keep the Airports empty. Check that a Walker can use ordinary land and bridges, while sea, river and mountain tiles are impassable. An aircraft can end on an empty sea tile. Check that it cannot occupy a tile already occupied by another unit.
+4. On Raynor's first turn, fire at Phoenix with Marine, at Archon with the adjacent Banshee, and at Immortal with Marauder. Buy a Marine. On Artanis's first turn, move Phoenix from (5,4) to (8,6) and fire on the Banshee at (9,6). Buy Dragoon and attack Marauder with the surviving Immortal. Watch the animations and compare the two clients after each action. Forecasts include native luck, terrain and current HP. Compare base damage separately using the approved CSV or the engine's `attacker.getBaseDamage(defender)` for any pair of deployed units.
+5. On Raynor's next turn move the purchased Marine to the neutral Town and select **Capture**. Move the damaged Banshee from (6,5) to the Airport and select **Wait**. Move Phoenix to the sea at (5,3) on Artanis's next turn. Start Raynor's Day 3 and check the Banshee's full ammunition and fuel, then complete the capture. On Artanis's Day 3, buy Phoenix if funds permit. Compare positions, HP, ammo, fuel, funds, Town ownership, acted state and active player on both displays.
+6. In local play, save after Banshee fires and takes damage. Reload with the same mod and compare unit, ammo, fuel and turn state. To test exhaustion without changing the scripts, keep Marauder and Banshee off supply properties and use a line of replacement targets until they spend their five and six rounds. Then check that **Fire** is absent and that they cannot counter a survivable eligible attack. End an owner turn with each exhausted unit on its owned Factory or Airport and confirm their ammunition after the next owner turn.
+7. Repeat the Andy mirror described below with 0.3.0 enabled and disabled. Run `node mods/starcraft_wars/tests/phase1.test.cjs` and `node mods/starcraft_wars/tests/phase2a.test.cjs` from the source checkout. These suites include the Phase 2B assertions. If the mod is installed separately, set `STARCRAFT_WARS_SOURCE` to the checkout containing the native scripts and CSV.
+
+### Outstanding limitations and Phase 2C recommendations
+
+- The native fuel readout remains visible. Keep its cosmetic suppression deferred while the stock panels lack a per-unit display hook.
+- The multiplayer run used two Linux clients on one machine. Multiplayer save/rejoin, separate machines, mixed CO slots, and the engine source-build CTest suite remain unverified in Phase 2B. Vanilla regression covered stock ground gameplay. The mod adds no matchup values against vanilla units.
+- For the next approved roster increment, exercise both sides of each affected air and ground matchup. If transformations are next, verify shared HP and remaining ammo, explicit destination legality, one action consumed per transformation, save/load, and two-client synchronization before extending production to more forms.
+
 ## Phase 2A ground roster
 
 StarCraft Wars 0.2.0 supports the official Commander Wars Beta 40.1 Build 1 release. Raynor recruits Marines, Firebats and Vultures. Artanis recruits Zealots and Dragoons. Both use native Factory purchases. Both COs have neutral day-to-day modifiers and inactive powers. Artanis uses Olaf's placeholder portraits under Blue Moon and has a 6+2-star meter.
@@ -90,7 +132,7 @@ Future content can use `CO_SC_<name>`, `SC_<unit>[_<form>]`, `WEAPON_SC_<unit>[_
 1. Install the official [Commander Wars Beta 40.1 Build 1 release](https://github.com/Robosturm/Commander_Wars/releases/tag/Beta_40_1_Build1). The tested package was the Linux x64 AppImage.
 2. Copy this repository's `mods/starcraft_wars` folder into the client data directory's `mods` folder. The game should find `mods/starcraft_wars/mod.txt`. Use the active Commander Wars user-data directory on packaged installs. Desktop clients support launching with `--userPath /path/to/game-data` to select an explicit directory.
 3. Open **Options → Mods**, enable **StarCraft Wars**, apply the change and restart the game. For the first test, use StarCraft Wars as the only gameplay mod. On the tested release, `--mods mods/starcraft_wars` also enables the mod at launch.
-4. Start a local match with two human players. Choose **Raynor** under **Orange Star** and **Artanis** under **Blue Moon**, with one CO per player. Leave **CO Units** enabled and allow the five custom units in the player build lists. If a saved map or rules preset supplies its own build list, update it in the player setup. Use clear weather, fog off, no CO perks, and disable unit ranks for the combat check.
+4. Start a local match with two human players. Choose **Raynor** under **Orange Star** and **Artanis** under **Blue Moon**, with one CO per player. Leave **CO Units** enabled and allow the ten custom units in the player build lists. If a saved map or rules preset supplies its own build list, update it in the player setup. Use clear weather, fog off, no CO perks, and disable unit ranks for the combat check.
 
 ## Reproduce the Phase 1 checks
 

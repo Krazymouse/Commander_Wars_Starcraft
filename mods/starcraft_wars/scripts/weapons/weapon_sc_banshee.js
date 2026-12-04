@@ -1,0 +1,23 @@
+var WEAPON_SC_BANSHEE = SC_createWeapon(qsTr("Backlash Rockets"), {
+    SC_MARINE: 65,
+    SC_FIREBAT: 65,
+    SC_VULTURE: 100,
+    SC_MEDIC: 75,
+    SC_MARAUDER: 70,
+    SC_BANSHEE: -1,
+    SC_VIKING_FIGHTER: -1,
+    SC_VIKING_ASSAULT: 80,
+    SC_SIEGE_TANK_TANK: 80,
+    SC_SIEGE_TANK_SIEGE: 80,
+    SC_BATTLECRUISER: -1,
+    SC_ZEALOT: 55,
+    SC_OBSERVER: -1,
+    SC_DRAGOON: 80,
+    SC_HIGH_TEMPLAR: 80,
+    SC_PHOENIX: -1,
+    SC_IMMORTAL: 45,
+    SC_REAVER: 90,
+    SC_ARCHON: 30,
+    SC_ARBITER: -1,
+    SC_TEMPEST: -1
+});

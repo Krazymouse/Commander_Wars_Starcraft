@@ -20,6 +20,10 @@ const context = vm.createContext({
     MECH: { getUnitType: () => "infantry" },
     HOVERCRAFT: { getUnitType: () => "hovercraft" },
     LIGHT_TANK: { getUnitType: () => "ground" },
+    HEAVY_TANK: { getUnitType: () => "ground" },
+    FLAK: { getUnitType: () => "ground" },
+    BOMBER: { getUnitType: () => "air", useTerrainDefense: () => false, useTerrainHide: () => false },
+    FIGHTER: { getUnitType: () => "air", useTerrainDefense: () => false, useTerrainHide: () => false },
 });
 
 function load(file)
@@ -28,10 +32,15 @@ function load(file)
 }
 
 const unitSpecs = [
-    ["Firebat", 3000, "MOVE_MECH", 2, 2, "infantry", true],
-    ["Vulture", 4000, "MOVE_HOVERCRAFT", 6, 5, "hovercraft", false],
-    ["Zealot", 2000, "MOVE_FEET", 3, 2, "infantry", true],
-    ["Dragoon", 5000, "MOVE_SC_WALKER", 4, 2, "ground", false],
+    ["Firebat", 3000, "MOVE_MECH", 2, 2, "infantry", true, -1],
+    ["Vulture", 4000, "MOVE_HOVERCRAFT", 6, 5, "hovercraft", false, -1],
+    ["Zealot", 2000, "MOVE_FEET", 3, 2, "infantry", true, -1],
+    ["Dragoon", 5000, "MOVE_SC_WALKER", 4, 2, "ground", false, -1],
+    ["Marauder", 6000, "MOVE_MECH", 3, 2, "infantry", true, 5],
+    ["Immortal", 10000, "MOVE_SC_WALKER", 4, 2, "ground", false, -1],
+    ["Archon", 16000, "MOVE_MECH", 5, 2, "ground", false, -1],
+    ["Banshee", 12000, "MOVE_AIR", 5, 3, "air", false, 6],
+    ["Phoenix", 14000, "MOVE_AIR", 8, 3, "air", false, -1],
 ];
 
 function unitId(name)
@@ -40,7 +49,7 @@ function unitId(name)
 }
 
 load(path.join(repo, "resources/scripts/movementtables/move_crawler.js"));
-for (const file of ["general/sc_factory_roster.js", "general/sc_ground_unit.js", "general/sc_weapon.js",
+for (const file of ["general/sc_production.js", "general/sc_direct_unit.js", "general/sc_weapon.js",
     "cos/co_sc_artanis.js", "movementtables/move_sc_walker.js"])
 {
     load(path.join(mod, "scripts", file));
@@ -51,8 +60,9 @@ for (const [name] of unitSpecs)
     load(path.join(mod, "scripts", "units", id + ".js"));
     load(path.join(mod, "scripts", "weapons", "weapon_" + id + ".js"));
 }
+load(path.join(mod, "scripts", "weapons", "weapon_sc_marine.js"));
 
-test("All four new weapon rows, including future units and prohibited targets, match the CSV", () =>
+test("All 210 weapon entries, including future units and prohibited targets, match the CSV", () =>
 {
     const [header, ...rows] = fs.readFileSync(path.join(repo,
         "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v0.1.csv"), "utf8")
@@ -61,7 +71,8 @@ test("All four new weapon rows, including future units and prohibited targets, m
     const airIds = ["Banshee", "Viking (Fighter)", "Battlecruiser", "Observer", "Phoenix", "Arbiter", "Tempest"]
         .map(unitId);
     assert.equal(targets.length, 21);
-    for (const [name] of unitSpecs)
+    const groundAndAir = ["Marine", "Dragoon", "Archon"];
+    for (const name of ["Marine", ...unitSpecs.map(([name]) => name)])
     {
         const weapon = context["WEAPON_" + unitId(name)];
         const [, ...row] = rows.find(([attacker]) => attacker === name);
@@ -73,38 +84,44 @@ test("All four new weapon rows, including future units and prohibited targets, m
             assert.equal(weapon.getBaseDamage({ getUnitDamageID: () => unitId(target) }),
                 expected, name + " → " + target);
         });
-        for (const id of airIds)
+        for (const target of targets)
         {
+            const id = unitId(target);
             const damage = weapon.getBaseDamage({ getUnitDamageID: () => id });
-            assert.ok(name === "Dragoon" ? damage > 0 : damage === -1, name + " → " + id);
+            const permitsAir = groundAndAir.includes(name) || name === "Phoenix";
+            const permitted = airIds.includes(id) ? permitsAir : name !== "Phoenix";
+            assert.ok(permitted ? damage > 0 : damage === -1, name + " → " + id);
         }
         assert.equal(weapon.getBaseDamage({ getUnitDamageID: () => "FIGHTER" }), -1);
         assert.equal(weapon.getBaseDamage({ getUnitDamageID: () => "INFANTRY" }), -1);
     }
 });
 
-test("Ground unit scripts apply approved stats, capture eligibility, and fuel refresh", () =>
+test("Direct units apply approved stats, capture eligibility, and fuel refresh without restoring ammo", () =>
 {
-    for (const [name, cost, type, mp, vision, category, capture] of unitSpecs)
+    for (const [name, cost, type, mp, vision, category, capture, ammo] of unitSpecs)
     {
         const id = unitId(name);
         const script = context[id];
         const values = {};
         const unit = { getMaxFuel: () => values.MaxFuel };
         for (const property of ["MaxAmmo1", "Ammo1", "Weapon1ID", "MaxAmmo2", "Ammo2", "Weapon2ID",
-            "MaxFuel", "Fuel", "BaseMovementPoints", "Vision", "MinRange", "MaxRange"])
+            "MaxFuel", "Fuel", "BaseMovementPoints", "Vision", "VisionHigh", "MinRange", "MaxRange"])
         {
             unit["set" + property] = (value) => { values[property] = value; };
         }
         script.init(unit);
         assert.deepEqual(values, {
-            MaxAmmo1: -1, Ammo1: -1, Weapon1ID: "WEAPON_" + id,
+            MaxAmmo1: ammo, Ammo1: ammo, Weapon1ID: "WEAPON_" + id,
             MaxAmmo2: 0, Ammo2: 0, Weapon2ID: "",
             MaxFuel: 99, Fuel: 99, BaseMovementPoints: mp, Vision: vision, MinRange: 1, MaxRange: 1,
+            ...(category === "air" ? { VisionHigh: 999 } : {}),
         }, name);
-        unit.setFuel(1);
+        unit.setFuel(-1);
+        unit.setAmmo1(ammo > 0 ? ammo - 1 : -1);
         script.startOfTurn(unit);
         assert.equal(values.Fuel, 99, name);
+        assert.equal(values.Ammo1, ammo > 0 ? ammo - 1 : -1, name);
         assert.equal(script.getBaseCost(), cost, name);
         assert.equal(script.getMovementType(), type, name);
         assert.equal(script.getUnitType(), category, name);
@@ -113,7 +130,34 @@ test("Ground unit scripts apply approved stats, capture eligibility, and fuel re
     }
 });
 
-test("Artanis only adds Zealot and Dragoon at Factories and keeps powers inactive", () =>
+test("Aircraft retain stock classification, behavior, and placeholder animation dispatch", () =>
+{
+    for (const [name, placeholder] of [["Banshee", "BOMBER"], ["Phoenix", "FIGHTER"]])
+    {
+        const id = unitId(name);
+        const script = context[id];
+        assert.equal(Object.getPrototypeOf(script), context[placeholder]);
+        assert.equal(script.useTerrainDefense(), false);
+        assert.equal(script.useTerrainHide(), false);
+        assert.deepEqual(Array.from(script.actionList), ["ACTION_FIRE", "ACTION_JOIN", "ACTION_WAIT"]);
+
+        const sprites = [];
+        const walk = {
+            loadSpriteV2: (key) => sprites.push(key),
+            setSound: (key) => assert.equal(key, "moveair.wav"),
+        };
+        context.GameAnimationFactory = { createWalkingAnimation: () => walk };
+        assert.equal(script.doWalkingAnimation({ getTargetUnit: () => ({}) }, {}), walk);
+        assert.deepEqual(sprites, [placeholder.toLowerCase() + "+walk+mask"]);
+
+        const nativeAnimation = { loadFireAnimation() {} };
+        context["BATTLEANIMATION_" + placeholder] = nativeAnimation;
+        load(path.join(mod, "scripts", "battleanimations", "battleanimation_" + id.toLowerCase() + ".js"));
+        assert.equal(context["BATTLEANIMATION_" + id].loadFireAnimation, nativeAnimation.loadFireAnimation);
+    }
+});
+
+test("Artanis isolates Factory and Airport production and keeps powers inactive", () =>
 {
     const artanis = context.CO_SC_ARTANIS;
     const stars = [];
@@ -122,16 +166,23 @@ test("Artanis only adds Zealot and Dragoon at Factories and keeps powers inactiv
     artanis.gainPowerstar({ setPowerFilled: () => assert.fail("unexpected charge") });
     assert.equal(artanis.activatePower, context.CO.activatePower);
     assert.equal(artanis.activateSuperpower, context.CO.activateSuperpower);
-    const buildList = ["INFANTRY", "SC_MARINE", "SC_FIREBAT", "SC_VULTURE", "SC_ZEALOT", "SC_DRAGOON"];
+    const buildList = ["INFANTRY", "FIGHTER", "LANDER", "SC_MARINE", ...unitSpecs.map(([name]) => unitId(name))];
     const building = (id) => ({
         getBuildingID: () => id,
         getOwner: () => ({ getBuildList: () => buildList }),
     });
-    assert.deepEqual(Array.from(artanis.getCOUnits(null, building("FACTORY"))),
-        ["SC_ZEALOT", "SC_DRAGOON", "-INFANTRY", "-SC_MARINE", "-SC_FIREBAT", "-SC_VULTURE"]);
-    for (const id of ["AIRPORT", "HARBOUR", "AMPHIBIOUSFACTORY", "FIELD_BASE"])
+    const expected = {
+        FACTORY: ["SC_ZEALOT", "SC_DRAGOON", "SC_IMMORTAL", "SC_ARCHON"],
+        AIRPORT: ["SC_PHOENIX"],
+        HARBOUR: [],
+        AMPHIBIOUSFACTORY: [],
+        TEMPORARY_AIRPORT: [],
+        FIELD_BASE: [],
+    };
+    for (const [id, roster] of Object.entries(expected))
     {
-        assert.deepEqual(Array.from(artanis.getCOUnits(null, building(id))), buildList.map((u) => "-" + u));
+        assert.deepEqual(Array.from(artanis.getCOUnits(null, building(id))),
+            [...roster, ...buildList.filter((unit) => !roster.includes(unit)).map((unit) => "-" + unit)], id);
     }
 });
 

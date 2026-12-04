@@ -1,4 +1,4 @@
-var SC_VULTURE = SC_createGroundUnit({
+var SC_VULTURE = SC_createDirectUnit({
     name: qsTr("Vulture"),
     description: qsTr("Fast hovercraft with long vision and a ground-only attack."),
     cost: 4000,

@@ -28,7 +28,7 @@ load(path.join(repo, "resources/scripts"),
     "actions/ACTION_ACTIVATE_POWER_CO_0.js", "actions/ACTION_ACTIVATE_SUPERPOWER_CO_0.js",
     "actions/ACTION_ACTIVATE_TAGPOWER.js");
 load(path.join(mod, "scripts"),
-    "general/sc_factory_roster.js", "cos/co_sc_raynor.js", "units/sc_marine.js", "weapons/weapon_sc_marine.js",
+    "general/sc_production.js", "cos/co_sc_raynor.js", "units/sc_marine.js", "weapons/weapon_sc_marine.js",
     "battleanimations/battleanimation_sc_marine.js");
 
 const { CO_SC_RAYNOR: raynor, SC_MARINE: marine, WEAPON_SC_MARINE: weapon, GameEnums } = context;
@@ -87,9 +87,9 @@ test("Marine rifle matches all 21 approved entries and rejects unknown targets",
 
 test("Raynor's roster survives native add, remove and allow-list precedence", () =>
 {
-    const raynorRoster = ["SC_MARINE", "SC_FIREBAT", "SC_VULTURE"];
+    const raynorRoster = ["SC_MARINE", "SC_FIREBAT", "SC_VULTURE", "SC_MARAUDER"];
     const enabled = ["INFANTRY", "FIGHTER", "LANDER", "ZCOUNIT_REPAIR_TANK",
-        "SC_ZEALOT", "SC_DRAGOON", ...raynorRoster];
+        "SC_ZEALOT", "SC_DRAGOON", "SC_IMMORTAL", "SC_ARCHON", "SC_PHOENIX", "SC_BANSHEE", ...raynorRoster];
     const building = (id, buildList = enabled) => ({
         getBuildingID: () => id,
         getOwner: () => ({ getBuildList: () => buildList }),
@@ -110,7 +110,8 @@ test("Raynor's roster survives native add, remove and allow-list precedence", ()
     assert.deepEqual(construction(["INFANTRY"], []), ["INFANTRY"]);
     assert.deepEqual(construction(["INFANTRY"], factory, enabled, false), []);
     assert.deepEqual(construction(["INFANTRY"], factory, ["INFANTRY"]), []);
-    for (const id of ["AIRPORT", "HARBOUR", "AMPHIBIOUSFACTORY", "TEMPORARY_AIRPORT",
+    assert.deepEqual(construction(["FIGHTER"], raynor.getCOUnits(null, building("AIRPORT"))), ["SC_BANSHEE"]);
+    for (const id of ["HARBOUR", "AMPHIBIOUSFACTORY", "TEMPORARY_AIRPORT",
         "TEMPORARY_HARBOUR", "HQ", "TOWN", "FIELD_BASE"])
     {
         const changes = raynor.getCOUnits(null, building(id));

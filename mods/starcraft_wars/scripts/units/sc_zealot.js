@@ -1,4 +1,4 @@
-var SC_ZEALOT = SC_createGroundUnit({
+var SC_ZEALOT = SC_createDirectUnit({
     name: qsTr("Zealot"),
     description: qsTr("Protoss infantry that attacks ground units and captures properties."),
     cost: 2000,

@@ -1,4 +1,4 @@
-var SC_FIREBAT = SC_createGroundUnit({
+var SC_FIREBAT = SC_createDirectUnit({
     name: qsTr("Firebat"),
     description: qsTr("Close-range infantry that attacks ground units and captures properties."),
     cost: 3000,

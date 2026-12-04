@@ -1,0 +1,23 @@
+var WEAPON_SC_PHOENIX = SC_createWeapon(qsTr("Ion Cannons"), {
+    SC_MARINE: -1,
+    SC_FIREBAT: -1,
+    SC_VULTURE: -1,
+    SC_MEDIC: -1,
+    SC_MARAUDER: -1,
+    SC_BANSHEE: 85,
+    SC_VIKING_FIGHTER: 75,
+    SC_VIKING_ASSAULT: -1,
+    SC_SIEGE_TANK_TANK: -1,
+    SC_SIEGE_TANK_SIEGE: -1,
+    SC_BATTLECRUISER: 40,
+    SC_ZEALOT: -1,
+    SC_OBSERVER: 150,
+    SC_DRAGOON: -1,
+    SC_HIGH_TEMPLAR: -1,
+    SC_PHOENIX: 55,
+    SC_IMMORTAL: -1,
+    SC_REAVER: -1,
+    SC_ARCHON: -1,
+    SC_ARBITER: 85,
+    SC_TEMPEST: 70
+});

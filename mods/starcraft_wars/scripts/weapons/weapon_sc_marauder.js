@@ -1,0 +1,23 @@
+var WEAPON_SC_MARAUDER = SC_createWeapon(qsTr("Punisher Grenades"), {
+    SC_MARINE: 40,
+    SC_FIREBAT: 60,
+    SC_VULTURE: 105,
+    SC_MEDIC: 45,
+    SC_MARAUDER: 55,
+    SC_BANSHEE: -1,
+    SC_VIKING_FIGHTER: -1,
+    SC_VIKING_ASSAULT: 80,
+    SC_SIEGE_TANK_TANK: 75,
+    SC_SIEGE_TANK_SIEGE: 75,
+    SC_BATTLECRUISER: -1,
+    SC_ZEALOT: 30,
+    SC_OBSERVER: -1,
+    SC_DRAGOON: 75,
+    SC_HIGH_TEMPLAR: 60,
+    SC_PHOENIX: -1,
+    SC_IMMORTAL: 45,
+    SC_REAVER: 95,
+    SC_ARCHON: 25,
+    SC_ARBITER: -1,
+    SC_TEMPEST: -1
+});

@@ -19,7 +19,7 @@ CO_SC_RAYNOR.getCOArmy = function()
 
 CO_SC_RAYNOR.getCODescription = function()
 {
-    return qsTr("Raynor recruits Marines, Firebats and Vultures at Factories.");
+    return qsTr("Raynor recruits Terran ground units at Factories and Banshees at Airports.");
 };
 
 CO_SC_RAYNOR.getPowerName = function()
@@ -45,5 +45,8 @@ CO_SC_RAYNOR.gainPowerstar = function()
 
 CO_SC_RAYNOR.getCOUnits = function(co, building)
 {
-    return SC_getFactoryRoster(building, ["SC_MARINE", "SC_FIREBAT", "SC_VULTURE"]);
+    return SC_getProductionChanges(building, {
+        FACTORY: ["SC_MARINE", "SC_FIREBAT", "SC_VULTURE", "SC_MARAUDER"],
+        AIRPORT: ["SC_BANSHEE"]
+    });
 };

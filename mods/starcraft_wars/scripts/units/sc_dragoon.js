@@ -1,4 +1,4 @@
-var SC_DRAGOON = SC_createGroundUnit({
+var SC_DRAGOON = SC_createDirectUnit({
     name: qsTr("Dragoon"),
     description: qsTr("Walker that crosses forests efficiently and attacks ground and air units."),
     cost: 5000,

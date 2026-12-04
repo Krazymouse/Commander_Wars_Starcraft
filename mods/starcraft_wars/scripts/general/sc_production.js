@@ -1,6 +1,6 @@
-function SC_getFactoryRoster(building, roster)
+function SC_getProductionChanges(building, rosters)
 {
-    var allowed = building.getBuildingID() === "FACTORY" ? roster : [];
+    var allowed = rosters[building.getBuildingID()] || [];
     var buildList = building.getOwner().getBuildList();
     var changes = allowed.slice();
 
