@@ -1,6 +1,6 @@
 name=StarCraft Wars
-description=Phase 1 prototype with Raynor and the Marine.
-version=0.1.0
+description=StarCraft Wars ground roster with Raynor and Artanis.
+version=0.2.0
 compatible_mods=
 incompatible_mods=
 required_mods=

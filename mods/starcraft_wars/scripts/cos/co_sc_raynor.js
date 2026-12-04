@@ -19,7 +19,7 @@ CO_SC_RAYNOR.getCOArmy = function()
 
 CO_SC_RAYNOR.getCODescription = function()
 {
-    return qsTr("Raynor recruits Marines at Factories.");
+    return qsTr("Raynor recruits Marines, Firebats and Vultures at Factories.");
 };
 
 CO_SC_RAYNOR.getPowerName = function()
@@ -34,7 +34,7 @@ CO_SC_RAYNOR.getSuperPowerName = function()
 
 CO_SC_RAYNOR.getPowerDescription = CO_SC_RAYNOR.getSuperPowerDescription = function()
 {
-    return qsTr("Unavailable in Phase 1.");
+    return qsTr("Unavailable in this version.");
 };
 
 // Native power eligibility reads the star meter directly. Keep combat from
@@ -45,18 +45,5 @@ CO_SC_RAYNOR.gainPowerstar = function()
 
 CO_SC_RAYNOR.getCOUnits = function(co, building)
 {
-    var isFactory = building.getBuildingID() === "FACTORY";
-    var buildList = building.getOwner().getBuildList();
-    var changes = isFactory ? ["SC_MARINE"] : [];
-
-    // The engine applies these removals after all CO additions and then
-    // intersects the result with this player's enabled build list.
-    for (var i = 0; i < buildList.length; ++i)
-    {
-        if (!isFactory || buildList[i] !== "SC_MARINE")
-        {
-            changes.push("-" + buildList[i]);
-        }
-    }
-    return changes;
+    return SC_getFactoryRoster(building, ["SC_MARINE", "SC_FIREBAT", "SC_VULTURE"]);
 };

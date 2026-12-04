@@ -7,4 +7,11 @@
         <image id="co_sc_raynor+mini" file="co_andy+mini.png" />
         <image id="co_sc_raynor+nrm" file="co_andy+nrm.png" />
     </atlas>
+    <set path="resources/images/co/bm" />
+    <atlas linearFilter="false">
+        <image id="co_sc_artanis+face" file="co_olaf+face.png" cols="3" />
+        <image id="co_sc_artanis+info" file="co_olaf+info.png" />
+        <image id="co_sc_artanis+mini" file="co_olaf+mini.png" />
+        <image id="co_sc_artanis+nrm" file="co_olaf+nrm.png" />
+    </atlas>
 </resources>

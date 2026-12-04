@@ -1,8 +1,53 @@
 # StarCraft Wars development status
 
+## Phase 2A ground roster
+
+StarCraft Wars 0.2.0 supports the official Commander Wars Beta 40.1 Build 1 release. Raynor recruits Marines, Firebats and Vultures. Artanis recruits Zealots and Dragoons. Both use native Factory purchases. Both COs have neutral day-to-day modifiers and inactive powers. Artanis uses Olaf's placeholder portraits under Blue Moon and has a 6+2-star meter.
+
+| Unit | Native placeholder | Cost | Movement | MP | Vision | Targets | Capture |
+| --- | --- | ---: | --- | ---: | ---: | --- | --- |
+| Marine | Infantry | 1,000 | Infantry | 3 | 2 | Ground and air | Yes |
+| Firebat | Mech | 3,000 | Mech | 2 | 2 | Ground | Yes |
+| Vulture | Hovercraft | 4,000 | Hovercraft | 6 | 5 | Ground | No |
+| Zealot | Infantry | 2,000 | Infantry | 3 | 2 | Ground | Yes |
+| Dragoon | Light Tank | 5,000 | Walker | 4 | 2 | Ground and air | No |
+
+All are direct-fire range 1 with unlimited ammunition and 99 fuel refreshed at the start of each owner turn. Each new weapon contains the complete approved CSV row, and the Marine rifle retains its Phase 1 row. Prohibited and unknown targets return the native invalid-damage value of −1. Each new unit maps its namespaced ID to native map, walking and battle-animation assets.
+
+Walker uses the native Crawler table for eligible land and bridges. It returns impassable for mountain variants and for water, including rivers, lakes, rough seas, reefs, sea fog and properties built over water. Bridges and beaches remain eligible when the base tile is water. Dry River and Desert Rock are native land tiles and cost 1 and 2 MP respectively. Clear snow costs 2, and all tested forest variants cost 1. The stock `MARSHLAND` Crawler entry costs 1 in the script table. The supported release has no registered stock terrain with that ID, so that entry was checked with a terrain stub. The mod leaves the native Crawler table intact.
+
+### Phase 2A verification
+
+| Evidence | Result |
+| --- | --- |
+| Official Linux client, native setup and rules | Both COs registered and loaded in the match, with the intended star meters. Native Factory menus showed exactly the three Raynor and two Artanis entries at their approved prices. Construction-list checks returned empty Airports and Harbours for both COs. Native unit queries confirmed all five stat lines, capture eligibility, unlimited ammunition through shot deduction and resupply, and fuel refresh. |
+| Official Linux client, base damage and terrain | All 25 ordered ground pairings matched the approved CSV through the engine's `Unit.getBaseDamage` interface. The engine returned the expected Dragoon costs for 29 terrain variants, plus an Oilrig over sea, a bridge over sea and a beach over sea. |
+| Official Linux client, Direct Host multiplayer | Raynor and Artanis played using separate client profiles on loopback. All nine post-start action snapshots matched, as did native sync counters through 9. The match covered Marine and Dragoon purchases, Dragoon movement, two attacks with counterattacks and native animation frames, a two-turn Marine capture, income, fuel, ammunition and the start of Day 2. Both clients showed Raynor owning the Town, Raynor at 5,000 funds and Artanis at 1,000. |
+| Official Linux client, local save and reload | A hotseat quicksave taken after a Firebat purchase and Marine capture attempt restored the five unit types, both COs, funds, active player, spent units, and the Marine on the neutral Town with 10 resistance, unlimited ammo and 96/99 fuel. |
+| Official Linux client, vanilla comparison | Andy's 18 Factory entries and their prices matched in two runs with the mod enabled and disabled. Both runs bought Infantry for 1,000 funds and moved existing Infantry two tiles to fire on an enemy Infantry. They had identical damage forecasts and a 55% base matchup. Both runs showed a counterattack, 9/10 ammo on both combatants and 98/100 fuel on the attacker. Fractional HP differed within the native luck range. |
+| Node regression tests | Nine tests passed across Phase 1 and Phase 2A, and all mod scripts passed `node --check`. CSV assertions cover 105 cells across the five weapons, including future units, all approved air entries and invalid targets. Unit lifecycle, production, power eligibility and special terrain assertions use mocked engine objects. |
+
+The engine's CTest suite requires a source build and was outside the release-client test run. Full air combat, multiplayer save/rejoin, mixed CO slots and LAN/WAN behavior beyond loopback remain unverified in Phase 2A. Fuel stays visible through the stock info panel. Phase 2A needed no engine or vanilla resource patches.
+
+### Reproduce the Phase 2A checks
+
+1. Follow **Install and play** below. Select Raynor under **Orange Star** and Artanis under **Blue Moon**. Use one CO per side, enable **CO Units**, leave all five custom units enabled in the player build lists, and enable detailed battle animations. Turn off fog and unit ranks. Use clear weather and no perks.
+2. In the map editor, start with a plains map at least 18 by 14. At zero-based coordinates, give Raynor an HQ at (1,3), Factory at (2,3), and Airport at (2,2). Give Artanis an HQ at (10,3), Factory at (9,3), Harbour at (9,2), and Oilrig on sea at (2,12). Place a neutral Town at (3,3). Deploy Marine, Firebat and Vulture at (4,5), (5,5) and (8,5), and Zealot and Dragoon at (6,5) and (9,5). With default property income and zero starting funds, Raynor opens with 3,000 and Artanis gets 6,000 on the first turn.
+3. Start in local hotseat. Compare both Factory menus and unit info with the table above. Check eligible units by opening their action menu on a neutral property. The Marine, Firebat and Zealot should offer **Capture**. For Walker, place a Dragoon next to plains, road, forest, snow, a bridge, mountain, river and sea. Inspect the movement overlay and the terrain panel's **Walker** entry. Arrange water as a barrier with a bridge to check that the route crosses at the bridge. Try a shore with an Oilrig over water and inspect the alternate terrain variants listed above.
+4. For a UI combat check, attack Dragoon with the adjacent Vulture, then attack Zealot with the adjacent Firebat. Watch the native battle animations and check HP on all four survivors. The displayed forecast includes terrain, luck and counterattack scaling. Use the base table or the Node CSV checks to compare unmodified values. Check that ammunition still displays `-/-` on both sides. Move Marine to the Town, select **Capture**, and buy Firebat before saving locally. Reload and confirm all five unit types, funds, active player, the Factory purchase, and 10 resistance and 96/99 fuel on the Marine's Town tile.
+5. Repeat the same fixture via **Direct Host** and **Join Address** as described below, with Raynor hosting and Artanis joining. On Day 1 Raynor makes the two attacks above, buys a Marine and moves the pre-deployed Marine to capture the Town. Artanis buys a Dragoon and moves the pre-deployed Dragoon south one tile with **Wait**. End both turns and complete the second capture on Day 2. Compare each side's day, active player, funds, Town owner, locations, HP, acted state, fuel and ammo on both clients.
+6. For the vanilla comparison, use the same game and rules with an Andy mirror. Place stock Infantry at (5,5) and (6,5). In separate runs with the mod enabled and disabled, buy Infantry for 1,000, then move the pre-deployed Infantry to (6,4) and fire. Check the menu, price, forecast, counterattack, fuel and ammo in both runs.
+7. From a source checkout, run `node mods/starcraft_wars/tests/phase1.test.cjs` and `node mods/starcraft_wars/tests/phase2a.test.cjs`. If running the tests with a detached mod folder, point `STARCRAFT_WARS_SOURCE` at a source checkout containing the approved CSV and native scripts.
+
+### Phase 2B recommendations
+
+- Validate the first aircraft against both sides' ground-only and air-capable weapons with native selection, counterattacks and animations. Keep the CSV as the damage source of truth.
+- Check placement, purchases and resupply at additional production facilities as their first eligible units are added. Run the same save/load and Direct Host checks with the new units.
+- Define mixed CO-slot behavior before testing multi-CO rulesets. Native production applies both COs' removals to the same construction list, which makes the current Factory rosters intersect if Raynor and Artanis share a player.
+
 ## Phase 1.5 stabilization
 
-The supported runtime is official Commander Wars Beta 40.1 Build 1. Phase 1.5 used the published Linux x64 AppImage and verified its SHA-256 against the release asset digest. Install StarCraft Wars 0.1.0 as a gameplay mod for that release. [Official release](https://github.com/Robosturm/Commander_Wars/releases/tag/Beta_40_1_Build1)
+Phase 1.5 established official Commander Wars Beta 40.1 Build 1 as the supported runtime for StarCraft Wars 0.1.0. Testing used the published Linux x64 AppImage and verified its SHA-256 against the release asset digest. [Official release](https://github.com/Robosturm/Commander_Wars/releases/tag/Beta_40_1_Build1)
 
 | Check | Evidence and result |
 | --- | --- |
@@ -45,11 +90,11 @@ Future content can use `CO_SC_<name>`, `SC_<unit>[_<form>]`, `WEAPON_SC_<unit>[_
 1. Install the official [Commander Wars Beta 40.1 Build 1 release](https://github.com/Robosturm/Commander_Wars/releases/tag/Beta_40_1_Build1). The tested package was the Linux x64 AppImage.
 2. Copy this repository's `mods/starcraft_wars` folder into the client data directory's `mods` folder. The game should find `mods/starcraft_wars/mod.txt`. Use the active Commander Wars user-data directory on packaged installs. Desktop clients support launching with `--userPath /path/to/game-data` to select an explicit directory.
 3. Open **Options → Mods**, enable **StarCraft Wars**, apply the change and restart the game. For the first test, use StarCraft Wars as the only gameplay mod. On the tested release, `--mods mods/starcraft_wars` also enables the mod at launch.
-4. Start a local match with two human players. Choose **Raynor** under **Orange Star** for both players, with one CO per player. Leave **CO Units** enabled and make sure **Marine** is enabled in both players' unit build lists. If a saved map or rules preset supplies its own build list, update it in the player setup. Use clear weather, fog off, no CO perks, and disable unit ranks for the combat check.
+4. Start a local match with two human players. Choose **Raynor** under **Orange Star** and **Artanis** under **Blue Moon**, with one CO per player. Leave **CO Units** enabled and allow the five custom units in the player build lists. If a saved map or rules preset supplies its own build list, update it in the player setup. Use clear weather, fog off, no CO perks, and disable unit ranks for the combat check.
 
 ## Reproduce the Phase 1 checks
 
-Use a two-player map with an owned Factory and HQ for each side, a neutral town within three clear movement points of the first Factory, and enough starting funds or property income for purchases. Use the map editor to make this layout if needed. Place parallel routes from the two Factories to adjacent road tiles for the mirror combat check.
+Use StarCraft Wars 0.1.0 to reproduce the original Marine-only roster. Select Raynor for both players. Use a two-player map with an owned Factory and HQ for each side, a neutral town within three clear movement points of the first Factory, and enough starting funds or property income for purchases. Use the map editor to make this layout if needed. Place parallel routes from the two Factories to adjacent road tiles for the mirror combat check.
 
 1. **Registration and production.** Check Raynor's portrait and 4+2-star meter. Open an empty owned Factory (labeled **Base** in the client) with at least 1,000 funds. The menu should list Marine for 1,000 funds. Buy one and verify the funds deduction and that the Marine becomes available to act on the next owner turn. With Raynor, check any Airport, Harbour or Amphibious Factory owned by that player for an empty roster.
 2. **Movement and capture.** Move the Marine across up to three 1-cost tiles. Move onto the neutral town and select **Capture**. With full HP, capture on two owner turns and check property ownership. Confirm the Marine keeps its normal movement range over subsequent turns without refuelling.
@@ -75,8 +120,3 @@ Use a two-player map with an owned Factory and HQ for each side, a neutral town 
 - **Local hotseat match.** Both players used Raynor. A Factory purchase deducted 1,000 funds and the Marine became ready on its next owner turn. A mirror attack on plains with native terrain and luck ran the Infantry battle animation and left the attacker at 8 displayed HP and the defender at 5, confirming a counterattack. The purchased Marine moved to a neutral town and reduced resistance from 20 to 10. Quicksave and reload preserved both commanders, funds, day, active player, unit HP and position, and the capturer's acted state, fuel, unlimited ammo and capture progress. Another turn cycle refreshed its fuel, and a second Capture transferred the town and increased Raynor's income by 1,000.
 - **Follow-up.** Phase 1.5 completed the local two-client synchronization and vanilla gameplay checks. Air combat against future roster entries remains outside the prototype.
 
-## Phase 2
-
-- Keep the official release as the baseline and rerun the multiplayer checklist whenever the roster or the supported release changes.
-- Add Artanis and a small second roster increment. Verify Factory and Airport isolation, an approved air target, and each new damage row in-engine before expanding to all forms.
-- Establish expected behavior for mixed CO slots, pre-deployed vanilla armies and custom map rules. Revisit a fuel visibility hook only if a later UI requirement needs it.

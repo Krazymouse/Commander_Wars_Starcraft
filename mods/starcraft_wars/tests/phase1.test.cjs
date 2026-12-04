@@ -28,7 +28,7 @@ load(path.join(repo, "resources/scripts"),
     "actions/ACTION_ACTIVATE_POWER_CO_0.js", "actions/ACTION_ACTIVATE_SUPERPOWER_CO_0.js",
     "actions/ACTION_ACTIVATE_TAGPOWER.js");
 load(path.join(mod, "scripts"),
-    "cos/co_sc_raynor.js", "units/sc_marine.js", "weapons/weapon_sc_marine.js",
+    "general/sc_factory_roster.js", "cos/co_sc_raynor.js", "units/sc_marine.js", "weapons/weapon_sc_marine.js",
     "battleanimations/battleanimation_sc_marine.js");
 
 const { CO_SC_RAYNOR: raynor, SC_MARINE: marine, WEAPON_SC_MARINE: weapon, GameEnums } = context;
@@ -87,7 +87,9 @@ test("Marine rifle matches all 21 approved entries and rejects unknown targets",
 
 test("Raynor's roster survives native add, remove and allow-list precedence", () =>
 {
-    const enabled = ["INFANTRY", "FIGHTER", "LANDER", "ZCOUNIT_REPAIR_TANK", "SC_MARINE"];
+    const raynorRoster = ["SC_MARINE", "SC_FIREBAT", "SC_VULTURE"];
+    const enabled = ["INFANTRY", "FIGHTER", "LANDER", "ZCOUNIT_REPAIR_TANK",
+        "SC_ZEALOT", "SC_DRAGOON", ...raynorRoster];
     const building = (id, buildList = enabled) => ({
         getBuildingID: () => id,
         getOwner: () => ({ getBuildList: () => buildList }),
@@ -99,12 +101,12 @@ test("Raynor's roster survives native add, remove and allow-list precedence", ()
         const removals = changes.filter((id) => id.startsWith("-")).map((id) => id.slice(1));
         return [...new Set([...base, ...additions])].filter((id) =>
             !removals.includes(id) && allowed.includes(id) &&
-            (id !== "SC_MARINE" || !marine.getCOSpecificUnit() || coUnits));
+            (!id.startsWith("SC_") || coUnits));
     };
 
     const factory = raynor.getCOUnits(null, building("FACTORY"));
-    assert.deepEqual(construction(["INFANTRY"], factory), ["SC_MARINE"]);
-    assert.deepEqual(construction(["INFANTRY"], [...factory, "ZCOUNIT_REPAIR_TANK"]), ["SC_MARINE"]);
+    assert.deepEqual(construction(["INFANTRY"], factory), raynorRoster);
+    assert.deepEqual(construction(["INFANTRY"], [...factory, "ZCOUNIT_REPAIR_TANK", "SC_ZEALOT"]), raynorRoster);
     assert.deepEqual(construction(["INFANTRY"], []), ["INFANTRY"]);
     assert.deepEqual(construction(["INFANTRY"], factory, enabled, false), []);
     assert.deepEqual(construction(["INFANTRY"], factory, ["INFANTRY"]), []);
