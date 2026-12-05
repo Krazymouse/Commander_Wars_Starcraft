@@ -18,7 +18,7 @@ CO_SC_ARTANIS.getCOArmy = function()
 
 CO_SC_ARTANIS.getCODescription = function()
 {
-    return qsTr("Artanis recruits Protoss ground units at Factories and Phoenixes at Airports.");
+    return qsTr("Artanis recruits Protoss ground units at Factories and Phoenixes and Tempests at Airports.");
 };
 
 CO_SC_ARTANIS.getPowerName = function()
@@ -44,6 +44,6 @@ CO_SC_ARTANIS.getCOUnits = function(co, building)
 {
     return SC_getProductionChanges(building, {
         FACTORY: ["SC_ZEALOT", "SC_DRAGOON", "SC_IMMORTAL", "SC_ARCHON"],
-        AIRPORT: ["SC_PHOENIX"]
+        AIRPORT: ["SC_PHOENIX", "SC_TEMPEST"]
     });
 };

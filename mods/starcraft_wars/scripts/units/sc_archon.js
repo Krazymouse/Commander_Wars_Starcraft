@@ -1,4 +1,4 @@
-var SC_ARCHON = SC_createDirectUnit({
+var SC_ARCHON = SC_createArmedUnit({
     name: qsTr("Archon"),
     description: qsTr("Heavy ground unit that attacks both ground and air units."),
     cost: 16000,

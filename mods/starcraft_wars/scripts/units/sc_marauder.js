@@ -1,4 +1,4 @@
-var SC_MARAUDER = SC_createDirectUnit({
+var SC_MARAUDER = SC_createArmedUnit({
     name: qsTr("Marauder"),
     description: qsTr("Armored infantry that captures properties and attacks ground units."),
     cost: 6000,

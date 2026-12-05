@@ -1,4 +1,4 @@
-function SC_createDirectUnit(spec)
+function SC_createArmedUnit(spec)
 {
     var aircraft = spec.movementType === "MOVE_AIR";
     // Keep native aircraft visibility, terrain defense, and animation backgrounds.
@@ -20,8 +20,8 @@ function SC_createDirectUnit(spec)
         {
             unit.setVisionHigh(999);
         }
-        unit.setMinRange(1);
-        unit.setMaxRange(1);
+        unit.setMinRange(spec.minRange || 1);
+        unit.setMaxRange(spec.maxRange || 1);
     };
     unitScript.startOfTurn = function(unit)
     {
@@ -33,7 +33,10 @@ function SC_createDirectUnit(spec)
     unitScript.getMovementType = function() { return spec.movementType; };
     unitScript.getUnitType = function() { return spec.placeholder.getUnitType(); };
     unitScript.getCOSpecificUnit = function() { return true; };
-    unitScript.getTypeOfWeapon1 = function() { return GameEnums.WeaponType_Direct; };
+    unitScript.getTypeOfWeapon1 = function()
+    {
+        return spec.indirect ? GameEnums.WeaponType_Indirect : GameEnums.WeaponType_Direct;
+    };
     unitScript.canMoveAndFire = function() { return true; };
     unitScript.actionList = ["ACTION_FIRE", "ACTION_JOIN", "ACTION_WAIT"];
     if (spec.capture)

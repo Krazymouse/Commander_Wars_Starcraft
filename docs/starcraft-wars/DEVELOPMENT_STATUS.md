@@ -1,5 +1,48 @@
 # StarCraft Wars development status
 
+## Phase 2C capital ships and mobile indirect combat
+
+StarCraft Wars 0.4.0 runs on official Commander Wars Beta 40.1 Build 1. Both new units use Air movement, 3 vision, unlimited ammunition, and 99 fuel refreshed on their owner's turn. Neither can capture. Their weapon scripts contain the complete approved CSV rows. Existing units, weapons, and inactive CO powers retain their rules.
+
+| Unit | Commander | Cost | MP | Range | Attack type | Targets | Native placeholder |
+| --- | --- | ---: | ---: | --- | --- | --- | --- |
+| Battlecruiser | Raynor | 25,000 | 5 | 1 | Direct | Ground and air | Duster |
+| Tempest | Artanis | 22,000 | 2 | 2–4 | Mobile indirect | Ground and air | Stealthbomber |
+
+| Commander | Factory | Airport |
+| --- | --- | --- |
+| Raynor | Marine, Firebat, Vulture, Marauder | Banshee, Battlecruiser |
+| Artanis | Zealot, Dragoon, Immortal, Archon | Phoenix, Tempest |
+
+Other owned production facilities remain empty for both commanders. Tempest reuses Stealthbomber's sprites and air/ground-aware battle animations and uses the default purchase hook, so newly bought Tempests are visible.
+
+The stock Artillerycraft exposes the indirect weapon type and minimum and maximum ranges. The stock Aircraft Carrier demonstrates that this weapon type supports move-and-fire through `canMoveAndFire`. Tempest combines those native hooks with a single weapon. The native Fire action uses the destination for target selection, and its preview gives legal distances 2–4 from that tile. Maximum geometric reach is six tiles with an unobstructed two-tile movement path. The native counterattack path requires a legal weapon at the firing distance. Adjacent attackers are inside Tempest's minimum range, and the implemented Tempest has no ranged-counter hook. [Native Fire action](../../resources/scripts/actions/ACTION_FIRE.js) · [Native unit combat rules](../../game/unit.cpp)
+
+### Phase 2C verification
+
+| Evidence | Result |
+| --- | --- |
+| Official Linux AppImage, native rules | Native unit queries matched all 12 stat lines, all 144 base-damage pairings, all four production rosters, and empty Harbours. The native Tempest range check permitted 2, 3, and 4 tiles and rejected 1, 5, and 6 from the firing tile. Its native direct-weapon flag was false. |
+| Official client, local play | Purchased Battlecruiser and Tempest at their listed prices. Both were visible, began spent, and had unlimited ammunition. An adjacent Marine attacked a Tempest and took no counterattack damage. Quicksave and reload reproduced that post-combat snapshot, including the damaged Tempest at 8.2 HP, both aircraft types, funds, positions, fuel, ammunition, and acted flags. |
+| Official client, two-client Direct Host | Both clients agreed on seven post-start snapshots and sync counters through 7. Battlecruiser attacked Phoenix and received a legal counterattack, then moved and fired at Immortal on its next turn. Two Tempests each moved two tiles and fired in one action. One fired at Firebat from a mountain tile at range 4. The other fired at Battlecruiser at range 2. Their origin-to-destination paths and target forecasts were visible in the native preview. Neither Tempest took counterattack damage. Both used 2 fuel, kept unlimited ammo, and returned to 99 fuel on the next Artanis turn. Detailed battle animations ran on both clients. The comparison included positions, HP, ammunition, fuel, acted flags, day, funds, property owner, and active player. |
+| Official client, vanilla comparison | Andy's 18 Factory entries matched with the mod enabled and disabled. Both runs bought Infantry for 1,000, previewed the same two-tile move-and-fire attack, and resolved a counterattack. Both sides ended at 9/10 ammo and the attacker at 98/100 fuel. The 55% base matchup and identical forecasts were preserved. Fractional HP varied within native luck. |
+| Node regression tests | Eleven tests passed. CSV assertions checked all 252 weapon entries, including future targets, and the scripts rejected unknown vanilla IDs. Mocked unit, aircraft, production, and animation-dispatch tests exercised the configuration that the native runtime consumes. Every mod script passed `node --check`. |
+
+### Reproduce the Phase 2C checks
+
+1. Follow **Install and play** below with version 0.4.0. Use one CO per side, **CO Units** enabled, all 12 units enabled in the build lists, and detailed battle animations. Use clear weather, fog off, no ranks, and no perks. Use official Beta 40.1 Build 1 for both clients.
+2. In a two-player map at least 14 tiles wide by 10 tall, put the neutral Town at (3,3), sea at (5,3), and mountain at (6,3). Coordinates are zero-based. Give Raynor an HQ at (1,3), Factory at (2,3), and Airport at (4,2). Give Artanis an HQ at (10,3), Factory at (9,3), Airport at (9,2), and Harbour at (12,2). For the recorded income, also give Artanis an Oilrig at (2,12) on a map tall enough to hold it.
+3. Deploy Raynor's Marine at (4,4), Firebat at (4,5), and Battlecruiser at (7,7). Deploy Artanis's Phoenix at (8,7), Immortal at (5,7), and Tempests at (5,4) and (10,8). For the full 12-unit check, also place Raynor's Vulture at (2,6), Marauder at (4,7), and Banshee at (6,5), and Artanis's Zealot at (10,4), Dragoon at (9,5), and Archon at (7,5). Check both COs' construction lists. In a separate local match, set starting funds to 30,000 per player and buy the two capital ships from their Airports.
+4. For local save/load, attack the first Tempest with the adjacent Marine. Confirm the forecast has no counterattack and the Marine remains at full HP. Save after the shot, reload, and compare the damaged Tempest and other units' state. To check the minimum and maximum range visually, select a Tempest and choose its destination. The native inner and outer outlines on the projected destination mark the excluded adjacent tiles and the outer distance of four.
+5. For multiplayer, use **Direct Host** and **Join Address** as described below. On Raynor's Day 1 turn fire from Battlecruiser at Phoenix, then pass to Artanis. Move the first Tempest from (5,4) to (6,3) and select **Fire** on Firebat at (4,5). Move the second Tempest from (10,8) to (8,8) and fire on Battlecruiser at (7,7). Pass the turn. If Battlecruiser survives, move it to (6,7) and fire on Immortal. Pass back to Artanis and check both Tempests' refreshed fuel. Compare positions, HP, ammo, fuel, acted flags, funds, day, and active player on both clients after each action.
+6. For an unmodified base lookup, call `attacker.getBaseDamage(defender)` on the native units from the map and compare it with the approved CSV. The UI damage forecast includes current HP, terrain, and luck. For the Node checks, run `node mods/starcraft_wars/tests/phase1.test.cjs` and `node mods/starcraft_wars/tests/phase2a.test.cjs` from the source checkout. Repeat the Andy mirror below once with the mod enabled and once with it disabled.
+
+### Outstanding limitations and Phase 3 recommendations
+
+- The stock fuel display remains visible. No engine or vanilla resource patch was required.
+- Multiplayer coverage is Linux loopback with standard Raynor and Artanis rules. Multiplayer save/rejoin, separate-machine networking, mixed CO slots, nonstandard ranged-counter rules, and the engine source-build CTest suite were outside this run.
+- Add each approved Phase 3 mechanic behind its own native action and verification fixture. When Reaver is added, reuse the verified mobile indirect path and separately check Scarab consumption, property resupply, and paid creation. For transformations, verify legal landing terrain, a single consumed action, and exact HP and ammo persistence through save/load and two-client play.
+
 ## Phase 2B air combat and heavy ground units
 
 StarCraft Wars 0.3.0 runs on official Commander Wars Beta 40.1 Build 1. Raynor's Factory builds Marine, Firebat, Vulture, and Marauder. His Airport builds Banshee. Artanis's Factory builds Zealot, Dragoon, Immortal, and Archon. His Airport builds Phoenix. The two COs have empty rosters at other facilities. The mod keeps the existing CO and unit IDs, damage values, and inactive powers.
@@ -132,7 +175,7 @@ Future content can use `CO_SC_<name>`, `SC_<unit>[_<form>]`, `WEAPON_SC_<unit>[_
 1. Install the official [Commander Wars Beta 40.1 Build 1 release](https://github.com/Robosturm/Commander_Wars/releases/tag/Beta_40_1_Build1). The tested package was the Linux x64 AppImage.
 2. Copy this repository's `mods/starcraft_wars` folder into the client data directory's `mods` folder. The game should find `mods/starcraft_wars/mod.txt`. Use the active Commander Wars user-data directory on packaged installs. Desktop clients support launching with `--userPath /path/to/game-data` to select an explicit directory.
 3. Open **Options → Mods**, enable **StarCraft Wars**, apply the change and restart the game. For the first test, use StarCraft Wars as the only gameplay mod. On the tested release, `--mods mods/starcraft_wars` also enables the mod at launch.
-4. Start a local match with two human players. Choose **Raynor** under **Orange Star** and **Artanis** under **Blue Moon**, with one CO per player. Leave **CO Units** enabled and allow the ten custom units in the player build lists. If a saved map or rules preset supplies its own build list, update it in the player setup. Use clear weather, fog off, no CO perks, and disable unit ranks for the combat check.
+4. Start a local match with two human players. Choose **Raynor** under **Orange Star** and **Artanis** under **Blue Moon**, with one CO per player. Leave **CO Units** enabled and allow the 12 custom units in the player build lists. If a saved map or rules preset supplies its own build list, update it in the player setup. Use clear weather, fog off, no CO perks, and disable unit ranks for the combat check.
 
 ## Reproduce the Phase 1 checks
 

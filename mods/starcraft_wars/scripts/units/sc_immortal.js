@@ -1,4 +1,4 @@
-var SC_IMMORTAL = SC_createDirectUnit({
+var SC_IMMORTAL = SC_createArmedUnit({
     name: qsTr("Immortal"),
     description: qsTr("Heavy Walker that attacks ground units."),
     cost: 10000,

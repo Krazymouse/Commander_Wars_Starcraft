@@ -8,9 +8,9 @@ const mod = path.resolve(__dirname, "..");
 const repo = process.env.STARCRAFT_WARS_SOURCE || path.resolve(mod, "../..");
 const context = vm.createContext({
     CO: {},
-    UNIT: {},
+    UNIT: { buildedUnit: null },
     WEAPON: {},
-    GameEnums: { WeaponType_Direct: 0, Recoloring_Matrix: 1 },
+    GameEnums: { WeaponType_Direct: 0, WeaponType_Indirect: 1, Recoloring_Matrix: 1 },
     qsTr: (text) => text,
     MOVEMENTTABLE: {
         getMovementpointsFromTable: (terrain, table) =>
@@ -24,6 +24,11 @@ const context = vm.createContext({
     FLAK: { getUnitType: () => "ground" },
     BOMBER: { getUnitType: () => "air", useTerrainDefense: () => false, useTerrainHide: () => false },
     FIGHTER: { getUnitType: () => "air", useTerrainDefense: () => false, useTerrainHide: () => false },
+    DUSTER: { getUnitType: () => "air", useTerrainDefense: () => false, useTerrainHide: () => false },
+    STEALTHBOMBER: {
+        getUnitType: () => "air", useTerrainDefense: () => false, useTerrainHide: () => false,
+        buildedUnit: (unit) => unit.setHidden(true),
+    },
 });
 
 function load(file)
@@ -41,6 +46,8 @@ const unitSpecs = [
     ["Archon", 16000, "MOVE_MECH", 5, 2, "ground", false, -1],
     ["Banshee", 12000, "MOVE_AIR", 5, 3, "air", false, 6],
     ["Phoenix", 14000, "MOVE_AIR", 8, 3, "air", false, -1],
+    ["Battlecruiser", 25000, "MOVE_AIR", 5, 3, "air", false, -1],
+    ["Tempest", 22000, "MOVE_AIR", 2, 3, "air", false, -1, 2, 4, "WeaponType_Indirect"],
 ];
 
 function unitId(name)
@@ -49,7 +56,7 @@ function unitId(name)
 }
 
 load(path.join(repo, "resources/scripts/movementtables/move_crawler.js"));
-for (const file of ["general/sc_production.js", "general/sc_direct_unit.js", "general/sc_weapon.js",
+for (const file of ["general/sc_production.js", "general/sc_armed_unit.js", "general/sc_weapon.js",
     "cos/co_sc_artanis.js", "movementtables/move_sc_walker.js"])
 {
     load(path.join(mod, "scripts", file));
@@ -62,7 +69,7 @@ for (const [name] of unitSpecs)
 }
 load(path.join(mod, "scripts", "weapons", "weapon_sc_marine.js"));
 
-test("All 210 weapon entries, including future units and prohibited targets, match the CSV", () =>
+test("All 252 weapon entries, including future units and prohibited targets, match the CSV", () =>
 {
     const [header, ...rows] = fs.readFileSync(path.join(repo,
         "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v0.1.csv"), "utf8")
@@ -71,8 +78,10 @@ test("All 210 weapon entries, including future units and prohibited targets, mat
     const airIds = ["Banshee", "Viking (Fighter)", "Battlecruiser", "Observer", "Phoenix", "Arbiter", "Tempest"]
         .map(unitId);
     assert.equal(targets.length, 21);
-    const groundAndAir = ["Marine", "Dragoon", "Archon"];
-    for (const name of ["Marine", ...unitSpecs.map(([name]) => name)])
+    const groundAndAir = ["Marine", "Dragoon", "Archon", "Battlecruiser", "Tempest"];
+    const armed = ["Marine", ...unitSpecs.map(([name]) => name)];
+    assert.equal(armed.length * targets.length, 252);
+    for (const name of armed)
     {
         const weapon = context["WEAPON_" + unitId(name)];
         const [, ...row] = rows.find(([attacker]) => attacker === name);
@@ -97,9 +106,10 @@ test("All 210 weapon entries, including future units and prohibited targets, mat
     }
 });
 
-test("Direct units apply approved stats, capture eligibility, and fuel refresh without restoring ammo", () =>
+test("Armed units apply approved stats, weapon types, and fuel refresh without restoring ammo", () =>
 {
-    for (const [name, cost, type, mp, vision, category, capture, ammo] of unitSpecs)
+    for (const [name, cost, type, mp, vision, category, capture, ammo, min = 1, max = 1,
+        weaponType = "WeaponType_Direct"] of unitSpecs)
     {
         const id = unitId(name);
         const script = context[id];
@@ -114,7 +124,7 @@ test("Direct units apply approved stats, capture eligibility, and fuel refresh w
         assert.deepEqual(values, {
             MaxAmmo1: ammo, Ammo1: ammo, Weapon1ID: "WEAPON_" + id,
             MaxAmmo2: 0, Ammo2: 0, Weapon2ID: "",
-            MaxFuel: 99, Fuel: 99, BaseMovementPoints: mp, Vision: vision, MinRange: 1, MaxRange: 1,
+            MaxFuel: 99, Fuel: 99, BaseMovementPoints: mp, Vision: vision, MinRange: min, MaxRange: max,
             ...(category === "air" ? { VisionHigh: 999 } : {}),
         }, name);
         unit.setFuel(-1);
@@ -125,6 +135,8 @@ test("Direct units apply approved stats, capture eligibility, and fuel refresh w
         assert.equal(script.getBaseCost(), cost, name);
         assert.equal(script.getMovementType(), type, name);
         assert.equal(script.getUnitType(), category, name);
+        assert.equal(script.getTypeOfWeapon1(), context.GameEnums[weaponType], name);
+        assert.equal(script.canMoveAndFire(), true, name);
         assert.equal(script.actionList.includes("ACTION_CAPTURE"), capture, name);
         assert.ok(script.actionList.includes("ACTION_FIRE") && script.getCOSpecificUnit());
     }
@@ -132,7 +144,9 @@ test("Direct units apply approved stats, capture eligibility, and fuel refresh w
 
 test("Aircraft retain stock classification, behavior, and placeholder animation dispatch", () =>
 {
-    for (const [name, placeholder] of [["Banshee", "BOMBER"], ["Phoenix", "FIGHTER"]])
+    const aircraft = [["Banshee", "BOMBER", "moveair.wav"], ["Phoenix", "FIGHTER", "moveair.wav"],
+        ["Battlecruiser", "DUSTER", "moveplane.wav"], ["Tempest", "STEALTHBOMBER", "moveair.wav"]];
+    for (const [name, placeholder, sound] of aircraft)
     {
         const id = unitId(name);
         const script = context[id];
@@ -144,7 +158,7 @@ test("Aircraft retain stock classification, behavior, and placeholder animation 
         const sprites = [];
         const walk = {
             loadSpriteV2: (key) => sprites.push(key),
-            setSound: (key) => assert.equal(key, "moveair.wav"),
+            setSound: (key) => assert.equal(key, sound),
         };
         context.GameAnimationFactory = { createWalkingAnimation: () => walk };
         assert.equal(script.doWalkingAnimation({ getTargetUnit: () => ({}) }, {}), walk);
@@ -155,6 +169,12 @@ test("Aircraft retain stock classification, behavior, and placeholder animation 
         load(path.join(mod, "scripts", "battleanimations", "battleanimation_" + id.toLowerCase() + ".js"));
         assert.equal(context["BATTLEANIMATION_" + id].loadFireAnimation, nativeAnimation.loadFireAnimation);
     }
+});
+
+test("Tempest does not inherit the stock purchase stealth or a ranged-counter hook", () =>
+{
+    assert.equal(context.SC_TEMPEST.buildedUnit, context.UNIT.buildedUnit);
+    assert.equal(context.SC_TEMPEST.canCounterOnRangeAttacks, context.UNIT.canCounterOnRangeAttacks);
 });
 
 test("Artanis isolates Factory and Airport production and keeps powers inactive", () =>
@@ -173,7 +193,7 @@ test("Artanis isolates Factory and Airport production and keeps powers inactive"
     });
     const expected = {
         FACTORY: ["SC_ZEALOT", "SC_DRAGOON", "SC_IMMORTAL", "SC_ARCHON"],
-        AIRPORT: ["SC_PHOENIX"],
+        AIRPORT: ["SC_PHOENIX", "SC_TEMPEST"],
         HARBOUR: [],
         AMPHIBIOUSFACTORY: [],
         TEMPORARY_AIRPORT: [],

@@ -89,7 +89,8 @@ test("Raynor's roster survives native add, remove and allow-list precedence", ()
 {
     const raynorRoster = ["SC_MARINE", "SC_FIREBAT", "SC_VULTURE", "SC_MARAUDER"];
     const enabled = ["INFANTRY", "FIGHTER", "LANDER", "ZCOUNIT_REPAIR_TANK",
-        "SC_ZEALOT", "SC_DRAGOON", "SC_IMMORTAL", "SC_ARCHON", "SC_PHOENIX", "SC_BANSHEE", ...raynorRoster];
+        "SC_ZEALOT", "SC_DRAGOON", "SC_IMMORTAL", "SC_ARCHON", "SC_PHOENIX", "SC_TEMPEST",
+        "SC_BANSHEE", "SC_BATTLECRUISER", ...raynorRoster];
     const building = (id, buildList = enabled) => ({
         getBuildingID: () => id,
         getOwner: () => ({ getBuildList: () => buildList }),
@@ -110,7 +111,9 @@ test("Raynor's roster survives native add, remove and allow-list precedence", ()
     assert.deepEqual(construction(["INFANTRY"], []), ["INFANTRY"]);
     assert.deepEqual(construction(["INFANTRY"], factory, enabled, false), []);
     assert.deepEqual(construction(["INFANTRY"], factory, ["INFANTRY"]), []);
-    assert.deepEqual(construction(["FIGHTER"], raynor.getCOUnits(null, building("AIRPORT"))), ["SC_BANSHEE"]);
+    const airport = raynor.getCOUnits(null, building("AIRPORT"));
+    assert.deepEqual(construction(["FIGHTER"], airport), ["SC_BANSHEE", "SC_BATTLECRUISER"]);
+    assert.deepEqual(construction(["FIGHTER"], airport, ["FIGHTER", "SC_BATTLECRUISER"]), ["SC_BATTLECRUISER"]);
     for (const id of ["HARBOUR", "AMPHIBIOUSFACTORY", "TEMPORARY_AIRPORT",
         "TEMPORARY_HARBOUR", "HQ", "TOWN", "FIELD_BASE"])
     {

@@ -1,4 +1,4 @@
-var SC_PHOENIX = SC_createDirectUnit({
+var SC_PHOENIX = SC_createArmedUnit({
     name: qsTr("Phoenix"),
     description: qsTr("Aircraft that attacks air units."),
     cost: 14000,

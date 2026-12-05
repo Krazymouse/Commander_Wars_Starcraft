@@ -1,4 +1,4 @@
-var SC_BANSHEE = SC_createDirectUnit({
+var SC_BANSHEE = SC_createArmedUnit({
     name: qsTr("Banshee"),
     description: qsTr("Aircraft that attacks ground units."),
     cost: 12000,
