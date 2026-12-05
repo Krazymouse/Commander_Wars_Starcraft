@@ -126,7 +126,7 @@ test("Raynor's roster survives native add, remove and allow-list precedence", ()
     }
 });
 
-test("Raynor retains a 4+2 star meter with no combat charge or implementation for either power", () =>
+test("Raynor uses a native 4+2 star meter and native charging", () =>
 {
     const co = {
         stars: 0,
@@ -139,14 +139,15 @@ test("Raynor retains a 4+2 star meter with no combat charge or implementation fo
     raynor.init(co);
     assert.equal(co.normal, 4);
     assert.equal(co.normal + co.extra, 6);
-    raynor.gainPowerstar(co, 100000, 0, 0, 100, true, false);
-    assert.equal(co.stars, 0);
-    const map = { getCurrentPlayer: () => ({ getCO: (slot) => slot === 0 ? co : { canUseSuperpower: () => true } }) };
-    assert.equal(context.ACTION_ACTIVATE_POWER_CO_0.canBePerformed(null, map), false);
-    assert.equal(context.ACTION_ACTIVATE_SUPERPOWER_CO_0.canBePerformed(null, map), false);
+    assert.equal(raynor.gainPowerstar, context.CO.gainPowerstar);
+    const map = { getCurrentPlayer: () => ({ getCO: (slot) => slot === 0 ? co : null }) };
+    for (const [stars, normal, superpower] of [[0, false, false], [4, true, false], [6, true, true]])
+    {
+        co.setPowerFilled(stars);
+        assert.equal(context.ACTION_ACTIVATE_POWER_CO_0.canBePerformed(null, map), normal);
+        assert.equal(context.ACTION_ACTIVATE_SUPERPOWER_CO_0.canBePerformed(null, map), superpower);
+    }
     assert.equal(context.ACTION_ACTIVATE_TAGPOWER.canBePerformed(null, map), false);
-    assert.equal(raynor.activatePower, context.CO.activatePower);
-    assert.equal(raynor.activateSuperpower, context.CO.activateSuperpower);
 });
 
 test("Native infantry map and battle sprites are reused through the Marine ID", () =>

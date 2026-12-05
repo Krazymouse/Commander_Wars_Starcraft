@@ -31,13 +31,62 @@ CO_SC_ARTANIS.getSuperPowerName = function()
     return qsTr("Shield Overcharge");
 };
 
-CO_SC_ARTANIS.getPowerDescription = CO_SC_ARTANIS.getSuperPowerDescription = function()
+CO_SC_ARTANIS.getPowerDescription = function()
 {
-    return qsTr("Unavailable in this version.");
+    return qsTr("Launch three automatically targeted strikes. Each deals 3 nonlethal HP damage to every unit in a five-tile cross, including friendly and hidden units. Owned units gain +10 firepower and +10 defense until Artanis’s next turn.");
 };
 
-CO_SC_ARTANIS.gainPowerstar = function()
+CO_SC_ARTANIS.getSuperPowerDescription = function()
 {
+    return qsTr("Owned units gain +10 firepower and +40 defense in total until Artanis’s next turn. Allied units are unaffected.");
+};
+
+CO_SC_ARTANIS.getPowerSentences = function()
+{
+    return [qsTr("For Aiur!")];
+};
+
+CO_SC_ARTANIS.getOffensiveBonus = function(co, attacker)
+{
+    return SC_getPowerCombatBonus(co, attacker);
+};
+
+CO_SC_ARTANIS.getDeffensiveBonus = function(co, attacker, atkPosX, atkPosY, defender)
+{
+    var bonus = SC_getPowerCombatBonus(co, defender);
+    var mode = co.getPowerMode();
+    if (bonus && (mode === GameEnums.PowerMode_Superpower || mode === GameEnums.PowerMode_Tagpower))
+    {
+        bonus += 30;
+    }
+    return bonus;
+};
+
+CO_SC_ARTANIS.activatePower = function(co, map)
+{
+    var owner = co.getOwner();
+    var modes = [GameEnums.RocketTarget_HpLowMoney, GameEnums.RocketTarget_HpHighMoney, GameEnums.RocketTarget_Money];
+    // Use the action’s seeded native RNG and choose all centers from the same pre-impact state.
+    var centers = modes.map(function(mode) { return owner.getRockettarget(1, 3, 1.2, mode); });
+    var dialog = new DIALOG_ANIMATION_BUILDER(co, GameEnums.PowerMode_Power, map);
+    var parent = dialog;
+    for (var i = 0; i < centers.length; ++i)
+    {
+        var center = centers[i];
+        if (center && map.onMap(center.x, center.y))
+        {
+            SC_damageCross(map, center, 3);
+            var missile = new MISSILE_ANIMATION_BUILDER(center.x, center.y, map);
+            parent.queueAnimationBuilder(missile);
+            parent = missile;
+        }
+    }
+    dialog.displayAnimation();
+};
+
+CO_SC_ARTANIS.activateSuperpower = function(co, powerMode, map)
+{
+    new DIALOG_ANIMATION_BUILDER(co, powerMode, map).displayAnimation();
 };
 
 CO_SC_ARTANIS.getCOUnits = function(co, building)

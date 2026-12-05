@@ -8,16 +8,6 @@ var ACTION_SC_PSIONIC_STORM = SC_createUnitAction({
     target: function() { return true; },
     apply: function(caster, target, center, map)
     {
-        var offsets = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
-        for (var i = 0; i < offsets.length; ++i)
-        {
-            var x = center.x + offsets[i][0];
-            var y = center.y + offsets[i][1];
-            var affected = map.onMap(x, y) ? map.getTerrain(x, y).getUnit() : null;
-            if (affected && affected.getHp() > 1)
-            {
-                affected.setHp(Math.max(1, affected.getHp() - 2));
-            }
-        }
+        SC_damageCross(map, center, 2);
     }
 });

@@ -32,15 +32,78 @@ CO_SC_RAYNOR.getSuperPowerName = function()
     return qsTr("Orbital Command");
 };
 
-CO_SC_RAYNOR.getPowerDescription = CO_SC_RAYNOR.getSuperPowerDescription = function()
+CO_SC_RAYNOR.getPowerDescription = function()
 {
-    return qsTr("Unavailable in this version.");
+    return qsTr("Owned Marines, Firebats and Marauders above 2 HP lose 2 HP and can act again. Units in cargo or active Stasis are skipped. Owned units gain +10 firepower and +10 defense until Raynor’s next turn.");
 };
 
-// Native power eligibility reads the star meter directly. Keep combat from
-// charging it while both powers are unfinished.
-CO_SC_RAYNOR.gainPowerstar = function()
+CO_SC_RAYNOR.getSuperPowerDescription = function()
 {
+    return qsTr("Deploy a ready Marine on each empty Factory with an owner, subject to the unit limit. Gain 1,000 funds per deployment. Owned units gain +10 firepower and +10 defense until Raynor’s next turn.");
+};
+
+CO_SC_RAYNOR.getPowerSentences = function()
+{
+    return [qsTr("Move out!")];
+};
+
+CO_SC_RAYNOR.getOffensiveBonus = function(co, attacker)
+{
+    return SC_getPowerCombatBonus(co, attacker);
+};
+
+CO_SC_RAYNOR.getDeffensiveBonus = function(co, attacker, atkPosX, atkPosY, defender)
+{
+    return SC_getPowerCombatBonus(co, defender);
+};
+
+CO_SC_RAYNOR.activatePower = function(co, map)
+{
+    var owner = co.getOwner();
+    var eligible = ["SC_MARINE", "SC_FIREBAT", "SC_MARAUDER"];
+    for (var y = 0; y < map.getMapHeight(); ++y)
+    {
+        for (var x = 0; x < map.getMapWidth(); ++x)
+        {
+            var unit = map.getTerrain(x, y).getUnit();
+            if (unit && unit.getOwner() === owner && eligible.indexOf(unit.getUnitID()) >= 0 &&
+                !SC_isInStasis(unit) && unit.getHp() > 2)
+            {
+                unit.setHp(unit.getHp() - 2);
+                unit.setHasMoved(false);
+            }
+        }
+    }
+    new DIALOG_ANIMATION_BUILDER(co, GameEnums.PowerMode_Power, map).displayAnimation();
+};
+
+CO_SC_RAYNOR.activateSuperpower = function(co, powerMode, map)
+{
+    var owner = co.getOwner();
+    var deployed = 0;
+    // A stable tile order also decides which Factories receive the last units at the native unit cap.
+    for (var y = 0; y < map.getMapHeight(); ++y)
+    {
+        for (var x = 0; x < map.getMapWidth(); ++x)
+        {
+            var terrain = map.getTerrain(x, y);
+            var building = terrain.getBuilding();
+            if (building && building.getBuildingID() === "FACTORY" && building.getOwner() && !terrain.getUnit())
+            {
+                var marine = map.spawnUnit(x, y, "SC_MARINE", owner, 0);
+                if (marine)
+                {
+                    marine.setHasMoved(false);
+                    ++deployed;
+                }
+            }
+        }
+    }
+    if (deployed > 0)
+    {
+        owner.addFunds(1000 * deployed);
+    }
+    new DIALOG_ANIMATION_BUILDER(co, powerMode, map).displayAnimation();
 };
 
 CO_SC_RAYNOR.getCOUnits = function(co, building)
