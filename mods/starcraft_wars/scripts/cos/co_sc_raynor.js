@@ -46,7 +46,7 @@ CO_SC_RAYNOR.gainPowerstar = function()
 CO_SC_RAYNOR.getCOUnits = function(co, building)
 {
     return SC_getProductionChanges(building, {
-        FACTORY: ["SC_MARINE", "SC_FIREBAT", "SC_VULTURE", "SC_MARAUDER", "SC_SIEGE_TANK_TANK"],
+        FACTORY: ["SC_MARINE", "SC_FIREBAT", "SC_VULTURE", "SC_MEDIC", "SC_MARAUDER", "SC_SIEGE_TANK_TANK"],
         AIRPORT: ["SC_BANSHEE", "SC_VIKING_FIGHTER", "SC_BATTLECRUISER"]
     });
 };

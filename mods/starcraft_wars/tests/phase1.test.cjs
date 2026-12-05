@@ -87,7 +87,7 @@ test("Marine rifle matches all 21 approved entries and rejects unknown targets",
 
 test("Raynor's roster survives native add, remove and allow-list precedence", () =>
 {
-    const raynorRoster = ["SC_MARINE", "SC_FIREBAT", "SC_VULTURE", "SC_MARAUDER", "SC_SIEGE_TANK_TANK"];
+    const raynorRoster = ["SC_MARINE", "SC_FIREBAT", "SC_VULTURE", "SC_MEDIC", "SC_MARAUDER", "SC_SIEGE_TANK_TANK"];
     const enabled = ["INFANTRY", "FIGHTER", "LANDER", "ZCOUNIT_REPAIR_TANK",
         "SC_ZEALOT", "SC_DRAGOON", "SC_IMMORTAL", "SC_ARCHON", "SC_PHOENIX", "SC_TEMPEST",
         "SC_BANSHEE", "SC_BATTLECRUISER", "SC_VIKING_FIGHTER", "SC_VIKING_ASSAULT",

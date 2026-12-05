@@ -1,5 +1,58 @@
 # StarCraft Wars development status
 
+## v0.6.0 complete unit roster and special abilities
+
+StarCraft Wars has 19 purchasable units, 21 distinct forms, 18 armed forms and three unarmed forms on official Commander Wars Beta 40.1 Build 1. The new weapon rows reproduce the approved CSV. Medic, High Templar and Observer have no conventional weapon or Fire action. Active CO powers remain disabled.
+
+| New unit | Cost | Movement | Vision | Attack | Native placeholder |
+| --- | ---: | --- | ---: | --- | --- |
+| Medic | 5,000 | Mech 3 | 2 | Unarmed | Infantry |
+| Observer | 3,000 | Air 4 | 5 | Unarmed | Black Bomb |
+| High Templar | 8,000 | Mech 2 | 2 | Unarmed | Mech |
+| Reaver | 13,000 | Treads 3 | 2 | Mobile indirect, ground, range 2–3, 2 Scarabs | Artillery |
+| Arbiter | 20,000 | Air 5 | 3 | Direct, ground and air, range 1, unlimited ammo | Waterplane |
+
+| Commander | Factory | Airport |
+| --- | --- | --- |
+| Raynor | Marine, Firebat, Vulture, Medic, Marauder, Siege Tank Tank | Banshee, Viking Fighter, Battlecruiser |
+| Artanis | Zealot, Dragoon, High Templar, Immortal, Reaver, Archon | Observer, Phoenix, Arbiter, Tempest |
+
+### Native integration
+
+- Create Scarab costs 250 funds and adds one round. Reaver spends Scarabs through native Fire and refills at eligible properties.
+- Medic, High Templar and Arbiter store energy on each unit. A purchase initializes 50 energy. Owner-turn regeneration adds 10 up to 100, including for spellcasters inside native cargo. Ability costs appear in action menus. Live unit descriptions expose current energy through the native description hook. The standard battlefield panel still shows native fuel.
+- Heal targets damaged friendly infantry by native infantry classification. Resupply targets friendly units with missing conventional ammunition and excludes Reaver Scarabs. Both spend 25 energy. Storm spends 50 and processes the five-tile cross after movement, including occupied tiles hidden from the caster. It leaves a unit already below 1 HP at its existing HP.
+- Recall spends 75 and uses the native two-slot cargo list. It preserves the existing unit object, including its ID, damage, ammo, energy and variables, and sets it spent for unloading. The mod reuses the native Unload menu and action, checks the selected coordinates again at execution and uses Treads terrain costs for deploying stationary Siege cargo while preserving its form. Cargo uses native owner-turn hooks and is lost if its transport is destroyed.
+- Stasis costs 100. It accepts visible ground and air units including friends and allies. Empty tiles, hidden units and the caster's own destination are ineligible under the native field selection rules and the approved minimum range. A pending per-unit flag becomes active after the target's next turn starts and is cleared when that turn ends. A narrowly scoped hook runs after the stock Next Player action's reset. It also checks cargo, retains native counterattack calculations and keeps the ordinary turn flow for maps without Stasis.
+- Observer starts with native permanent stealth, with no upkeep or manual toggle. Native direct-vision flags override stealth independently of adjacency. The official client reproduced this with fog on and off. The engine evaluates direct vision before the hidden flag in C++. A script can set the unit-wide hidden flag, while blocking only the Fire action would leave the Observer visible in the map and minimap. Strict adjacency is verified under ordinary visibility, with direct reveal effects and movement-vision trails remaining a native exception.
+
+### v0.6.0 verification
+
+| Evidence | Result |
+| --- | --- |
+| Node regression suite | 22 checks pass across the roster, CSV, production, transformations and ability suites. Assertions cover 441 matrix cells including the 63 prohibited cells for unarmed forms, and compare all 378 armed entries directly with the CSV. Ability tests use real mod scripts with mocked game objects. |
+| Official client, native queries and fixtures | All 21 forms, 441 native base-damage lookups and all four construction lists matched. The three unarmed forms exposed no weapons. Native Observer checks passed for adjacency in both directions, diagonal separation, owner and allied views, and both fog modes in normal visibility. Separate probes confirmed the direct-vision exception, actual cargo destruction and Factory refill of a zero-ammo Reaver to 2/2 with normal healing. In a Fog of War fixture, a native Storm action damaged a hidden Observer from 2.5 to 1 HP and left another hidden Observer at its existing 0.7 HP. |
+| Official client, local match | Move-and-heal increased a Marine from 6.3 to 8.3 HP. Move-and-Storm damaged the casting Templar, friendly and opposing units. Global Recall loaded a Templar from eight tiles away and preserved its 7.3 HP and 70 energy. Quicksave and reload reproduced the exact snapshot containing damaged cargo, energy, two stealthed Observers and pending Stasis. |
+| Official client, two-client Direct Host | Thirteen synchronized actions matched on both clients after the starting snapshot. The run covered Heal, ordinary combat, Resupply, move-and-Storm, Recall, Stasis, move-and-fire Reaver, Observer movement, paid Scarab creation, and native unloading. An Observer disappeared from Raynor's perspective after moving away and remained visible to Artanis. Stasis held the Marine spent through its next turn and then cleared. A damaged Templar regenerated 10 energy in cargo and unloaded spent at unchanged HP. The 250-fund deduction, positions, IDs, exact HP, ammo, fuel, energy, cargo, Stasis, acted state, active side and day matched. |
+| Official client, vanilla smoke | With the mod enabled and disabled, Andy had the same 18 Factory choices and bought Infantry for 1,000. Both stock mirror battles used the same 55% base damage and two-tile movement. The attacker spent two fuel and both combatants spent one round, including the counterattack. |
+
+### Reproduce the roster and ability tests
+
+1. Follow **Install and play** below with 0.6.0. Enable **CO Units** and all 21 forms in the build lists. Use a fresh map or enable all `ACTION_SC_*` IDs in a carried-over action list. Use one CO per side, two human players and clear weather. Enable detailed battle animations. Begin with fog off, then repeat visibility and Storm checks with Fog of War. Set starting funds to 40,000 if testing several purchases at once.
+2. Check both base and airport menus against the table above. Use an empty Factory and Airport for each owner. Compare unarmed Unit Info and capturers. On Raynor's opening turn, shoot an adjacent Immortal from a Marauder. Move a Medic adjacent to the damaged Marauder and use **Resupply**. Confirm one round is restored, with the Marauder's HP and fuel unchanged and Medic energy reduced by 25. Repeat with a Banshee. In a separate action, heal an adjacent damaged Marine. Try an allied Zealot, an Archon and an exhausted Reaver to check Heal eligibility and the Scarab exclusion.
+3. Deploy a Reaver at (9,7) and a target at (5,9) on clear terrain. Move the Reaver to (8,9) and fire at range 3. Confirm 1/2 ammo and no counterattack. On different owner turns, fire again to exhaust it, create one Scarab for 250, and end a turn on an eligible Factory to refill normally. Try the action at full ammo and with 249 funds.
+4. Use a Templar at (8,6), allied Archon at (7,5), enemy aircraft at (6,5), and another aircraft at (7,6). Move to (8,5), Storm at (7,5), and compare exact HP across the cross. For stealth and fog, use an enemy Observer at the edge of the three-tile casting range and keep all friendly units off its adjacent tiles. Compare the owner and opponent views with an opposing ground unit diagonally adjacent, then orthogonally adjacent, then withdrawn. Repeat with an aircraft and verify an eligible anti-air unit can attack the revealed Observer. Test a Storm center through fog and use a target at or below 1 HP to verify the damage floor.
+5. Start an Arbiter at (9,6) and a damaged, already-acted or newly purchased owned spellcaster at (14,8). Move the Arbiter to (8,6) and select **Recall** after regenerating at least 75 energy. Confirm the target is now cargo and check its state. Over later turns fill the two slots and test rejection of a third unit, another Arbiter and an ally. Check cargo energy on the next owner turn, then use **Unload** to put it down on an empty adjacent tile. Confirm the unit stays spent until its next turn. Include Siege form as cargo on plains to check deployment without converting its form. For cargo destruction, let an opposing aircraft destroy an Arbiter carrying a damaged unit and confirm the unit is gone.
+6. With another Arbiter at (7,4), cast **Stasis Field** on a Marine at (4,4) with 100 energy. Save while the status is pending. Reload, end the turn and check the Marine is spent when its owner next starts. Check the status clears on that owner's turn end. Repeat with friendly and allied targets and verify direct counterattacks during intervening enemy actions. Include a transition in which a target is recalled before its next turn.
+7. Run a **Direct Host** and **Join Address** match using the layout above. Compare the full state on both clients after each action and compare Observer visibility from each player's perspective. Repeat the vanilla Andy mirror with 0.6.0 enabled and disabled and run `node --test mods/starcraft_wars/tests/*.cjs` from the full checkout.
+
+### Outstanding checks and CO power recommendations
+
+- Built-in direct vision can reveal an Observer without adjacency. Use the stock behavior with the documented exception on Beta 40.1 Build 1. A future strict implementation needs a per-unit visibility hook in the engine.
+- The multiplayer test used two Linux clients on loopback. Separate machines, live multiplayer save/rejoin and the engine source-build CTest suite remain unverified. The Reaver exhaustion fixture started at zero ammo. Repeated fire to exhaustion, a Storm centered on a shrouded tile, and return fire by an adjacent revealed Observer or a Stasis target still need full-match checks. Cargo capacity, Siege-form deployment and same-owner or allied Stasis sequencing have automated coverage and remain unverified in a full match.
+- For Stimpack, reuse native owner filtering and check the 2 HP exclusion before applying damage and refresh. Test already-spent units, newly purchased infantry, double capture and interactions with Stasis. For Orbital Command, use exact Factory coordinates, skip neutral and occupied properties, and award 1,000 only after each successful spawn.
+- For Orbital Strike, collect Rachel's three native target choices before applying any damage. Reuse the Storm cross and nonlethal floor, and compare target tie-breaking across clients. Implement Shield Overcharge through Artanis's native owner-scoped defense hook and verify duration through intervening turns, stacking with ordinary power bonuses and the absence of allied defense.
+
 ## Phase 3A Viking and Siege Tank transformations
 
 StarCraft Wars 0.5.0 supports the official Commander Wars Beta 40.1 Build 1 client. Raynor can buy Viking Fighter for 16,000 at an Airport and Siege Tank Tank for 14,000 at a Factory. Viking Assault and Siege Tank Siege are alternate forms and are unavailable for purchase. All four forms carry up to six rounds, use the existing start-of-turn fuel refresh, and cannot capture. Each has a distinct unit ID, damage ID and complete approved weapon row.
@@ -219,7 +272,7 @@ Future content can use `CO_SC_<name>`, `SC_<unit>[_<form>]`, `WEAPON_SC_<unit>[_
 1. Install the official [Commander Wars Beta 40.1 Build 1 release](https://github.com/Robosturm/Commander_Wars/releases/tag/Beta_40_1_Build1). The tested package was the Linux x64 AppImage.
 2. Copy this repository's `mods/starcraft_wars` folder into the client data directory's `mods` folder. The game should find `mods/starcraft_wars/mod.txt`. Use the active Commander Wars user-data directory on packaged installs. Desktop clients support launching with `--userPath /path/to/game-data` to select an explicit directory.
 3. Open **Options → Mods**, enable **StarCraft Wars**, apply the change and restart the game. For the first test, use StarCraft Wars as the only gameplay mod. On the tested release, `--mods mods/starcraft_wars` also enables the mod at launch.
-4. Start a local match with two human players. Choose **Raynor** under **Orange Star** and **Artanis** under **Blue Moon**, with one CO per player. Leave **CO Units** enabled and allow the 16 custom forms in the player build lists. If a saved map or rules preset supplies its own build list, update it in the player setup. Use clear weather, fog off, no CO perks, and disable unit ranks for the combat check.
+4. Start a local match with two human players. Choose **Raynor** under **Orange Star** and **Artanis** under **Blue Moon**, with one CO per player. Leave **CO Units** enabled and allow the 21 custom forms in the player build lists. If a saved map or rules preset supplies its own build list, update it in the player setup. Use clear weather, fog off, no CO perks, and disable unit ranks for the combat check.
 
 ## Reproduce the Phase 1 checks
 

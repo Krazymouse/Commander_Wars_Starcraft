@@ -1,13 +1,13 @@
-function SC_createArmedUnit(spec)
+function SC_createUnit(spec)
 {
     var aircraft = spec.movementType === "MOVE_AIR";
     // Keep native aircraft visibility, terrain defense, and animation backgrounds.
     var unitScript = Object.create(aircraft ? spec.placeholder : UNIT);
-    var ammo = spec.ammo === undefined ? -1 : spec.ammo;
+    var ammo = spec.weapon ? (spec.ammo === undefined ? -1 : spec.ammo) : 0;
     unitScript.init = function(unit)
     {
         unit.setMaxAmmo1(ammo);
-        unit.setWeapon1ID(spec.weapon);
+        unit.setWeapon1ID(spec.weapon || "");
         unit.setAmmo1(ammo);
         unit.setMaxAmmo2(0);
         unit.setWeapon2ID("");
@@ -17,39 +17,58 @@ function SC_createArmedUnit(spec)
         unit.setBaseMovementPoints(spec.movementPoints);
         unit.setVision(spec.vision);
         unit.setVisionHigh(aircraft ? 999 : -1);
-        unit.setMinRange(spec.minRange || 1);
-        unit.setMaxRange(spec.maxRange || 1);
+        unit.setMinRange(spec.weapon ? spec.minRange || 1 : 0);
+        unit.setMaxRange(spec.weapon ? spec.maxRange || 1 : 0);
+        if (spec.energy)
+        {
+            SC_initEnergy(unit);
+        }
+        if (spec.hidden)
+        {
+            unit.setHidden(true);
+        }
     };
-    unitScript.startOfTurn = function(unit)
+    unitScript.startOfTurn = function(unit, map)
     {
         unit.setFuel(unit.getMaxFuel());
+        if (spec.energy && unit.getOwner() === map.getCurrentPlayer())
+        {
+            SC_setEnergy(unit, SC_getEnergy(unit) + 10);
+        }
     };
     unitScript.getName = function() { return spec.name; };
-    unitScript.getDescription = function() { return spec.description; };
+    unitScript.getDescription = function(unit)
+    {
+        return spec.energy && unit ? spec.description + "\n" +
+            qsTr("Energy: %1/100").replace("%1", SC_getEnergy(unit)) : spec.description;
+    };
     unitScript.getBaseCost = function() { return spec.cost; };
     unitScript.getMovementType = function() { return spec.movementType; };
     unitScript.getUnitType = function() { return spec.placeholder.getUnitType(); };
     unitScript.getCOSpecificUnit = function() { return true; };
     unitScript.getTypeOfWeapon1 = function()
     {
-        return spec.indirect ? GameEnums.WeaponType_Indirect : GameEnums.WeaponType_Direct;
+        return spec.weapon && !spec.indirect ? GameEnums.WeaponType_Direct : GameEnums.WeaponType_Indirect;
     };
-    unitScript.canMoveAndFire = function() { return spec.moveAndFire !== false; };
-    unitScript.actionList = ["ACTION_FIRE", "ACTION_JOIN", "ACTION_WAIT"];
+    unitScript.canMoveAndFire = function() { return !!spec.weapon && spec.moveAndFire !== false; };
+    unitScript.actionList = spec.weapon ? ["ACTION_FIRE"] : [];
     if (spec.capture)
     {
-        unitScript.actionList.splice(1, 0, "ACTION_CAPTURE");
+        unitScript.actionList.push("ACTION_CAPTURE");
     }
     if (spec.transformAction)
     {
-        unitScript.actionList.splice(1, 0, spec.transformAction);
+        unitScript.actionList.push(spec.transformAction);
     }
 
+    unitScript.actionList = unitScript.actionList.concat(spec.actions || [], ["ACTION_JOIN", "ACTION_WAIT"]);
     unitScript.loadSprites = spec.placeholder.loadSprites;
     unitScript.doWalkingAnimation = spec.walk || spec.placeholder.doWalkingAnimation;
     unitScript.getEditorPlacementSound = spec.placeholder.getEditorPlacementSound;
     return unitScript;
 }
+
+var SC_createArmedUnit = SC_createUnit;
 
 function SC_vehicleWalk(sprite, scale, sound)
 {

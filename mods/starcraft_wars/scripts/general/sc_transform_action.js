@@ -8,14 +8,13 @@ function SC_createTransformAction(spec)
 
     script.canBePerformed = function(action, map)
     {
-        var unit = action.getTargetUnit();
-        var origin = action.getTarget();
-        var destination = action.getActionTarget();
-        if (!unit || unit.getUnitID() !== spec.from || !map.onMap(destination.x, destination.y) ||
-            !ACTION.isEmptyFieldAndHasNotMoved(action, unit, destination, origin, map))
+        var unit = SC_actionUnit(action, map, spec.from, false);
+        if (!unit)
         {
             return false;
         }
+        var origin = action.getTarget();
+        var destination = action.getActionTarget();
         if (spec.stationary && (origin.x !== destination.x || origin.y !== destination.y))
         {
             return false;
@@ -30,24 +29,12 @@ function SC_createTransformAction(spec)
 
     script.perform = function(action, map)
     {
-        if (!script.canBePerformed(action, map))
+        var unit = SC_actionUnit(action, map, spec.from, true);
+        if (!unit || !script.canBePerformed(action, map))
         {
             return;
         }
-        var unit = action.getTargetUnit();
-        var origin = action.getTarget();
-        var destination = action.getActionTarget();
-        var terrain = map.getTerrain(destination.x, destination.y);
-        // Native menu targeting hides stealthed occupants. Recheck the real tile on execution.
-        if (origin.x !== destination.x || origin.y !== destination.y)
-        {
-            if (terrain.getUnit())
-            {
-                return;
-            }
-            Global[spec.from].doWalkingAnimation(action, map);
-        }
-        UNIT.moveUnit(unit, action, map);
+        SC_moveForAction(unit, action, map);
         var hp = unit.getHp();
         var ammo = unit.getAmmo1();
         var fuel = unit.getFuel();

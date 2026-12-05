@@ -1,0 +1,25 @@
+var SC_ARBITER = SC_createUnit({
+    name: qsTr("Arbiter"),
+    description: qsTr("Support aircraft. Recall costs 75 energy and Stasis Field costs 100 energy."),
+    cost: 20000,
+    movementType: "MOVE_AIR",
+    movementPoints: 5,
+    vision: 3,
+    weapon: "WEAPON_SC_ARBITER",
+    energy: true,
+    actions: ["ACTION_SC_RECALL", "ACTION_SC_STASIS_FIELD", "ACTION_UNLOAD"],
+    placeholder: WATERPLANE,
+    walk: SC_vehicleWalk("waterplane+walk+mask", 1.5, "moveair.wav")
+});
+
+SC_ARBITER.getLoadingPlace = function() { return 2; };
+SC_ARBITER.getTransportUnits = UNIT.getTransportUnits;
+SC_ARBITER.transportList = [];
+
+var SC_initArbiter = SC_ARBITER.init;
+SC_ARBITER.init = function(unit, map)
+{
+    SC_initArbiter(unit, map);
+    SC_installStasisTurnHook();
+    SC_installArbiterUnloadHook();
+};

@@ -27,7 +27,7 @@ function fixture(form, moving)
         getUnit: () => tile.occupant,
         getBuilding: () => ({ getOwner: () => tile.buildingOwner }),
     };
-    const map = { onMap: (x) => x >= 0, getTerrain: () => terrain };
+    const map = { onMap: (x) => x >= 0, getTerrain: () => terrain, getCurrentPlayer: () => state.owner };
     const unit = {
         getUnitID: () => state.id,
         getOwner: () => state.owner,
@@ -52,6 +52,7 @@ function fixture(form, moving)
 
     const context = vm.createContext({
         qsTr: (name) => name,
+        SC_isInStasis: () => false,
         MOVEMENTTABLE: {
             getMovementpointsFromTable: (t, table) => table.find(([id]) => id === t.getID())?.[1] ?? -1,
         },
@@ -70,7 +71,7 @@ function fixture(form, moving)
     const files = [
         path.join(repo, "resources/scripts/general/action.js"),
         path.join(repo, "resources/scripts/movementtables/move_tire_b.js"),
-        ...["general/sc_terrain.js", "general/sc_transform_action.js",
+        ...["general/sc_terrain.js", "general/sc_unit_action.js", "general/sc_transform_action.js",
             ...forms.map(([id]) => "actions/" + id + ".js")].map((file) => path.join(mod, "scripts", file)),
     ];
     for (const file of files)
