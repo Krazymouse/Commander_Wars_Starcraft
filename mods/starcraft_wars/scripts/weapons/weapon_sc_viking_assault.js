@@ -1,0 +1,23 @@
+var WEAPON_SC_VIKING_ASSAULT = SC_createWeapon(qsTr("Assault Cannons"), {
+    SC_MARINE: 60,
+    SC_FIREBAT: 30,
+    SC_VULTURE: 55,
+    SC_MEDIC: 70,
+    SC_MARAUDER: 35,
+    SC_BANSHEE: -1,
+    SC_VIKING_FIGHTER: -1,
+    SC_VIKING_ASSAULT: 30,
+    SC_SIEGE_TANK_TANK: 25,
+    SC_SIEGE_TANK_SIEGE: 25,
+    SC_BATTLECRUISER: -1,
+    SC_ZEALOT: 60,
+    SC_OBSERVER: -1,
+    SC_DRAGOON: 45,
+    SC_HIGH_TEMPLAR: 75,
+    SC_PHOENIX: -1,
+    SC_IMMORTAL: 15,
+    SC_REAVER: 40,
+    SC_ARCHON: 15,
+    SC_ARBITER: -1,
+    SC_TEMPEST: -1
+});

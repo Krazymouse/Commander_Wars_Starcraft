@@ -16,10 +16,7 @@ function SC_createArmedUnit(spec)
         unit.setFuel(unit.getMaxFuel());
         unit.setBaseMovementPoints(spec.movementPoints);
         unit.setVision(spec.vision);
-        if (aircraft)
-        {
-            unit.setVisionHigh(999);
-        }
+        unit.setVisionHigh(aircraft ? 999 : -1);
         unit.setMinRange(spec.minRange || 1);
         unit.setMaxRange(spec.maxRange || 1);
     };
@@ -37,11 +34,15 @@ function SC_createArmedUnit(spec)
     {
         return spec.indirect ? GameEnums.WeaponType_Indirect : GameEnums.WeaponType_Direct;
     };
-    unitScript.canMoveAndFire = function() { return true; };
+    unitScript.canMoveAndFire = function() { return spec.moveAndFire !== false; };
     unitScript.actionList = ["ACTION_FIRE", "ACTION_JOIN", "ACTION_WAIT"];
     if (spec.capture)
     {
         unitScript.actionList.splice(1, 0, "ACTION_CAPTURE");
+    }
+    if (spec.transformAction)
+    {
+        unitScript.actionList.splice(1, 0, spec.transformAction);
     }
 
     unitScript.loadSprites = spec.placeholder.loadSprites;

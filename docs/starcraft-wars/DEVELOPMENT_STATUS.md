@@ -1,5 +1,49 @@
 # StarCraft Wars development status
 
+## Phase 3A Viking and Siege Tank transformations
+
+StarCraft Wars 0.5.0 supports the official Commander Wars Beta 40.1 Build 1 client. Raynor can buy Viking Fighter for 16,000 at an Airport and Siege Tank Tank for 14,000 at a Factory. Viking Assault and Siege Tank Siege are alternate forms and are unavailable for purchase. All four forms carry up to six rounds, use the existing start-of-turn fuel refresh, and cannot capture. Each has a distinct unit ID, damage ID and complete approved weapon row.
+
+| Form | Movement | MP | Vision | Range | Attack type and targets | Native placeholder |
+| --- | --- | ---: | ---: | --- | --- | --- |
+| Viking Fighter | Air | 9 | 3 | 1 | Direct, air only | Fighter |
+| Viking Assault | Tire B | 3 | 2 | 1 | Direct, ground only | Recon |
+| Siege Tank Tank | Treads | 5 | 2 | 1 | Direct, ground only | Light Tank |
+| Siege Tank Siege | Stationary | 0 | 2 | 3–6 | Indirect, ground only | Artillery |
+
+| Commander | Factory | Airport |
+| --- | --- | --- |
+| Raynor | Marine, Firebat, Vulture, Marauder, Siege Tank Tank | Banshee, Viking Fighter, Battlecruiser |
+| Artanis | Zealot, Dragoon, Immortal, Archon | Phoenix, Tempest |
+
+Land, Take Off and Siege use the original form's native movement path and fuel cost. Un-Siege is available on the unit's current tile. Each action uses the native serialized action ID, origin and path, and calls `Unit::transformUnit` on the same object. The script restores exact HP, remaining ammo and post-movement fuel, then marks the unit as acted. Owner, identity and existing persistent state stay with the unit. The Land menu checks the destination against the native Tire B table and excludes water and mountains under eligible-looking properties. Bridges and beaches use the surface's Tire B cost. Execution rechecks destination legality and tile occupancy. The shared armed-unit setup resets native high vision when a Viking changes between air and ground. No engine or vanilla resource changes were needed. [Transformation actions](../../mods/starcraft_wars/scripts/actions) · [Native Unit implementation](../../game/unit.cpp)
+
+### Phase 3A verification
+
+| Evidence | Result |
+| --- | --- |
+| Official client, native rule queries | A client-side test fixture queried all 16 forms, all 256 implemented damage pairings, the four construction lists, and both commanders' empty Harbour lists. The native weapon check allowed Siege distances 3–6 and rejected 1, 2 and 7. The stationary movement table rejected movement and Siege had no direct weapon or move-and-fire. Native weapon checks confirmed exhaustion, consumption and refill for the four new forms. |
+| Official client, local play | Raynor bought Fighter and Tank for 16,000 and 14,000. A moving Fighter landed with 7.3 HP, 2/6 ammo, 98/99 fuel and its nickname. A Tank moved and sieged with 8.7 HP, 0/6 ammo and 98/99 fuel. Both were spent. Quicksave and reload reproduced the entire post-Siege snapshot, including the unit IDs, native unique IDs and acted flags. A stationary Siege Tank fired at range 3, used one round and remained at full HP. An adjacent Archon attacked a separate loaded Siege Tank, kept full HP, and left the Siege Tank at 4.6 HP with all six rounds. |
+| Official client, terrain, ammo and animations | Sea offered Fire and Wait without Land. An empty Fighter selected Wait over Mountain and remained airborne. A zero-ammo Tank beside a Zealot could Siege on its Factory and refilled to 6/6 on its next owner turn. An exhausted Viking landed and took off at its Airport. It stayed at 0/6 as Assault, kept 0/6 on Take Off, and refilled to 6/6 at the start of its next turn as Fighter. Detailed native battles ran with all four placeholders. The Assault form and the mobile Tank both took legal direct counterattacks. |
+| Official client, two-client Direct Host | Raynor landed a Fighter and moved and sieged a Tank on Day 1. After both players ended their turns, the same units took off after moving and un-sieged in place on Day 2. Raynor also fired a Siege shot at range 6. Both clients agreed on seven action snapshots and sync counters 0–7. The range-six shot reduced its target to 5.1 HP and used one round, while the Siege Tank remained at full HP. Comparisons covered unit IDs, owners, locations, exact HP, ammunition, fuel, acted flags, funds, active player and day. |
+| Official client, vanilla comparison | Andy had the same 18 stock Factory choices with the mod enabled and disabled. Both runs bought Infantry for 1,000 and resolved a two-tile move-and-fire attack with a counterattack. Base damage was 55%, both units ended at 9/10 ammo, and the attacker spent two fuel. Fractional damage varied within native luck. |
+| Node regression tests and syntax checks | Fifteen tests passed. The CSV checks covered 336 approved entries, including future unit IDs. The transformation tests mock the engine's action and unit objects and execute the real mod scripts, native action helper and stock Tire B table. They cover all four actions, state preservation including zero ammo, movement and occupancy guards, terrain eligibility, one action consumed, and the production exclusions. All gameplay scripts passed the Node syntax check. |
+
+### Reproduce the Phase 3A checks
+
+1. Follow **Install and play** below. Use a fresh map or rules preset with all four `ACTION_SC_*` IDs enabled, the 16 custom forms in the player build lists and **CO Units** enabled. Enable detailed battle animations and disable fog, perks and ranks. Use clear weather and at least 35,000 starting funds. Use the same client and mod version on both sides.
+2. Use the Phase 2C editor layout below. Keep Raynor's Factory at (2,3), Airport at (4,2), and the road at (3,2). Deploy a Viking Fighter at (4,3) next to the Town (3,3), Sea (5,3) and Mountain (6,3). Deploy a Siege Tank Tank at (5,6), a Siege Tank Siege at (5,9), and opposing Archons at (8,9) and (11,9). Coordinates are zero-based.
+3. Open the Factory and Airport menus and buy the two new units. Inspect both alternate forms in the editor or via transformation. With the deployed Fighter, choose Sea, Mountain and an occupied destination and confirm **Land** is absent. Choose the empty Town and select **Land**. The new Assault form is spent. With the Tank, move to (6,6) and choose **Siege**. Check the fuel cost, remaining ammo and spent status. Save and reload while both units are spent.
+4. Attack the Archons from (5,9) at ranges 3 and 6 over consecutive Raynor turns. Place additional ground targets at distances 1, 2 and 7 and check they are absent from the target picker. Compare forecasts and HP before and after each shot. To check the reverse matchup, attack a deployed Siege Tank with an adjacent ground unit and confirm the Siege Tank cannot return fire. For the Fighter, Assault and Tank placeholder animations, fire at a Phoenix, Zealot and Zealot respectively.
+5. To exercise depleted state without test tooling, fire with either form until six rounds have been used, keeping it away from properties and resupply units. Transform the damaged or depleted unit and verify exact remaining ammo, with no Fire action at zero. End a turn with Fighter on an owned Airport or either ground form on an owned Factory. Check that the eligible native property refills the magazine on the next owner turn.
+6. For multiplayer, use the **Direct Host** setup below with Raynor versus Artanis. Raynor lands at (3,3) and sieges at (6,6) on Day 1. End both sides' turns. Raynor moves the Assault form to (3,2) and selects **Take Off** on Day 2, then un-sieges the Tank on (6,6). Check both clients after each action. A unit that has just transformed should remain spent even if its new form could otherwise move further or fire.
+7. From the repository root, run `node --test mods/starcraft_wars/tests/*.cjs`. For a detached mod directory, set `STARCRAFT_WARS_SOURCE` to a full checkout containing the approved CSV and native movement scripts.
+
+### Limitations and Phase 3B recommendations
+
+- Native fuel counters remain visible. The network test used two Linux processes on loopback. Separate machines and multiplayer save/rejoin remain unverified.
+- Use the existing pattern of querying native rules, then exercising the dedicated action on two clients for the next approved specialist. Specify save/rejoin state and synchronize any new counters before extending the next roster increment.
+
 ## Phase 2C capital ships and mobile indirect combat
 
 StarCraft Wars 0.4.0 runs on official Commander Wars Beta 40.1 Build 1. Both new units use Air movement, 3 vision, unlimited ammunition, and 99 fuel refreshed on their owner's turn. Neither can capture. Their weapon scripts contain the complete approved CSV rows. Existing units, weapons, and inactive CO powers retain their rules.
@@ -175,7 +219,7 @@ Future content can use `CO_SC_<name>`, `SC_<unit>[_<form>]`, `WEAPON_SC_<unit>[_
 1. Install the official [Commander Wars Beta 40.1 Build 1 release](https://github.com/Robosturm/Commander_Wars/releases/tag/Beta_40_1_Build1). The tested package was the Linux x64 AppImage.
 2. Copy this repository's `mods/starcraft_wars` folder into the client data directory's `mods` folder. The game should find `mods/starcraft_wars/mod.txt`. Use the active Commander Wars user-data directory on packaged installs. Desktop clients support launching with `--userPath /path/to/game-data` to select an explicit directory.
 3. Open **Options → Mods**, enable **StarCraft Wars**, apply the change and restart the game. For the first test, use StarCraft Wars as the only gameplay mod. On the tested release, `--mods mods/starcraft_wars` also enables the mod at launch.
-4. Start a local match with two human players. Choose **Raynor** under **Orange Star** and **Artanis** under **Blue Moon**, with one CO per player. Leave **CO Units** enabled and allow the 12 custom units in the player build lists. If a saved map or rules preset supplies its own build list, update it in the player setup. Use clear weather, fog off, no CO perks, and disable unit ranks for the combat check.
+4. Start a local match with two human players. Choose **Raynor** under **Orange Star** and **Artanis** under **Blue Moon**, with one CO per player. Leave **CO Units** enabled and allow the 16 custom forms in the player build lists. If a saved map or rules preset supplies its own build list, update it in the player setup. Use clear weather, fog off, no CO perks, and disable unit ranks for the combat check.
 
 ## Reproduce the Phase 1 checks
 

@@ -1,0 +1,23 @@
+var WEAPON_SC_VIKING_FIGHTER = SC_createWeapon(qsTr("Air-to-Air Missiles"), {
+    SC_MARINE: -1,
+    SC_FIREBAT: -1,
+    SC_VULTURE: -1,
+    SC_MEDIC: -1,
+    SC_MARAUDER: -1,
+    SC_BANSHEE: 90,
+    SC_VIKING_FIGHTER: 55,
+    SC_VIKING_ASSAULT: -1,
+    SC_SIEGE_TANK_TANK: -1,
+    SC_SIEGE_TANK_SIEGE: -1,
+    SC_BATTLECRUISER: 55,
+    SC_ZEALOT: -1,
+    SC_OBSERVER: 140,
+    SC_DRAGOON: -1,
+    SC_HIGH_TEMPLAR: -1,
+    SC_PHOENIX: 65,
+    SC_IMMORTAL: -1,
+    SC_REAVER: -1,
+    SC_ARCHON: -1,
+    SC_ARBITER: 110,
+    SC_TEMPEST: 85
+});
