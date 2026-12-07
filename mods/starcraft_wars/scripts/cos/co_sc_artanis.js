@@ -16,6 +16,14 @@ CO_SC_ARTANIS.getCOArmy = function()
     return "BM";
 };
 
+CO_SC_ARTANIS.loadCOMusic = function(co, map)
+{
+    if (CO.isActive(co))
+    {
+        audio.addMusic("resources/music/cos/starcraft_wars/artanis.ogg", 1200);
+    }
+};
+
 CO_SC_ARTANIS.getCODescription = function()
 {
     return qsTr("Artanis recruits Protoss ground units at Factories and Protoss aircraft at Airports.");

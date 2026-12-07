@@ -10,6 +10,7 @@ const source = process.env.STARCRAFT_WARS_SOURCE || path.resolve(mod, "../../.."
 function fixture(width = 8, height = 4)
 {
     const animations = [];
+    const music = [];
     function Animation(kind, value)
     {
         this.queueAnimationBuilder = () => {};
@@ -24,6 +25,7 @@ function fixture(width = 8, height = 4)
     const context = vm.createContext({
         qsTr: (s) => s,
         GameEnums: enums,
+        audio: {addMusic: (...track) => music.push(track)},
         DIALOG_ANIMATION_BUILDER: function(co, mode) { Animation.call(this, "dialog", mode); },
         MISSILE_ANIMATION_BUILDER: function(x, y) { Animation.call(this, "missile", [x, y]); },
     });
@@ -87,8 +89,28 @@ function fixture(width = 8, height = 4)
         tiles[y][x].building = {getBuildingID: () => id, getOwner: () => owner};
     }
     return {raynor: context.CO_SC_RAYNOR, artanis: context.CO_SC_ARTANIS,
-        animations, enums, own, ally, enemy, map, co, place, building, unit};
+        animations, music, enums, own, ally, enemy, map, co, place, building, unit};
 }
+
+test("each active commander queues one theme in every turn and power mode", () =>
+{
+    const {raynor, artanis, co, map, enums, music} = fixture();
+    for (const [name, commander] of [["raynor", raynor], ["artanis", artanis]])
+    {
+        const track = ["resources/music/cos/starcraft_wars/" + name + ".ogg", 1200];
+        for (const mode of [enums.PowerMode_Off, enums.PowerMode_Power, enums.PowerMode_Superpower,
+            enums.PowerMode_Tagpower])
+        {
+            co.mode = mode;
+            commander.loadCOMusic(co, map);
+            assert.deepEqual(music.splice(0), [track]);
+        }
+        co.primary = false;
+        commander.loadCOMusic(co, map);
+        assert.deepEqual(music, []);
+        co.primary = true;
+    }
+});
 
 test("both powers inherit native money-based combat charge", () =>
 {

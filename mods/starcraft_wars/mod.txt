@@ -1,6 +1,6 @@
 name=StarCraft Wars
 description=StarCraft Wars ground and air roster with Raynor and Artanis.
-version=0.7.0
+version=0.7.1
 compatible_mods=
 incompatible_mods=
 required_mods=

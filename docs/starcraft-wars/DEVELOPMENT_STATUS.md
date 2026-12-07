@@ -1,5 +1,39 @@
 # StarCraft Wars development status
 
+## v0.7.1 commander music
+
+On official Commander Wars Beta 40.1 Build 1, Raynor and Artanis each register one theme through the native `loadCOMusic(co, map)` hook. The same file plays during normal turns, CO Powers and Super CO Powers. The native mixer handles music volume, mute and activation sound effects. The tracks live under `mods/starcraft_wars/music/cos/starcraft_wars/` and have no effect on the stock playlist entries used by vanilla commanders.
+
+**Power activation restarts the theme on this client.** The native power animation clears the playlist, calls the CO hook and starts playback from the beginning. **Continue CO Music** resumes each commander's cached position on ordinary turn changes. The power animation does not use that setting, and the script hook cannot change its playback position. [Native power animation](../../game/gameanimation/gameanimationpower.cpp) · [Native audio manager](../../coreengine/audiomanager.cpp)
+
+### Prepare a theme for a future commander
+
+1. Put the encoded OGG in the mod's `music/cos/starcraft_wars/` directory. Use a unique, lowercase filename. The existing tracks use stereo, 48 kHz Ogg Vorbis at quality 4 (`ffmpeg -i prepared.wav -ar 48000 -ac 2 -c:a libvorbis -q:a 4 theme.ogg`).
+2. Trim any silence or fade at the ends that interrupts the loop. For these tracks, the first 1.2 seconds remain intact for the opening play. Over the last 1.2 seconds, mix the tail into those opening samples with equal-power cosine and sine fades. Set the native loop point to 1,200 ms so repeats pick up immediately after the overlap. Check the decoded waveform on both sides of the seam after encoding.
+3. Compare the encoded mix with stock themes using `ffmpeg -i theme.ogg -af ebur128=peak=true -f null -`. These themes measure about −17.1 LUFS integrated, compared with −15.7 for Andy and −16.2 for Olaf. The source trims and gains used here are listed below.
+4. In the new CO's `loadCOMusic(co, map)` hook, guard registration with `CO.isActive(co)` and call `audio.addMusic("resources/music/cos/starcraft_wars/theme.ogg", 1200)` for a 1.2-second loop point. Use the virtual `resources/` path and register the same track in every power mode. The native code handles playlist selection and playback.
+
+| Theme | Source trim in seconds | Applied gain | Encoded duration | True peak |
+| --- | ---: | ---: | ---: | ---: |
+| Raynor | 0.120–296.800 | −3.93 dB | 296.680 s | −3.3 dBTP |
+| Artanis | 0.480–221.650 | −4.47 dB | 221.170 s | −3.5 dBTP |
+
+### Verification
+
+| Evidence | Result |
+| --- | --- |
+| Official Linux client, local hotseat | A Raynor-versus-Artanis match loaded both tracks on the correct turns. All four powers played the correct commander theme from the beginning. Captured client audio matched both supplied themes and the stock normal and superpower activation sounds. Native music volume changed mixer gain, and the capture went silent during mute and resumed on unmute. Andy resumed his stock theme with the mod enabled. |
+| Official Linux client, two-client Direct Host | On loopback, both clients selected Raynor's theme, restarted it for Stimpack, switched to Artanis's theme, restarted it for Shield Overcharge and returned to Raynor's theme. Both reached sync counter 5. Each client loaded its own local copy of each track. |
+| Static audio and mocked scripts | Both complete OGG files decoded as stereo Vorbis. The decoded sample discontinuity at the loop boundary was below 0.006 of full scale in both tracks. Thirty Node tests passed, including registration across power modes and the inactive CO guard. Mod script syntax checks passed. |
+
+Audio was captured from a virtual sink. Physical speaker playback and a complete in-client pass through the end of each track remain unchecked.
+
+### Reproduce the music tests
+
+1. Follow **Install and play** below with 0.7.1. Start a human-versus-human game with Raynor and Artanis on a map without a map-specific soundtrack. Enable **Continue CO Music**, allow CO powers and leave sound effects audible. Leave each turn active for several seconds before ending it. Verify both theme changes and then confirm that Raynor resumes where he left off.
+2. Charge each CO's meter through combat and activate both powers from the empty-tile action menu. Listen for the stock cues and the same theme restarting. Open audio options to change music volume, toggle mute and restore the settings. Repeat with Andy to hear his stock theme. To hear a loop seam, leave the same player active without a power activation for at least the track duration.
+3. Repeat the turn changes and activations in Direct Host using the same official client and mod version on both peers. Each peer should hear the current CO's theme and native activation cues. Run `node --test mods/starcraft_wars/tests/*.cjs` from the full source checkout for regression coverage.
+
 ## v0.7.0 commander powers
 
 StarCraft Wars 0.7.0 uses the official Commander Wars Beta 40.1 Build 1 client. Raynor and Artanis charge their native meters through combat. Select their powers from the normal action menu on an empty tile. Both commanders give owned units +10 firepower and +10 regular defense while a power is active. Native combat and power modes apply the bonuses on both attack and defense. The engine consumes charge, enforces the **No Power** rule and clears active modes when their owner next starts a turn. Day-to-day stats, production, and the damage matrix retain their approved values.

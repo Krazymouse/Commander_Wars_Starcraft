@@ -17,6 +17,14 @@ CO_SC_RAYNOR.getCOArmy = function()
     return "OS";
 };
 
+CO_SC_RAYNOR.loadCOMusic = function(co, map)
+{
+    if (CO.isActive(co))
+    {
+        audio.addMusic("resources/music/cos/starcraft_wars/raynor.ogg", 1200);
+    }
+};
+
 CO_SC_RAYNOR.getCODescription = function()
 {
     return qsTr("Raynor recruits Terran ground units at Factories and aircraft at Airports.");
