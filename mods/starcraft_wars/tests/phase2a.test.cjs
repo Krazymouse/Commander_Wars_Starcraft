@@ -9,8 +9,7 @@ const repo = process.env.STARCRAFT_WARS_SOURCE || path.resolve(mod, "../..");
 const context = vm.createContext({
     CO: {},
     SC_installStasisTurnHook: () => {},
-    SC_installArbiterUnloadHook: () => {},
-    UNIT: { buildedUnit: null },
+    UNIT: { buildedUnit: null, canAttackStealthedUnit: () => false },
     WEAPON: {},
     GameEnums: { WeaponType_Direct: 0, WeaponType_Indirect: 1, Recoloring_Matrix: 1 },
     qsTr: (text) => text,
@@ -71,7 +70,9 @@ function unitId(name)
 }
 
 load(path.join(repo, "resources/scripts/movementtables/move_crawler.js"));
+load(path.join(repo, "resources/scripts/movementtables/move_air.js"));
 for (const file of ["general/sc_production.js", "general/sc_armed_unit.js", "general/sc_weapon.js", "general/sc_terrain.js", "general/sc_energy.js",
+    "general/sc_arbiter_transport.js",
     "cos/co_sc_artanis.js", "movementtables/move_sc_walker.js"])
 {
     load(path.join(mod, "scripts", file));
@@ -141,6 +142,7 @@ test("Units apply approved stats, weapon types, and fuel refresh without restori
         const unit = {
             getMaxFuel: () => values.MaxFuel,
             getOwner: () => owner,
+            getLoadedUnitCount: () => 0,
             getVariables: () => ({
                 getVariable: (key) => variables.get(key),
                 createVariable: (key) => {
@@ -214,6 +216,15 @@ test("Aircraft retain stock classification, behavior, and placeholder animation 
         load(path.join(mod, "scripts", "battleanimations", "battleanimation_" + id.toLowerCase() + ".js"));
         assert.equal(context["BATTLEANIMATION_" + id].loadFireAnimation, nativeAnimation.loadFireAnimation);
     }
+});
+
+test("Observer weapon exception preserves the stock result for other targets", () =>
+{
+    const attacker = {};
+    const observer = { getUnitID: () => "SC_OBSERVER" };
+    const other = { getUnitID: () => "SC_VULTURE" };
+    assert.equal(context.SC_TEMPEST.canAttackStealthedUnit(attacker, observer), true);
+    assert.equal(context.SC_TEMPEST.canAttackStealthedUnit(attacker, other), false);
 });
 
 test("Each new form exposes only its own transformation and Siege uses a stationary table", () =>

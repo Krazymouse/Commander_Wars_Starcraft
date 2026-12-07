@@ -1,5 +1,5 @@
 ﻿Attacker / Target,Marine,Firebat,Vulture,Medic,Marauder,Banshee,Viking (Fighter),Viking (Assault),Siege Tank (Tank),Siege Tank (Siege),Battlecruiser,Zealot,Observer,Dragoon,High Templar,Phoenix,Immortal,Reaver,Archon,Arbiter,Tempest
-Marine,55,25,45,65,30,25,20,20,20,20,5,35,55,30,65,25,10,30,10,40,10
+Marine,55,25,45,65,30,20,15,15,20,20,5,35,55,25,65,25,10,25,5,40,5
 Firebat,105,45,65,110,40,—,—,25,15,15,—,85,—,30,110,—,5,35,10,—,—
 Vulture,85,30,75,95,35,—,—,30,20,20,—,65,—,35,95,—,5,40,5,—,—
 Medic,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—

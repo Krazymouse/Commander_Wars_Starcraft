@@ -83,6 +83,7 @@ function fixture()
         const unit = {
             id, position: point(x, y), owner: a, type: enumValues.UnitType_Ground,
             hp: 10, fuel: 99, ammo: 0, max: 0, ammo2: 0, max2: 0, moved: false, hidden: false,
+            movement: 5,
             vars: variables(), cargo: [], ...opts,
             getUnitID() { return this.id; },
             getUnitType() { return this.type; },
@@ -100,6 +101,7 @@ function fixture()
             getWeapon1ID() { return this.max === 0 ? "" : "FIRST"; },
             getWeapon2ID() { return this.max2 === 0 ? "" : "SECOND"; },
             getBaseMovementCosts() { return 1; },
+            setBaseMovementPoints(value) { this.movement = value; },
             getHasMoved() { return this.moved; },
             setHasMoved(value) { this.moved = value; },
             isStealthed(owner) { return this.hidden && !this.owner.isAlly(owner); },
@@ -224,7 +226,7 @@ test("Storm targets fogged or empty tiles and uses a nonlethal cross after movem
         [4.7, 1, 0.7, 7, 9, 0, true]);
 });
 
-test("Recall preserves the same owned unit and refuses allied, nested, naval and over-capacity targets", () =>
+test("Recall moves a ready carrier without spending its action and locks movement while loaded", () =>
 {
     const { context, ally, add, map, point, action, ability } = fixture();
     const arbiter = add("SC_ARBITER", 1, 1, { type: 4 });
@@ -234,10 +236,12 @@ test("Recall preserves the same owned unit and refuses allied, nested, naval and
     const naval = add("LANDER", 5, 2, { type: 5 });
     const otherArbiter = add("SC_ARBITER", 6, 6, { type: 4 });
     const nested = add("TRANSPORTPLANE", 6, 5, { type: 4, cargo: [otherArbiter] });
+    const stasised = add("SC_MARINE", 7, 6);
+    stasised.getVariables().createVariable(context.SC_STASIS).writeDataInt32(context.SC_STASIS_ACTIVE);
     const recall = ability("RECALL");
     context.SC_setEnergy(arbiter, 100);
     context.SC_setEnergy(far, 47);
-    for (const unit of [arbiter, allyUnit, naval, otherArbiter, nested])
+    for (const unit of [arbiter, allyUnit, naval, otherArbiter, nested, stasised])
     {
         recall.perform(action(arbiter, arbiter.position, unit.position), map);
     }
@@ -245,10 +249,17 @@ test("Recall preserves the same owned unit and refuses allied, nested, naval and
     recall.perform(action(arbiter, point(2, 1), far.position), map);
     assert.equal(arbiter.getLoadedUnit(0), far);
     assert.deepEqual([far.hp, context.SC_getEnergy(far), far.fuel, far.moved, far.position,
-        arbiter.moved, arbiter.fuel, context.SC_getEnergy(arbiter)], [6.5, 47, 60, true, null, true, 98, 25]);
+        arbiter.moved, arbiter.fuel, arbiter.movement, context.SC_getEnergy(arbiter)],
+        [6.5, 47, 60, true, null, false, 98, 0, 25]);
 
-    arbiter.moved = false;
     context.SC_setEnergy(arbiter, 75);
+    arbiter.moved = true;
+    recall.perform(action(arbiter, arbiter.position, tank.position), map);
+    assert.equal(arbiter.getLoadedUnitCount(), 1);
+    assert.equal(context.SC_getEnergy(arbiter), 75);
+    arbiter.moved = false;
+    recall.perform(action(arbiter, point(3, 1), tank.position), map);
+    assert.equal(arbiter.getLoadedUnitCount(), 1);
     recall.perform(action(arbiter, arbiter.position, tank.position), map);
     assert.equal(arbiter.getLoadedUnit(1), tank);
     assert.equal(tank.ammo, 0);
@@ -347,4 +358,27 @@ test("Arbiter Unload validates the native payload and uses ground tiles for stat
     assert.equal(unloads, 1);
     assert.equal(siege.id, "SC_SIEGE_TANK_SIEGE");
     assert.equal(siege.ammo, 2);
+});
+
+test("Arbiter movement checks old loaded saves and leaves stock air movement intact", () =>
+{
+    const { context, add } = fixture();
+    const origin = {};
+    const adjacent = {};
+    const air = { getMovementpoints: () => 1 };
+    context.MOVE_AIR = air;
+    context.SC_installArbiterMovementHook();
+    const arbiter = add("SC_ARBITER", 1, 1);
+    assert.equal(air.getMovementpoints(adjacent, arbiter, origin), 1);
+    arbiter.loadUnit(add("SC_MARINE", 2, 2));
+    assert.equal(arbiter.movement, 5);
+    assert.equal(air.getMovementpoints(adjacent, arbiter, origin), -1);
+    assert.equal(air.getMovementpoints(origin, arbiter, origin), 1);
+    assert.equal(air.getMovementpoints(adjacent, add("TRANSPORTPLANE", 4, 1), origin), 1);
+    context.SC_updateArbiterMovement(arbiter);
+    assert.equal(arbiter.movement, 0);
+    arbiter.cargo.pop();
+    arbiter.moved = true;
+    context.SC_updateArbiterMovement(arbiter);
+    assert.deepEqual([arbiter.movement, arbiter.moved], [5, true]);
 });

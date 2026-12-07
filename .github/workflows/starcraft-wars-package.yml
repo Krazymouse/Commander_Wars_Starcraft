@@ -1,0 +1,33 @@
+name: Package StarCraft Wars
+on:
+  push:
+    branches: [starcraft-wars]
+    paths:
+      - 'mods/starcraft_wars/**'
+      - 'docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v0.1.csv'
+      - '.github/workflows/starcraft-wars-package.yml'
+  workflow_dispatch:
+    inputs:
+      assets_cleared:
+        description: "Confirm artwork and music are cleared for distribution as an Actions artifact"
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/starcraft-wars'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test mods/starcraft_wars/tests/*.cjs
+      - run: python3 mods/starcraft_wars/package_mod.py
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.assets_cleared
+        with:
+          name: StarCraft-Wars-standalone
+          path: dist/StarCraft_Wars_v*.zip
+          if-no-files-found: error

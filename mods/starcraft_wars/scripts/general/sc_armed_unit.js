@@ -51,6 +51,16 @@ function SC_createUnit(spec)
         return spec.weapon && !spec.indirect ? GameEnums.WeaponType_Direct : GameEnums.WeaponType_Indirect;
     };
     unitScript.canMoveAndFire = function() { return !!spec.weapon && spec.moveAndFire !== false; };
+    if (spec.weapon)
+    {
+        unitScript.canAttackStealthedUnit = function(attacker, defender, map)
+        {
+            // The engine already checks visibility, then separately checks weapon access to hidden units.
+            // Allow a revealed Observer through that second check, even for indirect weapons.
+            return defender.getUnitID() === "SC_OBSERVER" ||
+                (spec.placeholder.canAttackStealthedUnit || UNIT.canAttackStealthedUnit)(attacker, defender, map);
+        };
+    }
     unitScript.actionList = spec.weapon ? ["ACTION_FIRE"] : [];
     if (spec.capture)
     {

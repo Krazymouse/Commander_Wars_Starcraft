@@ -1,6 +1,6 @@
 var SC_ARBITER = SC_createUnit({
     name: qsTr("Arbiter"),
-    description: qsTr("Support aircraft. Recall costs 75 energy and Stasis Field costs 100 energy."),
+    description: qsTr("Support aircraft. Recall costs 75 energy and leaves the Arbiter ready to unload. Cannot move while carrying units. Stasis Field costs 100 energy."),
     cost: 20000,
     movementType: "MOVE_AIR",
     movementPoints: 5,
@@ -22,4 +22,12 @@ SC_ARBITER.init = function(unit, map)
     SC_initArbiter(unit, map);
     SC_installStasisTurnHook();
     SC_installArbiterUnloadHook();
+    SC_installArbiterMovementHook();
+};
+
+var SC_startArbiterTurn = SC_ARBITER.startOfTurn;
+SC_ARBITER.startOfTurn = function(unit, map)
+{
+    SC_startArbiterTurn(unit, map);
+    SC_updateArbiterMovement(unit);
 };

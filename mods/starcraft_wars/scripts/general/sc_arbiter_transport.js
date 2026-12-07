@@ -1,3 +1,28 @@
+function SC_updateArbiterMovement(arbiter)
+{
+    arbiter.setBaseMovementPoints(arbiter.getLoadedUnitCount() > 0 ? 0 : 5);
+}
+
+function SC_installArbiterMovementHook()
+{
+    if (MOVE_AIR.scArbiterHook)
+    {
+        return;
+    }
+    var stockMovement = MOVE_AIR.getMovementpoints;
+    MOVE_AIR.getMovementpoints = function(terrain, unit, currentTerrain, trapChecking, map)
+    {
+        // This also locks pre-update saves that stored a loaded Arbiter with five base points.
+        if (unit && unit.getUnitID() === "SC_ARBITER" && unit.getLoadedUnitCount() > 0 &&
+            terrain !== currentTerrain)
+        {
+            return -1;
+        }
+        return stockMovement.call(this, terrain, unit, currentTerrain, trapChecking, map);
+    };
+    MOVE_AIR.scArbiterHook = true;
+}
+
 function SC_getSiegeUnloadFields(action, cargo, map)
 {
     // Stationary Siege form keeps its ID while being put down on a legal ground tile.
@@ -74,6 +99,7 @@ function SC_installArbiterUnloadHook()
     }
     var stockFields = ACTION_UNLOAD.getUnloadFields;
     var stockPerform = ACTION_UNLOAD.perform;
+    var stockPostAnimation = ACTION_UNLOAD.performPostAnimation;
     ACTION_UNLOAD.getUnloadFields = function(action, index, map)
     {
         var carrier = action.getTargetUnit();
@@ -93,6 +119,27 @@ function SC_installArbiterUnloadHook()
             return;
         }
         stockPerform.call(this, action, map);
+    };
+    ACTION_UNLOAD.performPostAnimation = function(postAnimation, map)
+    {
+        var carrier = ACTION_UNLOAD.postAnimationUnit;
+        if (!carrier || carrier.getUnitID() !== "SC_ARBITER")
+        {
+            stockPostAnimation.call(this, postAnimation, map);
+            return;
+        }
+        var cargo = ACTION_UNLOAD.postAnimationTransportUnits.slice();
+        var x = ACTION_UNLOAD.postAnimationTransportUnitsPosX.slice();
+        var y = ACTION_UNLOAD.postAnimationTransportUnitsPosY.slice();
+        stockPostAnimation.call(this, postAnimation, map);
+        for (var i = 0; i < cargo.length; ++i)
+        {
+            if (map.getTerrain(x[i], y[i]).getUnit() === cargo[i])
+            {
+                cargo[i].setHasMoved(true);
+            }
+        }
+        SC_updateArbiterMovement(carrier);
     };
     ACTION_UNLOAD.scArbiterHook = true;
 }

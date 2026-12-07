@@ -1,5 +1,53 @@
 # StarCraft Wars development status
 
+## v0.7.2 gameplay stabilization
+
+The supported runtime is official Commander Wars Beta 40.1 Build 1. The release revises Marine damage, enables compatible indirect fire against revealed Observers, and adds same-turn Move → Recall → Unload. The two commander portrait sets and themes carry forward from v0.7.1.
+
+### Combat reports and resolutions
+
+| Windows playtest report | Investigation in the official Linux client |
+| --- | --- |
+| Vulture could not attack Archon | v0.7.1 offered and executed Fire both stationary and after moving. Its registered weapon used the Archon damage ID, accepted unlimited ammo and returned the approved 5% base damage. The native eligibility threshold is positive **base** damage. The Windows failure was not reproduced. |
+| Zealot could not attack | v0.7.1 offered and executed Fire against Marine both stationary and after moving. v0.7.2 verified all 14 legal Zealot targets. The Windows failure was not reproduced. |
+| Viking Fighter could not attack Phoenix | v0.7.1 offered and executed Fire stationary and after moving with the approved 65% base damage and a loaded primary weapon. The Windows failure was not reproduced. |
+| Revealed Observer could not be attacked | v0.7.1 reproduced this with Tempest and a separate adjacent detector. The Observer was visible to its opponent, but `Unit::isAttackable` also asks whether the weapon may attack a unit with the hidden status. The stock rule rejected the indirect weapon. Custom weapons now pass the second check for a revealed Observer. The engine still enforces visibility, hostility, range, ammunition and positive base damage. |
+
+Native stealth still hides an Observer when its orthogonal detector leaves and ordinary vision applies. A native direct-vision flag can reveal the Observer without an adjacent detector. The engine checks that flag before stealth, including movement-vision trails and direct reveals. The mod preserves that exception. A stricter rule for both rendering and firing would require an engine visibility hook. Ground-only weapons continue to reject the Observer.
+
+### Recall and movement
+
+Choose the Arbiter's destination and **Recall** in the same native action menu. Recall spends 75 energy, moves the original target into cargo and leaves the Arbiter ready with zero movement. Choose **Unload** from the Arbiter's current tile. Unloading spends its normal action and leaves deployed cargo spent. An empty Arbiter regains five base movement points without refreshing its action. Recall rejects active Stasis on the caster or target, and pending Stasis on carried units remains in effect. A loaded Arbiter from an older save is already blocked by the movement table. Its serialized base movement value is normalized when that unit starts a turn or unloads.
+
+### Verification
+
+- **Native combat on Linux.** The official client ran 1,431 cases for all 441 matchups from a profile with the standalone ZIP extracted. All 280 approved stationary matchups executed through native Fire, and all 161 prohibited pairings withheld Fire. The moved cases executed 266 attacks, with the 14 otherwise permitted Siege-form pairings staying stationary-only. The run also checked 280 out-of-range cases, 98 indirect range edges, 91 empty attacking weapons, 79 empty counterattacking weapons and a hidden Observer. All 1,431 passed. The report records native menu eligibility, whether Fire executed, serialized attack and counter damage, and resulting HP and ammo. [Machine-readable results](combat-audit-v0.7.2.jsonl)
+- **Native local Recall.** The Arbiter moved a tile and recalled the damaged Marauder with two rounds left, spent 75 energy, and remained ready with zero movement. Save and reload reproduced the same unit ID and exact state. Stationary unload spent both units, preserved the Marauder's HP and ammunition, and restored the Arbiter's five base movement points.
+- **Native two-client Direct Host on Linux.** Both loopback clients agreed on the moved Arbiter, the identical recalled unit, zero movement while loaded, and the 75-energy cost. Both showed the same deployed Marauder after stationary Unload and agreed on the empty, spent Arbiter with five movement points. Both accepted end-turn actions through the start of day two.
+- **Native vanilla on Linux.** Both the mod-enabled and mod-disabled games gave Andy the same 18-unit Factory roster and 55% Infantry base damage. A two-tile move, attack and legal counterattack left the attacker with 98 fuel and both units with nine rounds in each run.
+- **Native visibility and assets on Linux.** With fog off and with Fog of War, a diagonal Vulture left the Observer hidden, orthogonal adjacency revealed it to the Tempest, and withdrawing the detector hid it again. A native direct-vision flag revealed it without adjacency. Vulture remained unable to attack it. The official client loaded all eight custom portraits from the ZIP profile and played both commander themes across a turn change into a virtual audio sink.
+- **Native roster and abilities on Linux.** Both commanders' Factory and Airport rosters contained the expected 19 purchases. Local play exercised all six special abilities across the roster and Recall fixtures, including Heal, full conventional Resupply, Psionic Storm, paid Scarab production and Stasis activation at the next owner turn. Viking Land and Tank Siege executed and both forms persisted across turn changes.
+- **Native commander powers on Linux.** All four powers activated from the normal action menu in a local fixture that seeded the native meters. Both players spent the expected charge. Orbital Strike resolved three crosses, Orbital Command credited its deployments, and Shield Overcharge entered superpower mode.
+- **Automated and package checks.** All 32 Node regression tests passed. Two package builds produced identical bytes. The ZIP contains one `starcraft_wars/` folder with 98 files, including all eight portraits and both themes. The longest entry path is 78 characters. No source checkout is needed to load the shipped mod.
+
+Windows execution remains unverified. If one of the three unreproduced failures recurs with this ZIP, preserve the match save or replay plus the client build, enabled mods, position, terrain, current HP, ammo, and acted state. The native tests use fresh units and valid target selection in controlled encounters. Separate-machine multiplayer, live multiplayer save/rejoin and save/reload of the transformed forms were outside this pass.
+
+### Install or update on Windows
+
+1. Install official Commander Wars Beta 40.1 Build 1 and close the game.
+2. Open the game's active user-data folder and find or create `mods`. For a custom profile, use the folder supplied through `--userPath`.
+3. Move the previous `starcraft_wars` mod folder outside `mods` as a backup. Extract `StarCraft_Wars_v0.7.2.zip` into `mods`. The manifest should be at `mods\starcraft_wars\mod.txt`. Keep savegames in the user-data folder.
+4. Enable **StarCraft Wars** under Mods and restart if prompted. Use the same version and official client on both multiplayer peers.
+
+From the branch checkout, run `python3 mods/starcraft_wars/package_mod.py`. The default output is `dist/StarCraft_Wars_v0.7.2.zip`. The optional manual Actions workflow stages an artifact after asset distribution has been confirmed. Distribution of the supplied artwork and music remains subject to the applicable permissions.
+
+### Reproduce the native tests
+
+1. Use a disposable user profile with the standalone ZIP extracted in its `mods` directory. Run `python3 mods/starcraft_wars/tests/native/combat_audit.py prepare /path/to/profile`. Launch the official client with `--userPath /path/to/profile --mods mods/starcraft_wars --noAudio --debugLevel 1` and capture its log. The test profile's `init.js` builds a map, configures a local match and drives the native human input and Fire menus. It changes settings for the test profile and disables battle animations for the matrix pass.
+2. After `SC_AUDIT done 1431`, run `python3 mods/starcraft_wars/tests/native/combat_audit.py report client.log combat-audit.jsonl`. The command fails on a missing or incorrect case. Add `--smoke` to the preparation command for the focused reported matchups and inspect that smaller run's log.
+3. For Recall, place an Arbiter and a damaged, partly depleted friendly Marauder several tiles apart. Charge the Arbiter to at least 75 energy. Select the Arbiter, move one tile, choose **Recall**, and target the Marauder. Verify zero movement, a ready carrier, and the exact cargo. Save and reload, then choose **Unload** at the current tile and select an adjacent legal tile. Verify the carrier and Marauder are spent and the now-empty Arbiter shows five base movement points.
+4. Repeat Recall and Unload in a **Direct Host** match. Compare the active side, Arbiter position, fuel, energy and cargo with both clients after Recall. Compare the Marauder's location, unit ID, HP, ammo and spent flag after Unload. End both turns and check readiness on the next owner turn.
+
 ## v0.7.1 commander music
 
 On official Commander Wars Beta 40.1 Build 1, Raynor and Artanis each register one theme through the native `loadCOMusic(co, map)` hook. The same file plays during normal turns, CO Powers and Super CO Powers. The native mixer handles music volume, mute and activation sound effects. The tracks live under `mods/starcraft_wars/music/cos/starcraft_wars/` and have no effect on the stock playlist entries used by vanilla commanders.

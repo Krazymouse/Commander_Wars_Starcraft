@@ -124,7 +124,7 @@ Reaver starts with 2 Scarabs; maximum 2. It may move and fire indirectly (range 
 
 ### 5.4 Observer stealth
 
-Permanent native stealth with no upkeep or activation. Enemy units on orthogonally adjacent tiles reveal the Observer (ground or air); diagonals do not count. Stealth returns when no enemy unit remains adjacent. Use native fog/visibility subject to this explicit detection rule. Area abilities can damage the Observer even when hidden. Banshee and Arbiter have no cloak in the slice. Verify behavior with fog on/off, team vision and moving adjacent units.
+Permanent native stealth with no upkeep or activation. Enemy units on orthogonally adjacent tiles reveal the Observer (ground or air); diagonals do not count. Stealth returns when no qualifying enemy detector remains adjacent, except when a native direct-vision flag reveals the tile. Compatible anti-air weapons may attack an Observer revealed to their owner, including indirect weapons in legal range. Ground-only weapons cannot attack it. Area abilities can damage the Observer even when hidden. Banshee and Arbiter have no cloak in the slice. Verify behavior with fog on/off, team vision and moving adjacent units.
 
 ### 5.5 Tempest
 
@@ -159,7 +159,7 @@ Both are free of funds cost, manual, and consume action. Do not heal mechanical 
 
 ### 6.3 Arbiter
 
-**Recall — 75 energy per unit.** Global targeting, one owned ground or air unit anywhere on the map, loads it directly into the Arbiter's cargo. May target units already acted or newly produced. No HP restriction. May not Recall itself or another Arbiter; no nested Arbiters. Capacity 2. Move and Recall, ends action. Standard transport unloading into legal adjacent tiles; unloaded units follow native turn/action restrictions (intended not to act until next turn). If Arbiter is destroyed, cargo is destroyed. No cargo healing; energy regeneration in cargo follows native turn behavior where possible (verify custom energy interaction). Reject invalid/full-cargo targets without charging energy. No teleportation straight onto neighboring tiles: target enters cargo first.
+**Recall — 75 energy per unit.** Global targeting, one owned ground or air unit anywhere on the map, loads it directly into the Arbiter's cargo. May target units already acted or newly produced. No HP restriction. May not Recall itself or another Arbiter; no nested Arbiters. Capacity 2. An empty Arbiter has 5 movement points and can move before Recall. Recall costs no normal action and cannot target a unit in active Stasis. A loaded Arbiter cannot move. It may unload at its current location into legal adjacent tiles on the same turn. Unloading spends its action and leaves unloaded units spent until their next turn. The Arbiter regains its movement allowance when empty, with its spent action unchanged. If Arbiter is destroyed, cargo is destroyed. No cargo healing; energy regeneration in cargo follows native turn behavior where possible (verify custom energy interaction). Reject invalid/full-cargo targets without charging energy. No teleportation straight onto neighboring tiles: target enters cargo first.
 
 **Stasis Field — 100 energy.** Range 1–3; single target tile; one turn of paralysis (target misses its next turn of normal actions). Affects ground or air, including friendly/allied units if targeted. No damage or invulnerability; affected units still counterattack normally. Move and cast, consumes action. Use native paralysis/acted-state mechanics if they reliably enforce the intended duration; confirm multiplayer turn-reset behavior. Empty-tile, hidden-target and self-target UI behavior must be validated, not silently added as new rules.
 
@@ -293,9 +293,9 @@ This is a design baseline, not evidence that custom scripts already work. The in
 | Indirect fire | Siege form stationary; Reaver/Tempest move and fire; none of the three counterattack, including adjacency. |
 | Logistics | Fuel never restricts custom unit movement in ordinary play. Eligible property ammo supply includes Reaver, whose cap is 2 Scarabs. Medic resupplies conventional ammo without energy refill or non-infantry healing. |
 | Energy | Start 50, +10 per owner turn, cap 100; ability costs exact; invalid actions do not drain energy. Test persistence on save/load and cargo. |
-| Recall | Global owned target; capacity 2; disallow other Arbiters; preserve cargo HP/ammo/state; cargo lost on destruction; standard unloading. |
+| Recall | Move, Recall without spending an action, then unload on the same turn. Check zero loaded movement, active Stasis rejection, global owned targeting, capacity 2, no nested Arbiters, cargo state, and cargo loss on destruction. Unload spends the carrier and cargo. |
 | Paralysis | Single target misses next normal turn of actions but can counterattack and take damage; correct duration in team games. |
-| Observer | Revealed by orthogonally adjacent enemies, not diagonals; hides again; test fog on/off. |
+| Observer | Orthogonal detection enables compatible direct and indirect anti-air attacks. Test diagonal separation, withdrawal, fog on/off and the native direct-vision exception. |
 | Storm / Strike | Cross coverage, friendly fire, hidden target damage, nonlethality and correct overlap. |
 | CO powers | Stim skips ≤2 HP, refreshes valid infantry incl. newly built, permits double capture; Orbital Command spawns ready full-HP Marines on empty controlled Factories, awards 1,000 funds per successful spawn, skips neutral and occupied Factories; Orbital Strike chooses three Rachel-style centers before impacts and uses radius 1 with overlap and nonlethality; Shield Overcharge gives owned units +30 regular defense, no bonus to allies, and expires at Artanis's next turn. |
 | Multiplayer | Both players see identical results for transformations, cargo, fog, energy, powers, and saves; no accidental vanilla unit edits. |
@@ -316,7 +316,7 @@ Watch Marine spam and early capture snowballing; Dragoon value and forest traver
 | Aircraft prices | Banshee 12,000; Viking 16,000; Phoenix 14,000; Arbiter 20,000; Tempest 22,000. |
 | Ground movement | Viking Assault Tire B; Vulture Hovercraft 6; Dragoon and Immortal Walker 4 each. |
 | Tempest | MP 2; no counterattack under any circumstances. |
-| Marine damage | Tempest 10%; Arbiter 40%. Original Zealot 35% and Observer 55% retained, correcting inconsistent earlier comparison tables. |
+| Marine damage (v0.7.2) | Banshee 20%, both Viking forms 15%, Dragoon 25%, Reaver 25%, Archon 5%, and Tempest 5%. The approved CSV records all 21 values. |
 | Dragoon damage | Siege Tank both forms 40%; Tempest 30%. |
 | Siege damage | Tank Mode to Immortal 30%; Siege Mode to Dragoon 120%, Immortal 45%, Reaver 160%. |
 | Immortal damage | Archon 40%, not the earlier 49% entry. |
@@ -342,4 +342,4 @@ Watch Marine spam and early capture snowballing; Dragoon value and forest traver
 
 ### Consolidation notes
 
-Compiled from the design decisions in the StarCraft Wars project conversation, not the retired browser-game GDD. Latest explicit revisions take precedence; approvals of entire rows preserve all unmentioned values. The last full Reaver proposal (130 Marine / 105 Firebat / 55 Immortal / 135 Reaver, etc.) was used because it is the version explicitly followed by approval. Earlier draft tables were not silently averaged. Movement, vision and other carried-forward baseline values are not all separately voted on; they are the working statistics used in the approved roster reviews. The matrix is structurally checked for 21×21 dimensions, exact targeting coverage and three all-prohibited unarmed rows; this does not establish in-engine correctness. No gameplay code has been implemented. This document is maintained in the development branch.
+Compiled from the design decisions in the StarCraft Wars project conversation, not the retired browser-game GDD. Latest explicit revisions take precedence; approvals of entire rows preserve all unmentioned values. The last full Reaver proposal (130 Marine / 105 Firebat / 55 Immortal / 135 Reaver, etc.) was used because it is the version explicitly followed by approval. Earlier draft tables were not silently averaged. Movement, vision and other carried-forward baseline values are not all separately voted on; they are the working statistics used in the approved roster reviews. The matrix is structurally checked for 21×21 dimensions, exact targeting coverage and three all-prohibited unarmed rows; this does not establish in-engine correctness. This document is maintained in the development branch.

@@ -5,6 +5,7 @@ function SC_actionUnit(action, map, unitId, executing)
     var to = action.getActionTarget();
     if (!unit || unit.getUnitID() !== unitId || unit.getOwner() !== map.getCurrentPlayer() ||
         SC_isInStasis(unit) || !map.onMap(to.x, to.y) ||
+        (unitId === "SC_ARBITER" && unit.getLoadedUnitCount() > 0 && SC_distance(from, to) !== 0) ||
         !ACTION.isEmptyFieldAndHasNotMoved(action, unit, to, from, map))
     {
         return null;
@@ -145,7 +146,10 @@ function SC_createUnitAction(spec)
         {
             SC_setEnergy(unit, SC_getEnergy(unit) - spec.energy);
         }
-        unit.setHasMoved(true);
+        if (spec.consumesAction !== false)
+        {
+            unit.setHasMoved(true);
+        }
     };
     return script;
 }
