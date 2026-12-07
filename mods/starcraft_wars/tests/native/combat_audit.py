@@ -3,15 +3,18 @@
 import argparse
 import csv
 import json
+from math import isclose
 from pathlib import Path
 import re
+from uuid import uuid4
 
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parents[3]
 MATRIX = SOURCE / "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v0.1.csv"
 INDIRECT = {"SC_REAVER": (2, 3), "SC_TEMPEST": (2, 4), "SC_SIEGE_TANK_SIEGE": (3, 6)}
-LIMITED = {"SC_MARAUDER", "SC_BANSHEE", "SC_VIKING_FIGHTER", "SC_VIKING_ASSAULT",
-           "SC_SIEGE_TANK_TANK", "SC_SIEGE_TANK_SIEGE", "SC_REAVER"}
+LIMITED = {"SC_MARAUDER": 5, "SC_BANSHEE": 6, "SC_VIKING_FIGHTER": 6,
+           "SC_VIKING_ASSAULT": 6, "SC_SIEGE_TANK_TANK": 6,
+           "SC_SIEGE_TANK_SIEGE": 6, "SC_REAVER": 2}
 
 
 def unit_id(name):
@@ -53,22 +56,80 @@ def scenarios():
     return cases
 
 
-def prepare(profile, map_name, smoke):
+def counter_scenarios():
+    stationary = [case for case in scenarios() if case["case"] == "stationary"]
+    matrix = {(case["attacker"], case["defender"]): case["base"] for case in stationary}
+    cases = []
+    for case in stationary:
+        attacker, defender = case["attacker"], case["defender"]
+        reverse = matrix[defender, attacker]
+        if case["base"] <= 0 or reverse <= 0 or attacker in INDIRECT or defender in INDIRECT:
+            continue
+        for label in ("counter_full", "counter_damaged_spent", "counter_empty"):
+            if label == "counter_empty" and defender not in LIMITED:
+                continue
+            # A one-HP opener ensures even the damaged defender has a chance to respond.
+            spent = label == "counter_damaged_spent"
+            empty = label == "counter_empty"
+            ammo = LIMITED.get(defender, -1)
+            cases.append({**case, "id": len(cases), "case": label, "reverseBase": reverse,
+                          "counterExpected": not empty, "moved": spent,
+                          "counterExhausted": empty, "attackerHpBefore": 1,
+                          "defenderHpBefore": 10 if label == "counter_full" else 4.5,
+                          "defenderSpent": spent, "counterAmmo": 0 if empty else (1 if spent and ammo > 0 else ammo)})
+    return cases
+
+
+def prepare(profile, map_name, smoke, counter, persistent, controls):
     profile = profile.resolve()
     map_directory = profile / "maps/2_player"
     map_directory.mkdir(parents=True, exist_ok=True)
-    cases = scenarios()
+    cases = counter_scenarios() if counter else scenarios()
     if smoke:
         pairs = {("SC_VULTURE", "SC_ARCHON"), ("SC_ZEALOT", "SC_MARINE"),
                  ("SC_VIKING_FIGHTER", "SC_PHOENIX"), ("SC_TEMPEST", "SC_OBSERVER"),
                  ("SC_MARINE", "SC_OBSERVER"), ("SC_VULTURE", "SC_PHOENIX")}
         cases = [item for item in cases if (item["attacker"], item["defender"]) in pairs]
     payload = {"mapDirectory": map_directory.as_posix() + "/", "mapName": map_name, "cases": cases}
+    script = "combat.js"
+    if persistent:
+        saves = profile / "savegames"
+        saves.mkdir(exist_ok=True)
+        token = uuid4().hex
+        payload = {"mapDirectory": payload["mapDirectory"], "mapName": map_name,
+                   "saveName": (saves / f"combat-persistence-{token}.sav").as_posix()}
+        if controls:
+            payload["controlSaveName"] = (saves / f"combat-controls-{token}.sav").as_posix()
+        script = "persistent_combat.js"
     (profile / "init.js").write_text("var SC_AUDIT = " + json.dumps(payload) + ";\n" +
-                                    (HERE / "combat.js").read_text(encoding="utf-8"), encoding="utf-8")
+                                    (HERE / script).read_text(encoding="utf-8"), encoding="utf-8")
 
 
-def report(log, destination):
+def valid_counter(case, actual):
+    attacker, defender = case["attacker"], case["defender"]
+    counter = case["counterExpected"]
+    ammo = case["counterAmmo"]
+    return (actual["baseDamage"] == case["base"] and actual["reverseBaseDamage"] == case["reverseBase"]
+            and actual["attackerDamageId"] == attacker and actual["defenderDamageId"] == defender
+            and actual["weapon"] == "WEAPON_" + attacker and actual["counterWeapon"] == "WEAPON_" + defender
+            and not actual["secondaryWeapon"] and not actual["counterSecondaryWeapon"]
+            and actual["maxAmmo"] == LIMITED.get(attacker, -1)
+            and actual["counterMaxAmmo"] == LIMITED.get(defender, -1)
+            and actual["hasCounterAmmo"] == actual["reverseEligible"] == counter
+            and actual["defenderSpentBefore"] == actual["defenderSpentAfter"] == case["defenderSpent"]
+            and actual["attackerHpBefore"] == case["attackerHpBefore"]
+            and actual["defenderHpBefore"] == case["defenderHpBefore"]
+            and actual["nativeEligible"] and actual["fireChecked"] and actual["fire"] and actual["executed"]
+            and actual["attackWeaponSlot"] == 0 and actual["defenderHp"] > 0
+            and actual["counterWeaponSlot"] == (0 if counter else -1)
+            and (actual["counterDamage"] >= 0) == counter
+            and actual["counterAmmoBefore"] == ammo
+            and actual["counterAmmoAfter"] == ammo - int(counter and ammo > 0)
+            and isclose(actual["attackerHp"], max(0, case["attackerHpBefore"] -
+                                                  max(0, actual["counterDamage"]) / 10), abs_tol=0.051))
+
+
+def report(log, destination, counter):
     observed = {}
     for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
         marker = re.search(r"SC_AUDIT result (\{.*\})", line)
@@ -78,12 +139,14 @@ def report(log, destination):
                 raise ValueError(f"Duplicate native result {result['id']}")
             observed[result["id"]] = result
     checks = []
-    cases = scenarios()
+    cases = counter_scenarios() if counter else scenarios()
     matrix = {(case["attacker"], case["defender"]): case["base"] for case in cases}
     for case in cases:
         actual = observed.get(case["id"])
         verdict = "missing"
-        if actual:
+        if actual and counter:
+            verdict = "pass" if actual["executed"] and valid_counter(case, actual) else "fail"
+        elif actual:
             allowed = case["expected"]
             valid = (actual["baseDamage"] == case["base"] and not actual["secondaryWeapon"]
                      and actual["attackerDamageId"] == case["attacker"]
@@ -102,13 +165,13 @@ def report(log, destination):
                     decrement = 1 if case["attacker"] in LIMITED else 0
                     valid &= actual["spent"] and actual["ammoAfter"] == actual["ammoBefore"] - decrement
                 if actual["defenderHp"] > 0:
-                    counter = (case["distance"] == 1 and case["defender"] not in INDIRECT
-                               and matrix[case["defender"], case["attacker"]] > 0
-                               and not case["counterExhausted"])
-                    valid &= (actual["counterDamage"] >= 0) == counter
-                    valid &= actual["counterWeaponSlot"] == (0 if counter else -1)
+                    can_counter = (case["distance"] == 1 and case["defender"] not in INDIRECT
+                                   and matrix[case["defender"], case["attacker"]] > 0
+                                   and not case["counterExhausted"])
+                    valid &= (actual["counterDamage"] >= 0) == can_counter
+                    valid &= actual["counterWeaponSlot"] == (0 if can_counter else -1)
                     valid &= (actual["attackerHp"] < 10) == (actual["counterDamage"] > 0)
-                    decrement = 1 if counter and case["defender"] in LIMITED else 0
+                    decrement = 1 if can_counter and case["defender"] in LIMITED else 0
                     valid &= actual["counterAmmoAfter"] == actual["counterAmmoBefore"] - decrement
             verdict = "pass" if valid else "fail"
         checks.append({**case, "verdict": verdict, "actual": actual})
@@ -127,11 +190,18 @@ if __name__ == "__main__":
     setup.add_argument("profile", type=Path)
     setup.add_argument("--map-name", default="CombatAudit.map")
     setup.add_argument("--smoke", action="store_true")
+    mode = setup.add_mutually_exclusive_group()
+    mode.add_argument("--counter", action="store_true")
+    mode.add_argument("--persistent", action="store_true")
+    setup.add_argument("--controls", action="store_true", help="Also exercise synthetic save-state controls")
     results = commands.add_parser("report")
     results.add_argument("log", type=Path)
     results.add_argument("destination", type=Path)
+    results.add_argument("--counter", action="store_true")
     args = parser.parse_args()
     if args.command == "prepare":
-        prepare(args.profile, args.map_name, args.smoke)
+        if args.controls and not args.persistent:
+            parser.error("--controls requires --persistent")
+        prepare(args.profile, args.map_name, args.smoke, args.counter, args.persistent, args.controls)
     else:
-        raise SystemExit(0 if report(args.log, args.destination) else 1)
+        raise SystemExit(0 if report(args.log, args.destination, args.counter) else 1)

@@ -36,6 +36,13 @@ function scAuditProbe(test)
     {
         defender.setAmmo1(0);
     }
+    if (test.counterExpected !== undefined)
+    {
+        attacker.setHp(test.attackerHpBefore);
+        defender.setHp(test.defenderHpBefore);
+        defender.setAmmo1(test.counterAmmo);
+        defender.setHasMoved(test.defenderSpent);
+    }
     player.updatePlayerVision(false, true);
     other.updatePlayerVision(false, true);
     scAuditCurrent = {
@@ -58,6 +65,21 @@ function scAuditProbe(test)
             counterAmmoBefore: defender.getAmmo1()
         }
     };
+    if (test.counterExpected !== undefined)
+    {
+        Object.assign(scAuditCurrent.result, {
+            attackerHpBefore: attacker.getHp(),
+            defenderHpBefore: defender.getHp(),
+            defenderSpentBefore: defender.getHasMoved(),
+            maxAmmo: attacker.getMaxAmmo1(),
+            counterWeapon: defender.getWeapon1ID(),
+            counterSecondaryWeapon: defender.getWeapon2ID(),
+            counterMaxAmmo: defender.getMaxAmmo1(),
+            hasCounterAmmo: defender.hasAmmo1(),
+            reverseBaseDamage: defender.getBaseDamage(attacker),
+            reverseEligible: defender.isAttackable(attacker, true, to, true)
+        });
+    }
     var input = player.getBaseGameInput();
     input.cursorMoved(from.x, from.y);
     input.leftClick(from.x, from.y);
@@ -92,6 +114,10 @@ function scAuditComplete()
         result.ammoAfter = a ? a.getAmmo1() : null;
         result.counterAmmoAfter = d ? d.getAmmo1() : null;
         result.spent = a ? a.getHasMoved() : null;
+        if (probe.test.counterExpected !== undefined)
+        {
+            result.defenderSpentAfter = d ? d.getHasMoved() : null;
+        }
     }
     scAuditLog("result", result);
     var fromX = probe.test.moved ? 7 : 8;
