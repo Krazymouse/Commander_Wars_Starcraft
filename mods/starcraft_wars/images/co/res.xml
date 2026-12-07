@@ -1,17 +1,14 @@
 <?xml version="1.0"?>
 <resources>
-    <set path="resources/images/co/os" />
+    <set path="resources/images/co" />
     <atlas linearFilter="false">
-        <image id="co_sc_raynor+face" file="co_andy+face.png" cols="3" />
-        <image id="co_sc_raynor+info" file="co_andy+info.png" />
-        <image id="co_sc_raynor+mini" file="co_andy+mini.png" />
-        <image id="co_sc_raynor+nrm" file="co_andy+nrm.png" />
-    </atlas>
-    <set path="resources/images/co/bm" />
-    <atlas linearFilter="false">
-        <image id="co_sc_artanis+face" file="co_olaf+face.png" cols="3" />
-        <image id="co_sc_artanis+info" file="co_olaf+info.png" />
-        <image id="co_sc_artanis+mini" file="co_olaf+mini.png" />
-        <image id="co_sc_artanis+nrm" file="co_olaf+nrm.png" />
+        <image id="co_sc_raynor+face" file="co_sc_raynor+face.png" cols="3" />
+        <image id="co_sc_raynor+info" file="co_sc_raynor+info.png" />
+        <image id="co_sc_raynor+mini" file="co_sc_raynor+mini.png" />
+        <image id="co_sc_raynor+nrm" file="co_sc_raynor+nrm.png" />
+        <image id="co_sc_artanis+face" file="co_sc_artanis+face.png" cols="3" />
+        <image id="co_sc_artanis+info" file="co_sc_artanis+info.png" />
+        <image id="co_sc_artanis+mini" file="co_sc_artanis+mini.png" />
+        <image id="co_sc_artanis+nrm" file="co_sc_artanis+nrm.png" />
     </atlas>
 </resources>
