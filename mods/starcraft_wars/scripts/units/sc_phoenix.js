@@ -1,7 +1,7 @@
 var SC_PHOENIX = SC_createArmedUnit({
     name: qsTr("Phoenix"),
     description: qsTr("Aircraft that attacks air units."),
-    cost: 14000,
+    cost: 9000,
     movementType: "MOVE_AIR",
     movementPoints: 8,
     vision: 3,

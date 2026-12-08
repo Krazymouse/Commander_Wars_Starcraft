@@ -9,9 +9,9 @@ function SC_createUnit(spec)
         unit.setMaxAmmo1(ammo);
         unit.setWeapon1ID(spec.weapon || "");
         unit.setAmmo1(ammo);
-        unit.setMaxAmmo2(0);
-        unit.setWeapon2ID("");
-        unit.setAmmo2(0);
+        unit.setMaxAmmo2(spec.ammo2 || 0);
+        unit.setWeapon2ID(spec.weapon2 || "");
+        unit.setAmmo2(spec.ammo2 || 0);
         unit.setMaxFuel(99);
         unit.setFuel(unit.getMaxFuel());
         unit.setBaseMovementPoints(spec.movementPoints);
@@ -48,8 +48,15 @@ function SC_createUnit(spec)
     unitScript.getCOSpecificUnit = function() { return true; };
     unitScript.getTypeOfWeapon1 = function()
     {
-        return spec.weapon && !spec.indirect ? GameEnums.WeaponType_Direct : GameEnums.WeaponType_Indirect;
+        return spec.weaponType === undefined ?
+            (spec.weapon && !spec.indirect ? GameEnums.WeaponType_Direct : GameEnums.WeaponType_Indirect) :
+            spec.weaponType;
     };
+    if (spec.weapon2)
+    {
+        unitScript.getTypeOfWeapon2 = function() { return GameEnums.WeaponType_Both; };
+    }
+    unitScript.getBonusDefensive = function() { return SC_guardianDefense.apply(null, arguments); };
     unitScript.canMoveAndFire = function() { return !!spec.weapon && spec.moveAndFire !== false; };
     if (spec.weapon)
     {
@@ -57,7 +64,7 @@ function SC_createUnit(spec)
         {
             // The engine already checks visibility, then separately checks weapon access to hidden units.
             // Allow a revealed Observer through that second check, even for indirect weapons.
-            return defender.getUnitID() === "SC_OBSERVER" ||
+            return defender.getUnitID() === "SC_OBSERVER" || defender.getUnitID() === "SC_GHOST" ||
                 (spec.placeholder.canAttackStealthedUnit || UNIT.canAttackStealthedUnit)(attacker, defender, map);
         };
     }
@@ -72,6 +79,10 @@ function SC_createUnit(spec)
     }
 
     unitScript.actionList = unitScript.actionList.concat(spec.actions || [], ["ACTION_JOIN", "ACTION_WAIT"]);
+    if (!aircraft && spec.movementPoints > 0)
+    {
+        unitScript.actionList.push("ACTION_LOAD");
+    }
     unitScript.loadSprites = spec.placeholder.loadSprites;
     unitScript.doWalkingAnimation = spec.walk || spec.placeholder.doWalkingAnimation;
     unitScript.getEditorPlacementSound = spec.placeholder.getEditorPlacementSound;

@@ -48,7 +48,8 @@ function fixture(width = 8, height = 4)
         getPowerGainZone: () => enums.PowerGainZone_Global,
         getPowerUsageReduction: () => 0.1,
     };
-    const own = {funds: 5000, addFunds(amount) { this.funds += amount; }};
+    const own = {funds: 5000, vision: [], addVisionField(...field) { this.vision.push(field); },
+        addFunds(amount) { this.funds += amount; }};
     const ally = {};
     const enemy = {};
     const map = {
@@ -169,6 +170,10 @@ test("Orbital Command tries each qualifying Factory on its exact tile and pays f
     assert.deepEqual(attempts, [[0, 0], [1, 0], [2, 0], [0, 1]]
         .map(([x, y]) => [x, y, "SC_MARINE", own, 0]));
     assert.equal(own.funds, 7000);
+    assert.equal(own.vision.length, map.getMapWidth() * map.getMapHeight());
+    assert.deepEqual(own.vision[0], [0, 0, 1, true]);
+    assert.deepEqual(own.vision.at(-1), [map.getMapWidth() - 1, map.getMapHeight() - 1, 1, true]);
+    assert.ok(!enemy.vision && !ally.vision);
     assert.deepEqual([0, 1].map((x) => {
         const marine = map.getTerrain(x, 0).getUnit();
         return [marine.hp, marine.acted, marine.getOwner()];

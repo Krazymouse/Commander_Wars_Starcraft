@@ -19,5 +19,14 @@ var WEAPON_SC_SIEGE_TANK_TANK = SC_createWeapon(qsTr("Tank Cannon"), {
     SC_REAVER: 90,
     SC_ARCHON: 25,
     SC_ARBITER: -1,
-    SC_TEMPEST: -1
+    SC_TEMPEST: -1,
+    SC_GOLIATH: 75,
+    SC_GHOST: 55,
+    SC_REAPER: 65,
+    SC_MEDIVAC: -1,
+    SC_SENTRY: 95,
+    SC_SCOUT: -1,
+    SC_ADEPT: 45,
+    SC_WARP_PRISM: -1,
+    SC_FORCE_FIELD: 500
 });

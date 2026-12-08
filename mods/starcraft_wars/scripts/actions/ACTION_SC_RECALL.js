@@ -10,7 +10,8 @@ var ACTION_SC_RECALL = SC_createUnitAction({
     target: function(caster, target)
     {
         return target && target.getOwner() === caster.getOwner() && SC_isGroundOrAir(target) &&
-            !SC_containsArbiter(target) && !SC_isInStasis(target);
+            !SC_containsArbiter(target) && !SC_isOrdinaryTransport(target) &&
+            target.getUnitID() !== "SC_FORCE_FIELD" && !SC_isInStasis(target);
     },
     apply: function(caster, target)
     {

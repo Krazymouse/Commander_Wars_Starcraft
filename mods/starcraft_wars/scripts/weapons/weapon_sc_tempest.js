@@ -14,10 +14,19 @@ var WEAPON_SC_TEMPEST = SC_createWeapon(qsTr("Resonance Coil"), {
     SC_OBSERVER: 120,
     SC_DRAGOON: 120,
     SC_HIGH_TEMPLAR: 140,
-    SC_PHOENIX: 90,
+    SC_PHOENIX: 110,
     SC_IMMORTAL: 40,
     SC_REAVER: 130,
     SC_ARCHON: 55,
     SC_ARBITER: 90,
-    SC_TEMPEST: 80
+    SC_TEMPEST: 80,
+    SC_GOLIATH: 95,
+    SC_GHOST: 100,
+    SC_REAPER: 115,
+    SC_MEDIVAC: 115,
+    SC_SENTRY: 135,
+    SC_SCOUT: 85,
+    SC_ADEPT: 100,
+    SC_WARP_PRISM: 120,
+    SC_FORCE_FIELD: 500
 });

@@ -14,10 +14,19 @@ var WEAPON_SC_VIKING_FIGHTER = SC_createWeapon(qsTr("Air-to-Air Missiles"), {
     SC_OBSERVER: 140,
     SC_DRAGOON: -1,
     SC_HIGH_TEMPLAR: -1,
-    SC_PHOENIX: 65,
+    SC_PHOENIX: 100,
     SC_IMMORTAL: -1,
     SC_REAVER: -1,
     SC_ARCHON: -1,
     SC_ARBITER: 110,
-    SC_TEMPEST: 85
+    SC_TEMPEST: 85,
+    SC_GOLIATH: -1,
+    SC_GHOST: -1,
+    SC_REAPER: -1,
+    SC_MEDIVAC: 100,
+    SC_SENTRY: -1,
+    SC_SCOUT: 85,
+    SC_ADEPT: -1,
+    SC_WARP_PRISM: 110,
+    SC_FORCE_FIELD: -1
 });

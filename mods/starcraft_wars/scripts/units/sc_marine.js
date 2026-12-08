@@ -78,3 +78,5 @@ SC_MARINE.getEditorPlacementSound = function()
 {
     return INFANTRY.getEditorPlacementSound();
 };
+
+SC_MARINE.getBonusDefensive = function() { return SC_guardianDefense.apply(null, arguments); };

@@ -100,7 +100,8 @@ CO_SC_ARTANIS.activateSuperpower = function(co, powerMode, map)
 CO_SC_ARTANIS.getCOUnits = function(co, building)
 {
     return SC_getProductionChanges(building, {
-        FACTORY: ["SC_ZEALOT", "SC_DRAGOON", "SC_HIGH_TEMPLAR", "SC_IMMORTAL", "SC_REAVER", "SC_ARCHON"],
-        AIRPORT: ["SC_OBSERVER", "SC_PHOENIX", "SC_ARBITER", "SC_TEMPEST"]
+        FACTORY: ["SC_ZEALOT", "SC_ADEPT", "SC_DRAGOON", "SC_SENTRY", "SC_HIGH_TEMPLAR",
+                  "SC_IMMORTAL", "SC_REAVER", "SC_ARCHON"],
+        AIRPORT: ["SC_OBSERVER", "SC_WARP_PRISM", "SC_PHOENIX", "SC_SCOUT", "SC_ARBITER", "SC_TEMPEST"]
     });
 };

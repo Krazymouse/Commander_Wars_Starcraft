@@ -14,10 +14,19 @@ var WEAPON_SC_ARCHON = SC_createWeapon(qsTr("Psionic Shockwave"), {
     SC_OBSERVER: 95,
     SC_DRAGOON: 80,
     SC_HIGH_TEMPLAR: 95,
-    SC_PHOENIX: 45,
+    SC_PHOENIX: 65,
     SC_IMMORTAL: 35,
     SC_REAVER: 85,
     SC_ARCHON: 35,
     SC_ARBITER: 50,
-    SC_TEMPEST: 35
+    SC_TEMPEST: 35,
+    SC_GOLIATH: 65,
+    SC_GHOST: 80,
+    SC_REAPER: 90,
+    SC_MEDIVAC: 80,
+    SC_SENTRY: 100,
+    SC_SCOUT: 45,
+    SC_ADEPT: 85,
+    SC_WARP_PRISM: 85,
+    SC_FORCE_FIELD: 500
 });

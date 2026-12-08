@@ -19,5 +19,14 @@ var WEAPON_SC_IMMORTAL = SC_createWeapon(qsTr("Phase Disruptors"), {
     SC_REAVER: 120,
     SC_ARCHON: 40,
     SC_ARBITER: -1,
-    SC_TEMPEST: -1
+    SC_TEMPEST: -1,
+    SC_GOLIATH: 110,
+    SC_GHOST: 30,
+    SC_REAPER: 35,
+    SC_MEDIVAC: -1,
+    SC_SENTRY: 120,
+    SC_SCOUT: -1,
+    SC_ADEPT: 35,
+    SC_WARP_PRISM: -1,
+    SC_FORCE_FIELD: 500
 });

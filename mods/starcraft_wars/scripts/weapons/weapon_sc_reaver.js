@@ -19,5 +19,14 @@ var WEAPON_SC_REAVER = SC_createWeapon(qsTr("Scarab"), {
     SC_REAVER: 135,
     SC_ARCHON: 45,
     SC_ARBITER: -1,
-    SC_TEMPEST: -1
+    SC_TEMPEST: -1,
+    SC_GOLIATH: 100,
+    SC_GHOST: 130,
+    SC_REAPER: 140,
+    SC_MEDIVAC: -1,
+    SC_SENTRY: 140,
+    SC_SCOUT: -1,
+    SC_ADEPT: 130,
+    SC_WARP_PRISM: -1,
+    SC_FORCE_FIELD: 500
 });

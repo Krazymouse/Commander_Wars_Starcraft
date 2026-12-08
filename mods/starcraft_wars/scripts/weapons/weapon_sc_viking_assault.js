@@ -19,5 +19,14 @@ var WEAPON_SC_VIKING_ASSAULT = SC_createWeapon(qsTr("Assault Cannons"), {
     SC_REAVER: 40,
     SC_ARCHON: 15,
     SC_ARBITER: -1,
-    SC_TEMPEST: -1
+    SC_TEMPEST: -1,
+    SC_GOLIATH: 25,
+    SC_GHOST: 60,
+    SC_REAPER: 70,
+    SC_MEDIVAC: -1,
+    SC_SENTRY: 65,
+    SC_SCOUT: -1,
+    SC_ADEPT: 60,
+    SC_WARP_PRISM: -1,
+    SC_FORCE_FIELD: 500
 });

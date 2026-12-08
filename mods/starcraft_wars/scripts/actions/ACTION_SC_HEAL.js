@@ -7,8 +7,7 @@ var ACTION_SC_HEAL = SC_createUnitAction({
     range: 1,
     target: function(caster, target)
     {
-        return SC_isFriendly(caster, target) && target.getUnitType() === GameEnums.UnitType_Infantry &&
-            target.getHp() < 10;
+        return SC_canHealInfantry(caster, target);
     },
     apply: function(caster, target)
     {

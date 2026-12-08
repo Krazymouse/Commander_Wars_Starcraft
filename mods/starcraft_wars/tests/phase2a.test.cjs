@@ -8,10 +8,14 @@ const mod = path.resolve(__dirname, "..");
 const repo = process.env.STARCRAFT_WARS_SOURCE || path.resolve(mod, "../..");
 const context = vm.createContext({
     CO: {},
+    Global: {},
+    APC: { getUnitType: () => "ground" },
+    SNIPER: { getUnitType: () => "infantry" },
+    TRANSPORTPLANE: { getUnitType: () => "air" },
     SC_installStasisTurnHook: () => {},
     UNIT: { buildedUnit: null, canAttackStealthedUnit: () => false },
     WEAPON: {},
-    GameEnums: { WeaponType_Direct: 0, WeaponType_Indirect: 1, Recoloring_Matrix: 1 },
+    GameEnums: { WeaponType_Direct: 0, WeaponType_Indirect: 1, WeaponType_Both: 2, Recoloring_Matrix: 1 },
     qsTr: (text) => text,
     MOVEMENTTABLE: {
         getMovementpointsFromTable: (terrain, table) =>
@@ -50,7 +54,7 @@ const unitSpecs = [
     ["Immortal", 10000, "MOVE_SC_WALKER", 4, 2, "ground", false, -1],
     ["Archon", 16000, "MOVE_MECH", 5, 2, "ground", false, -1],
     ["Banshee", 12000, "MOVE_AIR", 5, 3, "air", false, 6],
-    ["Phoenix", 14000, "MOVE_AIR", 8, 3, "air", false, -1],
+    ["Phoenix", 9000, "MOVE_AIR", 8, 3, "air", false, -1],
     ["Battlecruiser", 25000, "MOVE_AIR", 5, 3, "air", false, -1],
     ["Tempest", 22000, "MOVE_AIR", 2, 3, "air", false, -1, 2, 4, "WeaponType_Indirect"],
     ["Viking (Fighter)", 16000, "MOVE_AIR", 9, 3, "air", false, 6],
@@ -62,6 +66,15 @@ const unitSpecs = [
     ["Observer", 3000, "MOVE_AIR", 4, 5, "air", false, 0, 0, 0, "WeaponType_Indirect", false],
     ["Medic", 5000, "MOVE_MECH", 3, 2, "infantry", true, 0, 0, 0, "WeaponType_Indirect", false],
     ["High Templar", 8000, "MOVE_MECH", 2, 2, "infantry", true, 0, 0, 0, "WeaponType_Indirect", false],
+    ["Reaper", 5000, "MOVE_CRAWLER", 5, 4, "infantry", true, -1],
+    ["Goliath", 9000, "MOVE_SC_WALKER", 4, 2, "ground", false, -1, 1, 3],
+    ["Ghost", 18000, "MOVE_FEET", 3, 3, "infantry", true, -1, 1, 4, "WeaponType_Both"],
+    ["Medivac", 11000, "MOVE_AIR", 6, 3, "air", false, 0, 0, 0, "WeaponType_Indirect", false],
+    ["Adept", 3000, "MOVE_FEET", 4, 3, "infantry", true, -1],
+    ["Sentry", 6000, "MOVE_SC_WALKER", 4, 2, "ground", false, -1],
+    ["Scout", 11000, "MOVE_AIR", 7, 3, "air", false, -1],
+    ["Warp Prism", 7000, "MOVE_AIR", 7, 3, "air", false, 0, 0, 0, "WeaponType_Indirect", false],
+    ["Force Field", 0, "MOVE_SC_STATIONARY", 0, 0, "ground", false, 0, 0, 0, "WeaponType_Indirect", false],
 ];
 
 function unitId(name)
@@ -84,21 +97,22 @@ for (const [name, , , , , , , ammo] of unitSpecs)
     if (ammo !== 0) load(path.join(mod, "scripts", "weapons", "weapon_" + id + ".js"));
 }
 load(path.join(mod, "scripts", "weapons", "weapon_sc_marine.js"));
+load(path.join(mod, "scripts", "weapons", "weapon_sc_goliath_missiles.js"));
 
-test("All 441 matrix cells and 378 weapon entries match the CSV", () =>
+test("All 900 matrix cells match the CSV", () =>
 {
     const [header, ...rows] = fs.readFileSync(path.join(repo,
-        "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v0.1.csv"), "utf8")
+        "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v0.8.csv"), "utf8")
         .trim().split(/\r?\n/).map((line) => line.split(","));
     const targets = header.slice(1);
-    const airIds = ["Banshee", "Viking (Fighter)", "Battlecruiser", "Observer", "Phoenix", "Arbiter", "Tempest"]
+    const airIds = ["Banshee", "Viking (Fighter)", "Battlecruiser", "Observer", "Phoenix", "Arbiter", "Tempest", "Scout", "Medivac", "Warp Prism"]
         .map(unitId);
-    assert.equal(targets.length, 21);
-    const groundAndAir = ["Marine", "Dragoon", "Archon", "Battlecruiser", "Tempest", "Arbiter"];
+    assert.equal(targets.length, 30);
+    const groundAndAir = ["Marine", "Dragoon", "Archon", "Battlecruiser", "Tempest", "Arbiter", "Goliath", "Ghost", "Sentry", "Scout"];
     const airOnly = ["Phoenix", "Viking (Fighter)"];
-    assert.equal(rows.length * targets.length, 441);
+    assert.equal(rows.length * targets.length, 900);
     const armed = ["Marine", ...unitSpecs.filter((spec) => spec[7] !== 0).map(([name]) => name)];
-    assert.equal(armed.length * targets.length, 378);
+    assert.equal(armed.length * targets.length, 720);
     for (const [name, ...row] of rows)
     {
         const weapon = context["WEAPON_" + unitId(name)];
@@ -113,11 +127,22 @@ test("All 441 matrix cells and 378 weapon entries match the CSV", () =>
         targets.forEach((target, index) =>
         {
             const expected = row[index] === "—" ? -1 : Number(row[index]);
-            assert.equal(weapon.getBaseDamage({ getUnitDamageID: () => unitId(target) }),
-                expected, name + " → " + target);
+            const targetUnit = { getUnitDamageID: () => unitId(target) };
+            if (name === "Goliath")
+            {
+                const airborne = airIds.includes(unitId(target));
+                assert.equal(weapon.getBaseDamage(targetUnit), airborne ? -1 : expected, target);
+                assert.equal(context.WEAPON_SC_GOLIATH_MISSILES.getBaseDamage(targetUnit),
+                    airborne ? expected : -1, target);
+            }
+            else
+            {
+                assert.equal(weapon.getBaseDamage(targetUnit), expected, name + " → " + target);
+            }
         });
         for (const target of targets)
         {
+            if (name === "Goliath") continue;
             const id = unitId(target);
             const damage = weapon.getBaseDamage({ getUnitDamageID: () => id });
             const permitsAir = groundAndAir.includes(name) || airOnly.includes(name);
@@ -143,6 +168,7 @@ test("Units apply approved stats, weapon types, and fuel refresh without restori
             getMaxFuel: () => values.MaxFuel,
             getOwner: () => owner,
             getLoadedUnitCount: () => 0,
+            getCapturePoints: () => 0,
             getVariables: () => ({
                 getVariable: (key) => variables.get(key),
                 createVariable: (key) => {
@@ -162,7 +188,8 @@ test("Units apply approved stats, weapon types, and fuel refresh without restori
         script.init(unit);
         assert.deepEqual(values, {
             MaxAmmo1: ammo, Ammo1: ammo, Weapon1ID: ammo === 0 ? "" : "WEAPON_" + id,
-            MaxAmmo2: 0, Ammo2: 0, Weapon2ID: "",
+            MaxAmmo2: name === "Goliath" ? 6 : 0, Ammo2: name === "Goliath" ? 6 : 0,
+            Weapon2ID: name === "Goliath" ? "WEAPON_SC_GOLIATH_MISSILES" : "",
             MaxFuel: 99, Fuel: 99, BaseMovementPoints: mp, Vision: vision, MinRange: min, MaxRange: max,
             VisionHigh: category === "air" ? 999 : -1,
             ...(name === "Observer" ? { Hidden: true } : {}),
@@ -237,7 +264,8 @@ test("Each new form exposes only its own transformation and Siege uses a station
     };
     for (const [id, transformation] of Object.entries(forms))
     {
-        assert.deepEqual(Array.from(context[id].actionList), ["ACTION_FIRE", transformation, "ACTION_JOIN", "ACTION_WAIT"]);
+        assert.deepEqual(Array.from(context[id].actionList), ["ACTION_FIRE", transformation, "ACTION_JOIN", "ACTION_WAIT",
+            ...(["SC_VIKING_ASSAULT", "SC_SIEGE_TANK_TANK"].includes(id) ? ["ACTION_LOAD"] : [])]);
     }
     for (const [id, placeholder] of [["SC_VIKING_ASSAULT", "RECON"],
         ["SC_SIEGE_TANK_TANK", "LIGHT_TANK"], ["SC_SIEGE_TANK_SIEGE", "ARTILLERY"]])
@@ -270,8 +298,8 @@ test("Artanis isolates Factory and Airport production and retains a native 6+2 s
         getOwner: () => ({ getBuildList: () => buildList }),
     });
     const expected = {
-        FACTORY: ["SC_ZEALOT", "SC_DRAGOON", "SC_HIGH_TEMPLAR", "SC_IMMORTAL", "SC_REAVER", "SC_ARCHON"],
-        AIRPORT: ["SC_OBSERVER", "SC_PHOENIX", "SC_ARBITER", "SC_TEMPEST"],
+        FACTORY: ["SC_ZEALOT", "SC_ADEPT", "SC_DRAGOON", "SC_SENTRY", "SC_HIGH_TEMPLAR", "SC_IMMORTAL", "SC_REAVER", "SC_ARCHON"],
+        AIRPORT: ["SC_OBSERVER", "SC_WARP_PRISM", "SC_PHOENIX", "SC_SCOUT", "SC_ARBITER", "SC_TEMPEST"],
         HARBOUR: [],
         AMPHIBIOUSFACTORY: [],
         TEMPORARY_AIRPORT: [],

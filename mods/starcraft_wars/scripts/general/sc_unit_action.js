@@ -21,11 +21,13 @@ function SC_moveForAction(unit, action, map)
 {
     var from = action.getTarget();
     var to = action.getActionTarget();
+    var animation = null;
     if (from.x !== to.x || from.y !== to.y)
     {
-        Global[unit.getUnitID()].doWalkingAnimation(action, map);
+        animation = Global[unit.getUnitID()].doWalkingAnimation(action, map);
     }
     UNIT.moveUnit(unit, action, map);
+    return animation;
 }
 
 function SC_distance(a, b)
@@ -49,8 +51,7 @@ function SC_createUnitAction(spec)
 
     function eligible(unit)
     {
-        return spec.energy === undefined ?
-            spec.ready(unit) : SC_getEnergy(unit) >= spec.energy && (!spec.ready || spec.ready(unit));
+        return (spec.energy === undefined || SC_getEnergy(unit) >= spec.energy) && (!spec.ready || spec.ready(unit));
     }
 
     function accepts(unit, action, map, point)
@@ -58,7 +59,7 @@ function SC_createUnitAction(spec)
         return map.onMap(point.x, point.y) && (!spec.range ||
             (SC_distance(action.getActionTarget(), point) >= 1 &&
              SC_distance(action.getActionTarget(), point) <= spec.range)) &&
-            spec.target(unit, SC_castTarget(action, map, point), point);
+            spec.target(unit, SC_castTarget(action, map, point), point, map, action);
     }
 
     function findTargets(unit, action, map, visit)
@@ -140,8 +141,11 @@ function SC_createUnitAction(spec)
             }
             target = SC_castTarget(action, map, point);
         }
-        SC_moveForAction(unit, action, map);
-        spec.apply(unit, target, point, map);
+        var walking = SC_moveForAction(unit, action, map);
+        if (spec.apply(unit, target, point, map, walking) === false)
+        {
+            return;
+        }
         if (spec.energy !== undefined)
         {
             SC_setEnergy(unit, SC_getEnergy(unit) - spec.energy);

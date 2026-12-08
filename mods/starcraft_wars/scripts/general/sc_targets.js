@@ -33,3 +33,24 @@ function SC_containsArbiter(unit)
     }
     return false;
 }
+
+// Keep existing infantry compatibility with vanilla units and decouple custom
+// infantry eligibility from movement table choice.
+var SC_INFANTRY_IDS = ["SC_MARINE", "SC_FIREBAT", "SC_MEDIC", "SC_MARAUDER",
+                       "SC_GHOST", "SC_REAPER", "SC_ZEALOT", "SC_ADEPT", "SC_HIGH_TEMPLAR"];
+
+function SC_canHealInfantry(caster, target)
+{
+    return SC_isFriendly(caster, target) && target.getUnitType() === GameEnums.UnitType_Infantry &&
+        target.getHp() < 10;
+}
+
+var SC_HEAVY_CARGO_IDS = SC_INFANTRY_IDS.concat([
+    "SC_VULTURE", "SC_GOLIATH", "SC_SIEGE_TANK_TANK", "SC_SIEGE_TANK_SIEGE",
+    "SC_VIKING_ASSAULT", "SC_DRAGOON", "SC_SENTRY", "SC_IMMORTAL", "SC_REAVER", "SC_ARCHON"
+]);
+
+function SC_isOrdinaryTransport(unit)
+{
+    return unit.getUnitID() === "SC_MEDIVAC" || unit.getUnitID() === "SC_WARP_PRISM";
+}

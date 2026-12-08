@@ -16,9 +16,9 @@ ASSETS = {
 
 def package(output_dir):
     manifest = MOD / "mod.txt"
-    version = re.search(r"^version=(\d+\.\d+\.\d+)$", manifest.read_text(), re.MULTILINE)
+    version = re.search(r"^version=(\d+\.\d+(?:\.\d+)?)$", manifest.read_text(), re.MULTILINE)
     if not version:
-        raise ValueError("mod.txt must contain a three-part version")
+        raise ValueError("mod.txt must contain a two- or three-part version")
 
     sources = [manifest]
     for directory in ("images", "music", "scripts"):

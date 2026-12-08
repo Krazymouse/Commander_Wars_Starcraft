@@ -104,7 +104,7 @@ function SC_installArbiterUnloadHook()
     {
         var carrier = action.getTargetUnit();
         var cargo = carrier && carrier.getLoadedUnit(index);
-        if (cargo && carrier.getUnitID() === "SC_ARBITER" && cargo.getUnitID() === "SC_SIEGE_TANK_SIEGE")
+        if (cargo && (carrier.getUnitID() === "SC_ARBITER" || carrier.getUnitID() === "SC_WARP_PRISM") && cargo.getUnitID() === "SC_SIEGE_TANK_SIEGE")
         {
             return SC_getSiegeUnloadFields(action, cargo, map);
         }
@@ -113,8 +113,8 @@ function SC_installArbiterUnloadHook()
     ACTION_UNLOAD.perform = function(action, map)
     {
         var carrier = action.getTargetUnit();
-        if (carrier && carrier.getUnitID() === "SC_ARBITER" &&
-            (!SC_actionUnit(action, map, "SC_ARBITER", true) || !SC_validateArbiterUnload(action, map, carrier)))
+        if (carrier && (carrier.getUnitID() === "SC_ARBITER" || SC_isOrdinaryTransport(carrier)) &&
+            (!SC_actionUnit(action, map, carrier.getUnitID(), true) || !SC_validateArbiterUnload(action, map, carrier)))
         {
             return;
         }
@@ -123,7 +123,7 @@ function SC_installArbiterUnloadHook()
     ACTION_UNLOAD.performPostAnimation = function(postAnimation, map)
     {
         var carrier = ACTION_UNLOAD.postAnimationUnit;
-        if (!carrier || carrier.getUnitID() !== "SC_ARBITER")
+        if (!carrier || (carrier.getUnitID() !== "SC_ARBITER" && !SC_isOrdinaryTransport(carrier)))
         {
             stockPostAnimation.call(this, postAnimation, map);
             return;
@@ -139,7 +139,10 @@ function SC_installArbiterUnloadHook()
                 cargo[i].setHasMoved(true);
             }
         }
-        SC_updateArbiterMovement(carrier);
+        if (carrier.getUnitID() === "SC_ARBITER")
+        {
+            SC_updateArbiterMovement(carrier);
+        }
     };
     ACTION_UNLOAD.scArbiterHook = true;
 }

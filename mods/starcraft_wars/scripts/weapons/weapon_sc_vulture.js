@@ -20,5 +20,14 @@ var WEAPON_SC_VULTURE = SC_createWeapon(qsTr("Grenade Launcher"), {
     SC_REAVER: 40,
     SC_ARCHON: 5,
     SC_ARBITER: -1,
-    SC_TEMPEST: -1
+    SC_TEMPEST: -1,
+    SC_GOLIATH: 20,
+    SC_GHOST: 85,
+    SC_REAPER: 95,
+    SC_MEDIVAC: -1,
+    SC_SENTRY: 90,
+    SC_SCOUT: -1,
+    SC_ADEPT: 80,
+    SC_WARP_PRISM: -1,
+    SC_FORCE_FIELD: 500
 });

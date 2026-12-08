@@ -20,5 +20,14 @@ var WEAPON_SC_FIREBAT = SC_createWeapon(qsTr("Flamethrower"), {
     SC_REAVER: 35,
     SC_ARCHON: 10,
     SC_ARBITER: -1,
-    SC_TEMPEST: -1
+    SC_TEMPEST: -1,
+    SC_GOLIATH: 15,
+    SC_GHOST: 95,
+    SC_REAPER: 120,
+    SC_MEDIVAC: -1,
+    SC_SENTRY: 75,
+    SC_SCOUT: -1,
+    SC_ADEPT: 100,
+    SC_WARP_PRISM: -1,
+    SC_FORCE_FIELD: 500
 });

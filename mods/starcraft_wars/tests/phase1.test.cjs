@@ -63,15 +63,15 @@ test("Marine uses native infantry movement, capture, direct fire and unlimited a
     assert.ok(marine.actionList.includes("ACTION_FIRE"));
 });
 
-test("Marine rifle matches all 21 approved entries and rejects unknown targets", () =>
+test("Marine rifle matches all 30 approved entries and rejects unknown targets", () =>
 {
     const csv = fs.readFileSync(path.join(repo,
-        "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v0.1.csv"), "utf8");
+        "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v0.8.csv"), "utf8");
     const [header, marineRow] = csv.trim().split(/\r?\n/);
     const columns = header.split(",").slice(1);
     const [attacker, ...values] = marineRow.split(",");
     assert.equal(attacker, "Marine");
-    assert.equal(columns.length, 21);
+    assert.equal(columns.length, 30);
     assert.equal(values.length, columns.length);
     assert.equal(Object.keys(weapon.damageTable).length, columns.length);
     for (const [index, name] of columns.entries())
@@ -87,10 +87,10 @@ test("Marine rifle matches all 21 approved entries and rejects unknown targets",
 
 test("Raynor's roster survives native add, remove and allow-list precedence", () =>
 {
-    const raynorRoster = ["SC_MARINE", "SC_FIREBAT", "SC_VULTURE", "SC_MEDIC", "SC_MARAUDER", "SC_SIEGE_TANK_TANK"];
+    const raynorRoster = ["SC_MARINE", "SC_FIREBAT", "SC_VULTURE", "SC_MEDIC", "SC_REAPER", "SC_MARAUDER", "SC_GOLIATH", "SC_SIEGE_TANK_TANK", "SC_GHOST"];
     const enabled = ["INFANTRY", "FIGHTER", "LANDER", "ZCOUNIT_REPAIR_TANK",
         "SC_ZEALOT", "SC_DRAGOON", "SC_IMMORTAL", "SC_ARCHON", "SC_PHOENIX", "SC_TEMPEST",
-        "SC_BANSHEE", "SC_BATTLECRUISER", "SC_VIKING_FIGHTER", "SC_VIKING_ASSAULT",
+        "SC_MEDIVAC", "SC_BANSHEE", "SC_BATTLECRUISER", "SC_VIKING_FIGHTER", "SC_VIKING_ASSAULT",
         "SC_SIEGE_TANK_SIEGE", ...raynorRoster];
     const building = (id, buildList = enabled) => ({
         getBuildingID: () => id,
@@ -113,9 +113,9 @@ test("Raynor's roster survives native add, remove and allow-list precedence", ()
     assert.deepEqual(construction(["INFANTRY"], factory, enabled, false), []);
     assert.deepEqual(construction(["INFANTRY"], factory, ["INFANTRY"]), []);
     const airport = raynor.getCOUnits(null, building("AIRPORT"));
-    assert.deepEqual(construction(["FIGHTER"], airport), ["SC_BANSHEE", "SC_VIKING_FIGHTER", "SC_BATTLECRUISER"]);
+    assert.deepEqual(construction(["FIGHTER"], airport), ["SC_MEDIVAC", "SC_BANSHEE", "SC_VIKING_FIGHTER", "SC_BATTLECRUISER"]);
     assert.deepEqual(construction(["FIGHTER"], [...airport, "SC_VIKING_ASSAULT", "SC_SIEGE_TANK_SIEGE"]),
-        ["SC_BANSHEE", "SC_VIKING_FIGHTER", "SC_BATTLECRUISER"]);
+        ["SC_MEDIVAC", "SC_BANSHEE", "SC_VIKING_FIGHTER", "SC_BATTLECRUISER"]);
     assert.deepEqual(construction(["FIGHTER"], airport, ["FIGHTER", "SC_BATTLECRUISER"]), ["SC_BATTLECRUISER"]);
     for (const id of ["HARBOUR", "AMPHIBIOUSFACTORY", "TEMPORARY_AIRPORT",
         "TEMPORARY_HARBOUR", "HQ", "TOWN", "FIELD_BASE"])

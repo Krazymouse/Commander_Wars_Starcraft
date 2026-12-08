@@ -6,7 +6,7 @@ const vm = require("node:vm");
 
 const mod = path.resolve(__dirname, "..");
 const repo = process.env.STARCRAFT_WARS_SOURCE || path.resolve(mod, "../..");
-const actions = ["CREATE_SCARAB", "HEAL", "RESUPPLY", "PSIONIC_STORM", "RECALL", "STASIS_FIELD"];
+const actions = ["CREATE_SCARAB", "HEAL", "RESUPPLY", "PSIONIC_STORM", "RECALL", "STASIS_FIELD", "TRANSFER", "CLOAK", "DECLOAK", "GUARDIAN_SHIELD", "FORCE_FIELD", "MEDIVAC_HEAL"];
 
 function variables()
 {
@@ -30,6 +30,7 @@ function fixture()
     const player = (team) => ({
         team, funds: 500,
         getFunds() { return this.funds; },
+        getUnitCount() { return units.filter((unit) => unit.owner === this && unit.position).length; },
         addFunds(value) { this.funds += value; },
         isAlly(other) { return other.team === this.team; },
     });
@@ -38,15 +39,21 @@ function fixture()
     const ally = player(1);
     const order = [a, b, ally];
     let active = 0;
+    let day = 1;
+    let limit = 0;
     const at = (x, y) => units.find((u) => u.position?.x === x && u.position?.y === y) ?? null;
     const mapVariables = variables();
     const map = {
         getCurrentPlayer: () => order[active],
+        getCurrentDay: () => day,
+        getGameRules: () => ({ getUnitLimit: () => limit }),
+        spawnUnit: (x, y, id, owner) => add(id, x, y, { owner }),
         getVariables: () => mapVariables,
         getMapWidth: () => 8,
         getMapHeight: () => 8,
         onMap: (x, y) => x >= 0 && x < 8 && y >= 0 && y < 8,
-        getTerrain: (x, y) => ({ getUnit: () => at(x, y) }),
+        getTerrain: (x, y) => ({ getUnit: () => at(x, y), getTerrainID: () => "PLAINS",
+            getBaseTerrainID: () => "PLAINS" }),
         getUnits: (owner) => {
             const owned = units.filter((u) => u.position && u.owner === owner);
             return { size: () => owned.length, at: (i) => owned[i] };
@@ -57,22 +64,36 @@ function fixture()
         perform() {
             units.filter((u) => u.position && u.owner === order[active]).forEach((u) => { u.moved = false; });
             active = (active + 1) % order.length;
+            if (active === 0) ++day;
         },
     };
     const context = vm.createContext({
         GameEnums: enumValues, ACTION_NEXT_PLAYER: baseAction, qsTr: (s) => s, Qt: { point },
-        Global: new Proxy({}, { get: () => ({ doWalkingAnimation: () => {} }) }),
+        Global: new Proxy({}, {
+            get: (scripts, name) => scripts[name] ?? { doWalkingAnimation: () => {} },
+        }),
         UNIT: { moveUnit: (u, action) => { u.position = action.getActionTarget(); u.fuel -= action.cost; } },
         ACTION_UNLOAD: {},
+        INFANTRY: {}, APC: {}, SNIPER: {}, TRANSPORTPLANE: {},
+        MOVE_FEET: { getMovementpoints: () => 1 },
+        SC_vehicleWalk: () => () => {},
+        SC_createUnit: () => ({actionList: [], startOfTurn: (u) => {
+            const value = context.SC_getEnergy(u);
+            context.SC_setEnergy(u, value + 10);
+        }}),
     });
     function load(file)
     {
         vm.runInContext(fs.readFileSync(file, "utf8"), context, { filename: file });
     }
     load(path.join(repo, "resources/scripts/general/action.js"));
-    for (const name of ["sc_energy", "sc_stasis", "sc_unit_action", "sc_targets", "sc_arbiter_transport", "sc_fixed_damage"])
+    for (const name of ["sc_energy", "sc_stasis", "sc_unit_action", "sc_targets", "sc_arbiter_transport", "sc_fixed_damage", "sc_terrain", "sc_guardian_shield"])
     {
         load(path.join(mod, "scripts/general", name + ".js"));
+    }
+    for (const name of ["ghost", "force_field", "medivac", "warp_prism"])
+    {
+        load(path.join(mod, "scripts/units", "sc_" + name + ".js"));
     }
     for (const name of actions)
     {
@@ -86,6 +107,13 @@ function fixture()
             movement: 5,
             vars: variables(), cargo: [], ...opts,
             getUnitID() { return this.id; },
+            getCapturePoints() { return this.capture ?? 0; },
+            getX() { return this.position.x; },
+            getY() { return this.position.y; },
+            addDefensiveBonus(bonus, duration) { this.nativeDefense = (this.nativeDefense ?? 0) + bonus; this.duration = duration; },
+            setHidden(value) { this.hidden = value; },
+            removeUnit() { this.position = null; },
+            moveUnitToField(x,y) { this.position = point(x,y); },
             getUnitType() { return this.type; },
             getPosition() { return this.position; },
             getOwner() { return this.owner; },
@@ -133,7 +161,10 @@ function fixture()
         };
     }
     const ability = (id) => context["ACTION_SC_" + id];
-    return { context, a, b, ally, map, point, add, action, ability, next: () => baseAction.perform(null, map) };
+    function setTurn(player, value) { active = order.indexOf(player); day = value; }
+    order.forEach((player, i) => { player.getPlayerID = () => i; });
+    return { context, a, b, ally, map, point, add, action, ability, setTurn,
+        setLimit: (value) => { limit = value; }, next: () => baseAction.perform(null, map) };
 }
 
 test("Create Scarab validates ownership, occupancy, ammo and funds before moving and paying once", () =>
@@ -381,4 +412,128 @@ test("Arbiter movement checks old loaded saves and leaves stock air movement int
     arbiter.moved = true;
     context.SC_updateArbiterMovement(arbiter);
     assert.deepEqual([arbiter.movement, arbiter.moved], [5, true]);
+});
+
+test("Ghost cloak spends energy, exposes capture, and ends if upkeep cannot be paid", () =>
+{
+    const {context, add, map, point, action, ability} = fixture();
+    const ghost = add("SC_GHOST", 1, 1);
+    context.SC_setEnergy(ghost, 50);
+    ability("CLOAK").perform(action(ghost, point(2, 1)), map);
+    assert.deepEqual([ghost.position, ghost.hidden, ghost.moved, context.SC_getEnergy(ghost)],
+        [point(2, 1), true, true, 25]);
+    ghost.capture = 10;
+    context.SC_GHOST.postAction(ghost);
+    assert.equal(ghost.hidden, false);
+    assert.equal(context.SC_isGhostCloaked(ghost), true);
+    context.SC_GHOST.startOfTurn(ghost, map);
+    assert.equal(context.SC_getEnergy(ghost), 15);
+    ghost.capture = 0;
+    context.SC_GHOST.postAction(ghost);
+    assert.equal(ghost.hidden, true);
+    context.SC_setEnergy(ghost, 9);
+    context.SC_GHOST.startOfTurn(ghost, map);
+    assert.equal(context.SC_getEnergy(ghost), 19);
+    assert.equal(context.SC_isGhostCloaked(ghost), false);
+});
+
+test("Adept Transfer checks the final tile and consumes readiness", () =>
+{
+    const {context, add, map, point, action, ability} = fixture();
+    const adept = add("SC_ADEPT", 1, 1);
+    add("SC_IMMORTAL", 3, 1);
+    const transfer = ability("TRANSFER");
+    const payload = [];
+    let complete;
+    context.Global.SC_ADEPT = {
+        doWalkingAnimation() {
+            return {
+                writeDataInt32: (value) => payload.push(value),
+                seekBuffer() {},
+                readDataInt32: () => payload.shift(),
+                setEndOfAnimationCall(object, method) {
+                    complete = () => context[object][method](this, map);
+                },
+            };
+        },
+    };
+    transfer.perform(action(adept, point(2, 1), point(6, 1)), map);
+    transfer.perform(action(adept, point(2, 1), point(3, 1)), map);
+    assert.deepEqual(adept.position, point(1, 1));
+    transfer.perform(action(adept, point(2, 1), point(5, 1)), map);
+    assert.deepEqual(adept.position, point(2, 1));
+    complete();
+    assert.deepEqual([adept.position, adept.fuel, adept.moved], [point(5, 1), 98, true]);
+    transfer.perform(action(adept, adept.position, point(6, 1)), map);
+    assert.deepEqual(adept.position, point(5, 1));
+});
+
+test("Guardian Shield snapshots owned units, does not stack, and expires on the owner's next turn", () =>
+{
+    const {context, a, b, ally, add, map, point, action, ability, setTurn} = fixture();
+    const sentry = add("SC_SENTRY", 1, 1, {owner: b});
+    const owned = add("SC_DRAGOON", 3, 1, {owner: b});
+    const other = add("SC_ZEALOT", 2, 2, {owner: ally});
+    const second = add("SC_SENTRY", 3, 2, {owner: b});
+    const stock = add("INFANTRY", 2, 2, {owner: b});
+    other.moveUnitToField(2, 0);
+    setTurn(b, 1);
+    context.SC_setEnergy(sentry, 50);
+    context.SC_setEnergy(second, 50);
+    ability("GUARDIAN_SHIELD").perform(action(sentry, point(2, 1)), map);
+    ability("GUARDIAN_SHIELD").perform(action(second), map);
+    const defense = (unit) => context.SC_guardianDefense(unit, 0, 0, null, 0, 0, false, null, 0, map);
+    assert.deepEqual([defense(sentry), defense(owned), defense(other), context.SC_getEnergy(sentry)], [20, 20, 0, 0]);
+    assert.deepEqual([stock.nativeDefense, stock.duration], [20, 1]);
+    owned.moveUnitToField(7, 1);
+    setTurn(a, 2);
+    assert.equal(defense(owned), 20);
+    setTurn(b, 2);
+    assert.equal(defense(owned), 0);
+});
+
+test("Force Field respects the native unit cap and expires independently of its caster", () =>
+{
+    const {context, a, b, add, map, point, action, ability, setTurn, setLimit} = fixture();
+    const sentry = add("SC_SENTRY", 1, 1);
+    context.SC_setEnergy(sentry, 50);
+    setLimit(1);
+    ability("FORCE_FIELD").perform(action(sentry, sentry.position, point(2, 1)), map);
+    assert.equal(context.SC_getEnergy(sentry), 50);
+    setLimit(0);
+    ability("FORCE_FIELD").perform(action(sentry, sentry.position, point(2, 1)), map);
+    const tile = map.getTerrain(2, 1);
+    const field = tile.getUnit();
+    assert.equal(field.getUnitID(), "SC_FORCE_FIELD");
+    const ground = add("SC_ZEALOT", 3, 1, {owner: b});
+    const air = add("SC_PHOENIX", 4, 1, {owner: b, type: context.GameEnums.UnitType_Air});
+    const table = {getMovementpoints: () => 1};
+    context.SC_blockGroundMovement(table);
+    assert.deepEqual([table.getMovementpoints(tile, ground), table.getMovementpoints(tile, air)], [-1, 1]);
+    assert.equal(context.SC_getEnergy(sentry), 0);
+    sentry.removeUnit(false);
+    context.SC_FORCE_FIELD.endOfTurn(field, map);
+    assert.equal(tile.getUnit(), field);
+    setTurn(a, 2);
+    context.SC_FORCE_FIELD.endOfTurn(field, map);
+    assert.equal(tile.getUnit(), null);
+});
+
+test("Medivac heals infantry and the two carriers have distinct non-nested cargo lists", () =>
+{
+    const {context, add, map, point, action, ability} = fixture();
+    const medivac = add("SC_MEDIVAC", 1, 1);
+    const reaper = add("SC_REAPER", 2, 1, {type: 1, hp: 6});
+    context.SC_setEnergy(medivac, 50);
+    ability("MEDIVAC_HEAL").perform(action(medivac, medivac.position, reaper.position), map);
+    assert.deepEqual([reaper.hp, context.SC_getEnergy(medivac), medivac.moved], [8, 25, true]);
+    const light = context.SC_MEDIVAC.getTransportUnits();
+    const heavy = context.SC_WARP_PRISM.getTransportUnits();
+    assert.equal(light.includes("SC_REAPER"), true);
+    assert.equal(light.includes("SC_IMMORTAL"), false);
+    assert.equal(heavy.includes("SC_IMMORTAL"), true);
+    assert.equal(heavy.includes("SC_SIEGE_TANK_SIEGE"), true);
+    assert.equal(heavy.includes("SC_MEDIVAC"), false);
+    assert.equal(heavy.includes("SC_FORCE_FIELD"), false);
+    assert.deepEqual([context.SC_MEDIVAC.getLoadingPlace(), context.SC_WARP_PRISM.getLoadingPlace()], [2, 2]);
 });

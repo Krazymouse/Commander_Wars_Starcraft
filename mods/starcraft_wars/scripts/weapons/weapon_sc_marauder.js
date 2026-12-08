@@ -19,5 +19,14 @@ var WEAPON_SC_MARAUDER = SC_createWeapon(qsTr("Punisher Grenades"), {
     SC_REAVER: 95,
     SC_ARCHON: 25,
     SC_ARBITER: -1,
-    SC_TEMPEST: -1
+    SC_TEMPEST: -1,
+    SC_GOLIATH: 85,
+    SC_GHOST: 40,
+    SC_REAPER: 45,
+    SC_MEDIVAC: -1,
+    SC_SENTRY: 105,
+    SC_SCOUT: -1,
+    SC_ADEPT: 30,
+    SC_WARP_PRISM: -1,
+    SC_FORCE_FIELD: 500
 });

@@ -22,12 +22,21 @@ WEAPON_SC_MARINE.damageTable = {
     SC_OBSERVER: 55,
     SC_DRAGOON: 25,
     SC_HIGH_TEMPLAR: 65,
-    SC_PHOENIX: 25,
+    SC_PHOENIX: 40,
     SC_IMMORTAL: 10,
     SC_REAVER: 25,
     SC_ARCHON: 5,
     SC_ARBITER: 40,
-    SC_TEMPEST: 5
+    SC_TEMPEST: 5,
+    SC_GOLIATH: 20,
+    SC_GHOST: 55,
+    SC_REAPER: 65,
+    SC_MEDIVAC: 35,
+    SC_SENTRY: 65,
+    SC_SCOUT: 20,
+    SC_ADEPT: 45,
+    SC_WARP_PRISM: 45,
+    SC_FORCE_FIELD: 500
 };
 
 WEAPON_SC_MARINE.getBaseDamage = function(unit)

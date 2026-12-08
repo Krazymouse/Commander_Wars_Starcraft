@@ -47,7 +47,7 @@ CO_SC_RAYNOR.getPowerDescription = function()
 
 CO_SC_RAYNOR.getSuperPowerDescription = function()
 {
-    return qsTr("Deploy a ready Marine on each empty Factory with an owner, subject to the unit limit. Gain 1,000 funds per deployment. Owned units gain +10 firepower and +10 defense until Raynor’s next turn.");
+    return qsTr("Deploy a ready Marine on each empty Factory with an owner, subject to the unit limit. Gain 1,000 funds per deployment. Reveal the map and stealth until this turn ends. Owned units gain +10 firepower and +10 defense until Raynor’s next turn.");
 };
 
 CO_SC_RAYNOR.getPowerSentences = function()
@@ -95,6 +95,7 @@ CO_SC_RAYNOR.activateSuperpower = function(co, powerMode, map)
         for (var x = 0; x < map.getMapWidth(); ++x)
         {
             var terrain = map.getTerrain(x, y);
+            owner.addVisionField(x, y, 1, true);
             var building = terrain.getBuilding();
             if (building && building.getBuildingID() === "FACTORY" && building.getOwner() && !terrain.getUnit())
             {
@@ -117,7 +118,8 @@ CO_SC_RAYNOR.activateSuperpower = function(co, powerMode, map)
 CO_SC_RAYNOR.getCOUnits = function(co, building)
 {
     return SC_getProductionChanges(building, {
-        FACTORY: ["SC_MARINE", "SC_FIREBAT", "SC_VULTURE", "SC_MEDIC", "SC_MARAUDER", "SC_SIEGE_TANK_TANK"],
-        AIRPORT: ["SC_BANSHEE", "SC_VIKING_FIGHTER", "SC_BATTLECRUISER"]
+        FACTORY: ["SC_MARINE", "SC_FIREBAT", "SC_VULTURE", "SC_MEDIC", "SC_REAPER", "SC_MARAUDER",
+                  "SC_GOLIATH", "SC_SIEGE_TANK_TANK", "SC_GHOST"],
+        AIRPORT: ["SC_MEDIVAC", "SC_BANSHEE", "SC_VIKING_FIGHTER", "SC_BATTLECRUISER"]
     });
 };

@@ -36,6 +36,20 @@ function scAuditProbe(test)
     {
         defender.setAmmo1(0);
     }
+    if (test.missilesEmpty)
+    {
+        attacker.setAmmo2(0);
+    }
+    if (test.counterMissilesEmpty)
+    {
+        defender.setAmmo2(0);
+    }
+    if (test.damagedCounter)
+    {
+        attacker.setHp(1);
+        defender.setHp(4.5);
+        defender.setHasMoved(true);
+    }
     if (test.counterExpected !== undefined)
     {
         attacker.setHp(test.attackerHpBefore);
@@ -80,6 +94,11 @@ function scAuditProbe(test)
             reverseEligible: defender.isAttackable(attacker, true, to, true)
         });
     }
+    if (test.v08)
+    {
+        scAuditCurrent.result.ammo2Before = attacker.getAmmo2();
+        scAuditCurrent.result.counterAmmo2Before = defender.getAmmo2();
+    }
     var input = player.getBaseGameInput();
     input.cursorMoved(from.x, from.y);
     input.leftClick(from.x, from.y);
@@ -114,6 +133,11 @@ function scAuditComplete()
         result.ammoAfter = a ? a.getAmmo1() : null;
         result.counterAmmoAfter = d ? d.getAmmo1() : null;
         result.spent = a ? a.getHasMoved() : null;
+        if (probe.test.v08)
+        {
+            result.ammo2After = a ? a.getAmmo2() : null;
+            result.counterAmmo2After = d ? d.getAmmo2() : null;
+        }
         if (probe.test.counterExpected !== undefined)
         {
             result.defenderSpentAfter = d ? d.getHasMoved() : null;

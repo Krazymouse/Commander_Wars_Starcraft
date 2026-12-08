@@ -5,6 +5,7 @@ on:
     paths:
       - 'mods/starcraft_wars/**'
       - 'docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v0.1.csv'
+      - 'docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v0.8.csv'
       - '.github/workflows/starcraft-wars-package.yml'
   workflow_dispatch:
     inputs:

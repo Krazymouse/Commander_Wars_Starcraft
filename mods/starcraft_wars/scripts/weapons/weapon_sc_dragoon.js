@@ -15,10 +15,19 @@ var WEAPON_SC_DRAGOON = SC_createWeapon(qsTr("Phase Disruptor"), {
     SC_OBSERVER: 90,
     SC_DRAGOON: 75,
     SC_HIGH_TEMPLAR: 80,
-    SC_PHOENIX: 45,
+    SC_PHOENIX: 65,
     SC_IMMORTAL: 25,
     SC_REAVER: 80,
     SC_ARCHON: 20,
     SC_ARBITER: 45,
-    SC_TEMPEST: 30
+    SC_TEMPEST: 30,
+    SC_GOLIATH: 65,
+    SC_GHOST: 65,
+    SC_REAPER: 75,
+    SC_MEDIVAC: 75,
+    SC_SENTRY: 100,
+    SC_SCOUT: 50,
+    SC_ADEPT: 60,
+    SC_WARP_PRISM: 85,
+    SC_FORCE_FIELD: 500
 });

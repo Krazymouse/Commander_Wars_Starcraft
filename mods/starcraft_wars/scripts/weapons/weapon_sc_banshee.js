@@ -19,5 +19,14 @@ var WEAPON_SC_BANSHEE = SC_createWeapon(qsTr("Backlash Rockets"), {
     SC_REAVER: 90,
     SC_ARCHON: 30,
     SC_ARBITER: -1,
-    SC_TEMPEST: -1
+    SC_TEMPEST: -1,
+    SC_GOLIATH: 80,
+    SC_GHOST: 65,
+    SC_REAPER: 80,
+    SC_MEDIVAC: -1,
+    SC_SENTRY: 105,
+    SC_SCOUT: -1,
+    SC_ADEPT: 65,
+    SC_WARP_PRISM: -1,
+    SC_FORCE_FIELD: 500
 });
