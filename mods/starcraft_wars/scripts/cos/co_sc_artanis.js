@@ -26,7 +26,26 @@ CO_SC_ARTANIS.loadCOMusic = function(co, map)
 
 CO_SC_ARTANIS.getCODescription = function()
 {
-    return qsTr("Artanis recruits Protoss ground units at Factories and Protoss aircraft at Airports.");
+    return qsTr("Swift Retribution: Freshly purchased units are ready to act. Factories and Airports can produce again as soon as their tile is empty. Artanis can buy Charge at an owned Harbour.");
+};
+
+CO_SC_ARTANIS.buildedUnit = function(co, unit)
+{
+    if (unit.getOwner() === co.getOwner())
+    {
+        unit.setHasMoved(false);
+    }
+};
+
+CO_SC_ARTANIS.getAdditionalBuildingActions = function(co, building)
+{
+    return building.getOwner() === co.getOwner() && building.getBuildingID() === "HARBOUR" &&
+        SC_researchFor(co.getOwner()).length > 0 ? ["ACTION_SC_RESEARCH"] : [];
+};
+
+CO_SC_ARTANIS.getMovementpointModifier = function(co, unit)
+{
+    return unit.getOwner() === co.getOwner() ? SC_researchMovement(co, unit) : 0;
 };
 
 CO_SC_ARTANIS.getPowerName = function()

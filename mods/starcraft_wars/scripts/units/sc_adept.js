@@ -1,6 +1,6 @@
 var SC_ADEPT = SC_createUnit({
     name: qsTr("Adept"),
-    description: qsTr("Captures properties and can teleport up to three tiles after moving."),
+    description: qsTr("Teleports up to three tiles after moving and immediately begins capturing a legal property on landing."),
     cost: 3000,
     movementType: "MOVE_FEET",
     movementPoints: 4,

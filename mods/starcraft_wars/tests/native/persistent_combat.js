@@ -126,7 +126,7 @@ function persistentStep(input, side)
         break;
     case 3:
         if (side !== 1) { return false; }
-        combatBuy(input, 13, 4, "SC_ZEALOT", 2000);
+        combatBuy(input, 13, 4, "SC_ZEALOT", 1500);
         break;
     case 4:
         persistentAssert("purchased Zealot", combatUnit(13, 4) && combatUnit(13, 4).getUnitID() === "SC_ZEALOT");

@@ -175,9 +175,13 @@ var qaSteps = [
             !ghost.isStealthed(enemy) && qaAt(2, 6).isAttackableFromPosition(ghost, Qt.point(2, 6)));
         qaAssert("Remote Observer starts hidden", qaAt(16, 16).isStealthed(map.getPlayer(0)));
         qaFundsAtScan = map.getCurrentPlayer().getFunds();
-        map.getCurrentPlayer().getCO(0).setPowerFilled(6);
+        var co = map.getCurrentPlayer().getCO(0);
+        co.setPowerFilled(2);
+        qaAssert("Raynor cannot use either power at two stars", !co.canUsePower() && !co.canUseSuperpower());
+        co.setPowerFilled(3);
+        qaAssert("Raynor can use only the regular power at three stars", co.canUsePower() && !co.canUseSuperpower());
         qaClick(qaInput(), 0, 0);
-        qaInput().menuItemSelected("ACTION_ACTIVATE_SUPERPOWER_CO_0", 0);
+        qaInput().menuItemSelected("ACTION_ACTIVATE_POWER_CO_0", 0);
     }],
     [0, function()
     {
@@ -215,6 +219,30 @@ var qaSteps = [
         var ghost = qaAt(4, 6);
         qaAssert("Completing capture recloaks the Ghost", ghost.getCapturePoints() === 0 && ghost.getHidden() &&
             qaMap().getTerrain(4, 6).getBuilding().getOwner() === qaMap().getPlayer(0));
+    }],
+    [0, function() { qaAction("ACTION_WAIT", 3, 2, 3, 1); }],
+    [0, function()
+    {
+        qaAssert("Raynor moves an Orbital Command Marine off a Factory", qaAt(3, 1) && !qaAt(3, 2));
+        qaClick(qaInput(), 3, 2);
+        qaInput().menuItemSelected("SC_MARINE", 1000);
+    }],
+    [0, function()
+    {
+        qaAssert("Raynor's normally purchased Marine starts spent", qaAt(3, 2) && qaAt(3, 2).getHasMoved());
+        var co = qaMap().getCurrentPlayer().getCO(0);
+        co.setPowerFilled(4);
+        qaAssert("Stimpack superpower is available at four stars", co.canUseSuperpower());
+        qaClick(qaInput(), 0, 0);
+        qaInput().menuItemSelected("ACTION_ACTIVATE_SUPERPOWER_CO_0", 0);
+    }],
+    [0, function()
+    {
+        qaAssert("Stimpack at four stars refreshes purchased and moved Marines at two HP cost",
+            [qaAt(3, 1), qaAt(3, 2)].every(function(marine)
+            {
+                return marine && marine.getHp() === 8 && !marine.getHasMoved();
+            }));
         qaLog("DONE");
         return null;
     }]

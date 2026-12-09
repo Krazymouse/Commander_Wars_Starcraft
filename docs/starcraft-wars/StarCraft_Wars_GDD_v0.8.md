@@ -8,6 +8,8 @@
 
 This supersedes the previous design baseline for v0.8. Preserve existing v0.7.2 behavior unless explicitly changed here. The existing CSV (not stale tables inside the old GDD) is the baseline for unchanged matchups. Do not implement earlier draft proposals or automatically rebalance approved values.
 
+See the [v0.8.1 design addendum](StarCraft_Wars_GDD_v0.8.1.md) for the approved changes to Zealot, Artanis, Raynor, Psionic Transfer, and research.
+
 ## 1. Vision and scope
 
 A StarCraft-inspired Advance Wars game using Commander Wars' native turn-based combat, economy, maps, menus, and multiplayer. Raynor emphasizes combined arms, logistics, ranged suppression and infiltration; Artanis emphasizes elite units, mobility tricks, positional control and spellcasting. Trusted-group multiplayer is the target. No anti-cheat expansion is required.

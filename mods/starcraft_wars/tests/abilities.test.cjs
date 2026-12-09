@@ -52,7 +52,7 @@ function fixture()
         getMapWidth: () => 8,
         getMapHeight: () => 8,
         onMap: (x, y) => x >= 0 && x < 8 && y >= 0 && y < 8,
-        getTerrain: (x, y) => ({ getUnit: () => at(x, y), getTerrainID: () => "PLAINS",
+        getTerrain: (x, y) => ({ getUnit: () => at(x, y), getBuilding: () => null, getTerrainID: () => "PLAINS",
             getBaseTerrainID: () => "PLAINS" }),
         getUnits: (owner) => {
             const owned = units.filter((u) => u.position && u.owner === owner);
@@ -536,4 +536,35 @@ test("Medivac heals infantry and the two carriers have distinct non-nested cargo
     assert.equal(heavy.includes("SC_MEDIVAC"), false);
     assert.equal(heavy.includes("SC_FORCE_FIELD"), false);
     assert.deepEqual([context.SC_MEDIVAC.getLoadingPlace(), context.SC_WARP_PRISM.getLoadingPlace()], [2, 2]);
+});
+
+test("Transfer uses stock capture eligibility and passes the landing tile to capture completion", () =>
+{
+    const {context, a, b, add, map, point, action, ability} = fixture();
+    const nativeCapture = path.join(repo, "resources/scripts/actions/ACTION_CAPTURE.js");
+    vm.runInContext(fs.readFileSync(nativeCapture, "utf8"), context, {filename: nativeCapture});
+    const capture = context.ACTION_CAPTURE;
+    context.GameEnums.Alliance_Enemy = 5;
+    context.GameEnums.VisionType_Shrouded = 2;
+    a.checkAlliance = (owner) => owner === a ? 0 : context.GameEnums.Alliance_Enemy;
+    a.getFieldVisibleType = (x, y) => y === 4 ? context.GameEnums.VisionType_Shrouded : 0;
+    const received = [];
+    capture.performPostAnimation = function(animation, currentMap)
+    {
+        received.push([this.postAnimationUnit, this.postAnimationBuilding, this.postAnimationTarget, currentMap]);
+        this.postAnimationUnit.setHasMoved(true);
+    };
+    const buildings = [
+        {getBuildingID: () => "TOWN", getOwner: () => b},
+        {getBuildingID: () => "TOWN", getOwner: () => a},
+        {getBuildingID: () => "NONCAPTURABLE", getOwner: () => b},
+        {getBuildingID: () => "TOWN", getOwner: () => b},
+    ];
+    const getTerrain = map.getTerrain;
+    map.getTerrain = (x, y) => ({...getTerrain(x, y), getBuilding: () => x === 3 ? buildings[y - 1] : null});
+    const adepts = buildings.map((_, index) => add("SC_ADEPT", 1, index + 1));
+    const transfer = ability("TRANSFER");
+    adepts.forEach((adept, index) => transfer.perform(action(adept, adept.position, point(3, index + 1)), map));
+    assert.deepEqual(received, [[adepts[0], buildings[0], point(3, 1), map]]);
+    assert.ok(adepts.every((adept) => adept.moved && adept.position.x === 3));
 });

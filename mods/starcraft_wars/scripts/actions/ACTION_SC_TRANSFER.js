@@ -1,9 +1,10 @@
 var ACTION_SC_TRANSFER = SC_createUnitAction({
     unit: "SC_ADEPT",
     name: qsTr("Psionic Transfer"),
-    description: qsTr("Teleport to an empty infantry-passable tile within three spaces after moving. Spends the Adept's action."),
+    description: qsTr("Teleport to an empty infantry-passable tile within three spaces after moving. Automatically captures a legal property on landing. Spends the Adept’s action."),
     icon: "wait",
     range: 3,
+    consumesAction: false,
     target: function(unit, target, point, map, action)
     {
         var terrain = map.getTerrain(point.x, point.y);
@@ -14,7 +15,7 @@ var ACTION_SC_TRANSFER = SC_createUnitAction({
     {
         if (!walking)
         {
-            unit.moveUnitToField(point.x, point.y);
+            SC_landAdept(unit, point, map);
             return;
         }
         // Native walking reattaches a unit at the end of its path if the tile is empty.
@@ -37,6 +38,31 @@ ACTION_SC_TRANSFER.performPostAnimation = function(animation, map)
     var unit = map.getTerrain(fromX, fromY).getUnit();
     if (unit && unit.getUnitID() === "SC_ADEPT" && !map.getTerrain(toX, toY).getUnit())
     {
-        unit.moveUnitToField(toX, toY);
+        SC_landAdept(unit, Qt.point(toX, toY), map);
     }
 };
+
+
+function SC_landAdept(unit, point, map)
+{
+    unit.moveUnitToField(point.x, point.y);
+    var building = map.getTerrain(point.x, point.y).getBuilding();
+    // Evaluate stock capture eligibility from the landing tile, then run its
+    // completion routine within Transfer's native action and animation sequence.
+    if (building && ACTION_CAPTURE.canBePerformed({
+        getTargetUnit: function() { return unit; },
+        getTarget: function() { return point; },
+        getActionTarget: function() { return point; },
+        getMovementBuilding: function() { return building; }
+    }, map))
+    {
+        ACTION_CAPTURE.postAnimationUnit = unit;
+        ACTION_CAPTURE.postAnimationBuilding = building;
+        ACTION_CAPTURE.postAnimationTarget = point;
+        ACTION_CAPTURE.performPostAnimation(null, map);
+    }
+    else
+    {
+        unit.setHasMoved(true);
+    }
+}

@@ -126,7 +126,7 @@ test("Raynor's roster survives native add, remove and allow-list precedence", ()
     }
 });
 
-test("Raynor uses a native 4+2 star meter and native charging", () =>
+test("Raynor uses a native 3+1 star meter and native charging", () =>
 {
     const co = {
         stars: 0,
@@ -137,11 +137,13 @@ test("Raynor uses a native 4+2 star meter and native charging", () =>
         canUseSuperpower() { return this.stars >= this.normal + this.extra; },
     };
     raynor.init(co);
-    assert.equal(co.normal, 4);
-    assert.equal(co.normal + co.extra, 6);
+    assert.equal(raynor.getPowerName(), "Orbital Command");
+    assert.equal(raynor.getSuperPowerName(), "Stimpack");
+    assert.equal(co.normal, 3);
+    assert.equal(co.normal + co.extra, 4);
     assert.equal(raynor.gainPowerstar, context.CO.gainPowerstar);
     const map = { getCurrentPlayer: () => ({ getCO: (slot) => slot === 0 ? co : null }) };
-    for (const [stars, normal, superpower] of [[0, false, false], [4, true, false], [6, true, true]])
+    for (const [stars, normal, superpower] of [[0, false, false], [2, false, false], [3, true, false], [4, true, true]])
     {
         co.setPowerFilled(stars);
         assert.equal(context.ACTION_ACTIVATE_POWER_CO_0.canBePerformed(null, map), normal);

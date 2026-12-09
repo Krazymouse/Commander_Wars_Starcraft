@@ -128,7 +128,7 @@ test("both powers inherit native money-based combat charge", () =>
 
 test("Stimpack refreshes only eligible deployed units above 2 HP and leaves their other state intact", () =>
 {
-    const {raynor, co, map, place, unit, own, ally, enemy, animations} = fixture();
+    const {raynor, co, map, place, unit, own, ally, enemy, animations, enums} = fixture();
     const marine = place(0, 0, "MARINE", own, {hp: 2.125});
     const firebat = place(1, 0, "FIREBAT", own, {hp: 7.375, acted: false});
     const marauder = place(2, 0, "MARAUDER", own, {stasis: 1});
@@ -139,7 +139,7 @@ test("Stimpack refreshes only eligible deployed units above 2 HP and leaves thei
         place(0, 1, "MARINE", enemy), place(1, 1, "MARINE", ally), cargo];
     place(2, 1, "ARBITER", own, {cargo: [cargo]});
     const before = skipped.map((u) => u.hp);
-    raynor.activatePower(co, map);
+    raynor.activateSuperpower(co, enums.PowerMode_Superpower, map);
     assert.deepEqual([marine.hp, firebat.hp, marauder.hp], [0.125, 5.375, 8]);
     for (const u of [marine, firebat, marauder])
     {
@@ -147,7 +147,7 @@ test("Stimpack refreshes only eligible deployed units above 2 HP and leaves thei
     }
     assert.deepEqual(skipped.map((u) => u.hp), before);
     assert.ok(skipped.every((u) => u.acted));
-    assert.deepEqual(animations, [["dialog", 1], ["display", 1]]);
+    assert.deepEqual(animations, [["dialog", 2], ["display", 2]]);
 });
 
 test("Orbital Command tries each qualifying Factory on its exact tile and pays for successful spawns only", () =>
@@ -166,7 +166,7 @@ test("Orbital Command tries each qualifying Factory on its exact tile and pays f
         // Simulate native exhaustion of the unit limit after two deployments.
         return attempts.length <= 2 ? place(x, y, "MARINE") : null;
     };
-    raynor.activateSuperpower(co, enums.PowerMode_Superpower, map);
+    raynor.activatePower(co, map);
     assert.deepEqual(attempts, [[0, 0], [1, 0], [2, 0], [0, 1]]
         .map(([x, y]) => [x, y, "SC_MARINE", own, 0]));
     assert.equal(own.funds, 7000);
@@ -188,7 +188,7 @@ test("Orbital Command with no qualifying Factory grants no funds", () =>
     const {raynor, co, map, building, own, enums} = fixture();
     building(0, 0, null);
     map.spawnUnit = () => assert.fail("spawn attempted for neutral Factory");
-    raynor.activateSuperpower(co, enums.PowerMode_Superpower, map);
+    raynor.activatePower(co, map);
     assert.equal(own.funds, 5000);
 });
 

@@ -2,8 +2,8 @@ var CO_SC_RAYNOR = Object.create(CO);
 
 CO_SC_RAYNOR.init = function(co)
 {
-    co.setPowerStars(4);
-    co.setSuperpowerStars(2);
+    co.setPowerStars(3);
+    co.setSuperpowerStars(1);
 };
 
 CO_SC_RAYNOR.getName = function()
@@ -32,20 +32,20 @@ CO_SC_RAYNOR.getCODescription = function()
 
 CO_SC_RAYNOR.getPowerName = function()
 {
-    return qsTr("Stimpack");
+    return qsTr("Orbital Command");
 };
 
 CO_SC_RAYNOR.getSuperPowerName = function()
 {
-    return qsTr("Orbital Command");
+    return qsTr("Stimpack");
 };
 
-CO_SC_RAYNOR.getPowerDescription = function()
+CO_SC_RAYNOR.getSuperPowerDescription = function()
 {
     return qsTr("Owned Marines, Firebats and Marauders above 2 HP lose 2 HP and can act again. Units in cargo or active Stasis are skipped. Owned units gain +10 firepower and +10 defense until Raynor’s next turn.");
 };
 
-CO_SC_RAYNOR.getSuperPowerDescription = function()
+CO_SC_RAYNOR.getPowerDescription = function()
 {
     return qsTr("Deploy a ready Marine on each empty Factory with an owner, subject to the unit limit. Gain 1,000 funds per deployment. Reveal the map and stealth until this turn ends. Owned units gain +10 firepower and +10 defense until Raynor’s next turn.");
 };
@@ -65,7 +65,7 @@ CO_SC_RAYNOR.getDeffensiveBonus = function(co, attacker, atkPosX, atkPosY, defen
     return SC_getPowerCombatBonus(co, defender);
 };
 
-CO_SC_RAYNOR.activatePower = function(co, map)
+CO_SC_RAYNOR.activateSuperpower = function(co, powerMode, map)
 {
     var owner = co.getOwner();
     var eligible = ["SC_MARINE", "SC_FIREBAT", "SC_MARAUDER"];
@@ -82,10 +82,10 @@ CO_SC_RAYNOR.activatePower = function(co, map)
             }
         }
     }
-    new DIALOG_ANIMATION_BUILDER(co, GameEnums.PowerMode_Power, map).displayAnimation();
+    new DIALOG_ANIMATION_BUILDER(co, powerMode, map).displayAnimation();
 };
 
-CO_SC_RAYNOR.activateSuperpower = function(co, powerMode, map)
+CO_SC_RAYNOR.activatePower = function(co, map)
 {
     var owner = co.getOwner();
     var deployed = 0;
@@ -112,7 +112,7 @@ CO_SC_RAYNOR.activateSuperpower = function(co, powerMode, map)
     {
         owner.addFunds(1000 * deployed);
     }
-    new DIALOG_ANIMATION_BUILDER(co, powerMode, map).displayAnimation();
+    new DIALOG_ANIMATION_BUILDER(co, GameEnums.PowerMode_Power, map).displayAnimation();
 };
 
 CO_SC_RAYNOR.getCOUnits = function(co, building)

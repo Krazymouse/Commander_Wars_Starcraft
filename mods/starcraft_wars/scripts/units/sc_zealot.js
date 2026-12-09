@@ -1,7 +1,7 @@
 var SC_ZEALOT = SC_createArmedUnit({
     name: qsTr("Zealot"),
-    description: qsTr("Protoss infantry that attacks ground units and captures properties."),
-    cost: 2000,
+    description: qsTr("Protoss infantry that attacks ground units and captures properties. Charge research grants +1 movement."),
+    cost: 1500,
     movementType: "MOVE_FEET",
     movementPoints: 3,
     vision: 2,

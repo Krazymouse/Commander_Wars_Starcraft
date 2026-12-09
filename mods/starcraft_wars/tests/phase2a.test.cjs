@@ -48,7 +48,7 @@ function load(file)
 const unitSpecs = [
     ["Firebat", 3000, "MOVE_MECH", 2, 2, "infantry", true, -1],
     ["Vulture", 4000, "MOVE_HOVERCRAFT", 6, 5, "hovercraft", false, -1],
-    ["Zealot", 2000, "MOVE_FEET", 3, 2, "infantry", true, -1],
+    ["Zealot", 1500, "MOVE_FEET", 3, 2, "infantry", true, -1],
     ["Dragoon", 5000, "MOVE_SC_WALKER", 4, 2, "ground", false, -1],
     ["Marauder", 6000, "MOVE_MECH", 3, 2, "infantry", true, 5],
     ["Immortal", 10000, "MOVE_SC_WALKER", 4, 2, "ground", false, -1],

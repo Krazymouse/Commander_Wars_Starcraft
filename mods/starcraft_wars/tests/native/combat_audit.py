@@ -125,7 +125,7 @@ def scenarios_v08():
     return cases
 
 
-def prepare(profile, map_name, smoke, counter, persistent, controls, v08, mechanics):
+def prepare(profile, map_name, smoke, counter, persistent, controls, v08, mechanics, research):
     profile = profile.resolve()
     map_directory = profile / "maps/2_player"
     map_directory.mkdir(parents=True, exist_ok=True)
@@ -137,7 +137,7 @@ def prepare(profile, map_name, smoke, counter, persistent, controls, v08, mechan
         cases = [item for item in cases if (item["attacker"], item["defender"]) in pairs]
     payload = {"mapDirectory": map_directory.as_posix() + "/", "mapName": map_name, "cases": cases}
     script = "combat.js"
-    if persistent or mechanics:
+    if persistent or mechanics or research:
         saves = profile / "savegames"
         saves.mkdir(exist_ok=True)
         token = uuid4().hex
@@ -145,7 +145,8 @@ def prepare(profile, map_name, smoke, counter, persistent, controls, v08, mechan
                    "saveName": (saves / f"combat-persistence-{token}.sav").as_posix()}
         if controls:
             payload["controlSaveName"] = (saves / f"combat-controls-{token}.sav").as_posix()
-        script = "mechanics_v08.js" if mechanics else "persistent_combat.js"
+        script = ("research_v081.js" if research else "mechanics_v08.js" if mechanics
+                  else "persistent_combat.js")
     (profile / "init.js").write_text("var SC_AUDIT = " + json.dumps(payload) + ";\n" +
                                     (HERE / script).read_text(encoding="utf-8"), encoding="utf-8")
 
@@ -270,6 +271,7 @@ if __name__ == "__main__":
     mode.add_argument("--persistent", action="store_true")
     mode.add_argument("--v08", action="store_true")
     mode.add_argument("--mechanics", action="store_true")
+    mode.add_argument("--research", action="store_true")
     setup.add_argument("--controls", action="store_true", help="Also exercise synthetic save-state controls")
     results = commands.add_parser("report")
     results.add_argument("log", type=Path)
@@ -281,6 +283,6 @@ if __name__ == "__main__":
         if args.controls and not args.persistent:
             parser.error("--controls requires --persistent")
         prepare(args.profile, args.map_name, args.smoke, args.counter, args.persistent, args.controls,
-                args.v08, args.mechanics)
+                args.v08, args.mechanics, args.research)
     else:
         raise SystemExit(0 if report(args.log, args.destination, args.counter, args.v08) else 1)
