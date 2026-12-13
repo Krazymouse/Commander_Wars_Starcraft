@@ -9,7 +9,7 @@ const scripts = path.join(__dirname, "../scripts");
 function fixture()
 {
     const context = vm.createContext({ACTION: {}, CO: {}, qsTr: (text) => text});
-    for (const name of ["general/sc_research", "actions/ACTION_SC_RESEARCH", "cos/co_sc_artanis"])
+    for (const name of ["general/sc_research", "general/sc_energy", "actions/ACTION_SC_RESEARCH", "cos/co_sc_artanis", "cos/co_sc_raynor"])
     {
         const file = path.join(scripts, name + ".js");
         vm.runInContext(fs.readFileSync(file, "utf8"), context, {filename: file});
@@ -57,7 +57,7 @@ function fixture()
         context.ACTION_SC_RESEARCH.getStepData(action, {addData: (...item) => items.push(item)}, map);
         return items;
     }
-    return {own, rival, raynor, map, building, action, unit, options,
+    return {context, own, rival, raynor, map, building, action, unit, options,
         research: context.ACTION_SC_RESEARCH, artanis: context.CO_SC_ARTANIS};
 }
 
@@ -68,7 +68,7 @@ test("Harbour Research advertises the effect, affordability and completion", () 
     assert.equal(artanis.getAdditionalBuildingActions(rival.getCO(0), building).length, 0);
     assert.ok(research.canBePerformed(action, map));
     own.funds = 4999;
-    assert.deepEqual(options(), [[
+    assert.deepEqual(options().slice(0, 1), [[
         "Charge (5000 funds) · Owned Zealots gain +1 movement. Insufficient funds",
         "SC_RESEARCH_CHARGE", "repair", 5000, false,
     ]]);
@@ -130,4 +130,114 @@ test("Swift Retribution readies purchases by this Artanis through the native pur
         artanis.buildedUnit(own.getCO(0), entry);
     }
     assert.deepEqual([...purchases, foreign].map((entry) => entry.moved), [false, false, true]);
+});
+
+test("all 15 registered upgrades match approved prices and commander-specific menus", () =>
+{
+    const {own, raynor, map, building, options} = fixture();
+    const approved = [
+        [own, ["Charge", "Apial Sensors", "Khaydarin Amulet", "Reaver Capacity", "Anion Pulse Crystals",
+            "Singularity Charge", "Khaydarin Core", "Tectonic Destabilizers"], [5, 7, 9, 10, 13, 14, 18, 24], 100],
+        [raynor, ["Concussive Shells", "Combat Drugs", "Rapid Deployment", "Ares-Class Targeting",
+            "Mercenary Munitions", "Cloaking Field", "Tactical Jump"], [4, 8, 10, 10, 12, 18, 28], 90],
+    ];
+    const ids = [];
+    for (const [player, names, prices, total] of approved)
+    {
+        map.current = building.owner = player;
+        player.funds = 100000;
+        const items = options();
+        assert.deepEqual(items.map((entry) => entry[3]), prices.map((cost) => 1000 * cost));
+        assert.equal(items.reduce((sum, entry) => sum + entry[3], 0), total * 1000);
+        items.forEach((entry, index) => {
+            assert.ok(entry[0].startsWith(names[index]));
+            assert.ok(entry[4]);
+            ids.push(entry[1]);
+        });
+    }
+    assert.equal(new Set(ids).size, 15);
+});
+
+test("Artanis pays for distinct upgrades in one turn and starting resources apply only to purchases", () =>
+{
+    const {context, own, map, unit, action, research, artanis} = fixture();
+    own.funds = 50000;
+    const existing = unit(own, "SC_REAVER");
+    const carried = unit(own, "SC_REAVER");
+    for (const entry of [existing, carried])
+    {
+        Object.assign(entry, {ammo: 1, max: 2, getLoadedUnitCount: () => 0,
+            setMaxAmmo1(value) { this.max = value; }, setAmmo1(value) { this.ammo = value; }});
+    }
+    const carrier = {getUnitID: () => "SC_WARP_PRISM", getLoadedUnitCount: () => 1, getLoadedUnit: () => carried};
+    map.getUnits = () => ({size: () => 2, at: (i) => [existing, carrier][i]});
+    function energyUser(id)
+    {
+        const u = unit(own, id);
+        let value = 42;
+        u.getVariables = () => ({getVariable: () => ({readDataInt32: () => value}),
+            createVariable: () => ({writeDataInt32: (amount) => { value = amount; }})});
+        return u;
+    }
+    const preexisting = energyUser("SC_HIGH_TEMPLAR");
+    for (const [key, price] of [["AMULET", 9000], ["CORE", 18000], ["REAVER_CAPACITY", 10000]])
+    {
+        research.perform({...action, id: "SC_RESEARCH_" + key, cost: price}, map);
+    }
+    assert.equal(own.funds, 13000);
+    assert.equal(context.SC_getEnergy(preexisting), 42);
+    for (const entry of [existing, carried])
+    {
+        assert.deepEqual([entry.max, entry.ammo, entry.moved], [3, 1, true]);
+    }
+    const purchased = [energyUser("SC_HIGH_TEMPLAR"), energyUser("SC_ARBITER")];
+    purchased.forEach((entry) => artanis.buildedUnit(own.getCO(0), entry));
+    assert.deepEqual(purchased.map((entry) => [context.SC_getEnergy(entry), entry.moved]), [[100, false], [100, false]]);
+    const newReaver = {...existing, ammo: 2, max: 2};
+    artanis.buildedUnit(own.getCO(0), newReaver);
+    assert.deepEqual([newReaver.max, newReaver.ammo, newReaver.moved], [3, 3, false]);
+});
+
+test("research modifiers remain unit-scoped and terrain inversion preserves regular defense", () =>
+{
+    const {context, own, rival, raynor, unit, artanis} = fixture();
+    const enable = (player, key) => player.getVariables().createVariable("SC_RESEARCH_" + key).writeDataInt32(1);
+    for (const key of ["ANION", "APIAL", "SINGULARITY", "TECTONIC"]) enable(own, key);
+    for (const key of ["MERCENARY", "ARES"]) enable(raynor, key);
+    context.SC_getPowerCombatBonus = () => 10;
+    const r = context.CO_SC_RAYNOR, rco = raynor.getCO(0), aco = own.getCO(0);
+    for (const id of ["SC_MARINE", "SC_FIREBAT", "SC_MARAUDER", "SC_REAPER", "SC_GHOST"])
+    {
+        assert.equal(r.getOffensiveBonus(rco, unit(raynor, id)), 25);
+    }
+    assert.equal(r.getOffensiveBonus(rco, unit(raynor, "SC_GOLIATH")), 10);
+    const goliath = unit(raynor, "SC_GOLIATH");
+    goliath.getBaseMaxRange = () => 2;
+    assert.equal(r.getFirerangeModifier(rco, goliath), 1);
+    goliath.getBaseMaxRange = () => 3;
+    assert.equal(r.getFirerangeModifier(rco, goliath), 0);
+    raynor.getVariables().createVariable("SC_RESEARCH_ARES").writeDataInt32(0);
+    assert.equal(r.getFirerangeModifier(rco, goliath), -1);
+    assert.equal(r.getFirerangeModifier(rco, unit(raynor, "SC_MARINE")), 0);
+    assert.equal(artanis.getOffensiveBonus(aco, unit(own, "SC_PHOENIX")), 30);
+    assert.equal(artanis.getFirerangeModifier(aco, unit(own, "SC_DRAGOON")), 1);
+    assert.equal(artanis.getVisionrangeModifier(aco, unit(own, "SC_SCOUT")), 2);
+    assert.equal(artanis.getVisionrangeModifier(rival.getCO(0), unit(rival, "SC_SCOUT")), 0);
+    const rules = {getTerrainDefense: () => 10, getHpDefenseReduction: () => true};
+    const tempest = unit(own, "SC_TEMPEST");
+    for (let stars = 0; stars <= 4; ++stars)
+    {
+        const target = {...unit(rival), getTerrainDefense: () => stars, getHpRounded: () => 5};
+        const modifier = artanis.getDeffensiveReduction(aco, tempest, 0, 0, target, 0, 2, false, null, 0,
+            {getGameRules: () => rules});
+        assert.equal(20 + stars * 5 - modifier, 20 - stars * 5);
+    }
+    const oddRules = {getTerrainDefense: () => 3, getHpDefenseReduction: () => true};
+    const injured = {...unit(rival), getTerrainDefense: () => 1, getHpRounded: () => 5};
+    const reduction = artanis.getDeffensiveReduction(aco, tempest, 0, 0, injured, 0, 2, false, null, 0,
+        {getGameRules: () => oddRules});
+    for (const regular of [-20, 0, 20, 40])
+    {
+        assert.equal(Math.trunc(regular + 1.5 - reduction), Math.trunc(regular - 1.5));
+    }
 });

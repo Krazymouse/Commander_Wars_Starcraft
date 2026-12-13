@@ -61,12 +61,13 @@ var qaSteps = [
     {
         var map = qaMap(), p = map.getPlayer(0), q = map.getPlayer(1);
         [[3, 2, "FACTORY", 9, p], [3, 3, "AIRPORT", 4, p],
-         [13, 2, "FACTORY", 8, q], [13, 3, "AIRPORT", 6, q]].forEach(function(row)
+         [13, 2, "FACTORY", 8, q], [13, 3, "AIRPORT", 5, q]].forEach(function(row)
         {
             qaAssert("production " + row[0] + "," + row[1],
                 map.getTerrain(row[0], row[1]).getBuilding().getConstructionList().length === row[3]);
         });
         qaAssert("Phoenix price", qaAt(15, 3).getCosts() === 9000);
+        p.getVariables().createVariable("SC_RESEARCH_CLOAKING").writeDataInt32(1);
         qaAction("ACTION_SC_CLOAK", 3, 5, 4, 5);
     }],
     [0, function()

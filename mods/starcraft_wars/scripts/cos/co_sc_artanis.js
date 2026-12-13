@@ -26,26 +26,49 @@ CO_SC_ARTANIS.loadCOMusic = function(co, map)
 
 CO_SC_ARTANIS.getCODescription = function()
 {
-    return qsTr("Swift Retribution: Freshly purchased units are ready to act. Factories and Airports can produce again as soon as their tile is empty. Artanis can buy Charge at an owned Harbour.");
+    return qsTr("Swift Retribution: Freshly purchased units are ready to act. Factories and Airports can produce again as soon as their tile is empty. Research Protoss upgrades at vacant owned Harbours.");
 };
 
 CO_SC_ARTANIS.buildedUnit = function(co, unit)
 {
     if (unit.getOwner() === co.getOwner())
     {
+        SC_researchProduced(unit);
         unit.setHasMoved(false);
     }
 };
 
-CO_SC_ARTANIS.getAdditionalBuildingActions = function(co, building)
-{
-    return building.getOwner() === co.getOwner() && building.getBuildingID() === "HARBOUR" &&
-        SC_researchFor(co.getOwner()).length > 0 ? ["ACTION_SC_RESEARCH"] : [];
-};
+CO_SC_ARTANIS.getAdditionalBuildingActions = SC_researchBuildingActions;
 
 CO_SC_ARTANIS.getMovementpointModifier = function(co, unit)
 {
-    return unit.getOwner() === co.getOwner() ? SC_researchMovement(co, unit) : 0;
+    return SC_coResearch(co, unit, "CHARGE") ? 1 : 0;
+};
+
+CO_SC_ARTANIS.getVisionrangeModifier = function(co, unit)
+{
+    return SC_coResearch(co, unit, "APIAL") ? 2 : 0;
+};
+
+CO_SC_ARTANIS.getFirerangeModifier = function(co, unit)
+{
+    return SC_coResearch(co, unit, "SINGULARITY") ? 1 : 0;
+};
+
+CO_SC_ARTANIS.getDeffensiveReduction = function(co, attacker, ax, ay, defender, dx, dy,
+                                                isAttacker, action, luckMode, map)
+{
+    if (!isAttacker && defender && SC_coResearch(co, attacker, "TECTONIC"))
+    {
+        var rules = map.getGameRules();
+        var terrain = defender.getTerrainDefense(dx, dy) * rules.getTerrainDefense();
+        var scale = rules.getHpDefenseReduction() ? defender.getHpRounded() / 10 : 1;
+        // Preserve the native truncation even if HP scaling leaves a fraction.
+        // Subtracting floor + ceil puts +terrain and -terrain in the same integer interval.
+        var contribution = terrain * scale;
+        return Math.floor(contribution) + Math.ceil(contribution);
+    }
+    return 0;
 };
 
 CO_SC_ARTANIS.getPowerName = function()
@@ -75,7 +98,7 @@ CO_SC_ARTANIS.getPowerSentences = function()
 
 CO_SC_ARTANIS.getOffensiveBonus = function(co, attacker)
 {
-    return SC_getPowerCombatBonus(co, attacker);
+    return SC_getPowerCombatBonus(co, attacker) + (SC_coResearch(co, attacker, "ANION") ? 20 : 0);
 };
 
 CO_SC_ARTANIS.getDeffensiveBonus = function(co, attacker, atkPosX, atkPosY, defender)
@@ -121,6 +144,6 @@ CO_SC_ARTANIS.getCOUnits = function(co, building)
     return SC_getProductionChanges(building, {
         FACTORY: ["SC_ZEALOT", "SC_ADEPT", "SC_DRAGOON", "SC_SENTRY", "SC_HIGH_TEMPLAR",
                   "SC_IMMORTAL", "SC_REAVER", "SC_ARCHON"],
-        AIRPORT: ["SC_OBSERVER", "SC_WARP_PRISM", "SC_PHOENIX", "SC_SCOUT", "SC_ARBITER", "SC_TEMPEST"]
+        AIRPORT: ["SC_WARP_PRISM", "SC_PHOENIX", "SC_SCOUT", "SC_ARBITER", "SC_TEMPEST"]
     });
 };

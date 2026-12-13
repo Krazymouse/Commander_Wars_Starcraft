@@ -58,7 +58,7 @@ var qaSteps = [
     {
         qaAssert("unaffordable purchase leaves funds and movement unchanged",
             qaPlayer(0).getFunds() === 4999 && qaMP(qaAt(7, 7)) === 3);
-        qaPlayer(0).setFunds(20000);
+        qaPlayer(0).setFunds(28000);
         qaAction("ACTION_WAIT", 7, 7, 7, 7);
     }],
     [0, function() { qaBuy(3, 4, "SC_ZEALOT", 1500); }],
@@ -67,7 +67,7 @@ var qaSteps = [
         var zealot = qaAt(3, 4);
         qaAssert("native Factory purchase is ready and costs 1500", zealot &&
             zealot.getUnitID() === "SC_ZEALOT" && !zealot.getHasMoved() &&
-            qaMP(zealot) === 3 && qaPlayer(0).getFunds() === 18500);
+            qaMP(zealot) === 3 && qaPlayer(0).getFunds() === 26500);
         qaAction("ACTION_CAPTURE", 3, 4, 3, 5);
     }],
     [0, function()
@@ -80,7 +80,7 @@ var qaSteps = [
     [0, function()
     {
         qaAssert("Charge transaction pays exactly 5000 and preserves spent state",
-            qaPlayer(0).getFunds() === 13500 && qaMP(qaAt(7, 7)) === 4 &&
+            qaPlayer(0).getFunds() === 21500 && qaMP(qaAt(7, 7)) === 4 &&
             qaMP(qaAt(3, 5)) === 4 && qaAt(7, 7).getHasMoved() && qaAt(3, 5).getHasMoved());
         qaAssert("enemy Artanis remains at three movement", qaMP(qaAt(17, 7)) === 3);
         qaClick(4, 4);
@@ -90,23 +90,23 @@ var qaSteps = [
     }],
     [0, function()
     {
-        qaAssert("duplicate transaction rejects another debit", qaPlayer(0).getFunds() === 13500);
+        qaAssert("duplicate transaction rejects another debit", qaPlayer(0).getFunds() === 21500);
         qaBuy(3, 4, "SC_ZEALOT", 1500);
     }],
     [0, function()
     {
         var zealot = qaAt(3, 4);
         qaAssert("same Factory can produce again and the new Zealot has Charge",
-            zealot && !zealot.getHasMoved() && qaMP(zealot) === 4 && qaPlayer(0).getFunds() === 12000);
-        qaBuy(3, 6, "SC_OBSERVER", 3000);
+            zealot && !zealot.getHasMoved() && qaMP(zealot) === 4 && qaPlayer(0).getFunds() === 20000);
+        qaBuy(3, 6, "SC_WARP_PRISM", 7000);
     }],
     [0, function()
     {
         qaAssert("Airport purchase is ready", qaAt(3, 6) && !qaAt(3, 6).getHasMoved() &&
-            qaPlayer(0).getFunds() === 9000);
+            qaPlayer(0).getFunds() === 13000);
         qaAction("ACTION_WAIT", 3, 6, 2, 6);
     }],
-    [0, function() { qaBuy(3, 6, "SC_OBSERVER", 3000); }],
+    [0, function() { qaBuy(3, 6, "SC_WARP_PRISM", 7000); }],
     [0, function()
     {
         qaAssert("same Airport can produce again", qaAt(3, 6) && qaAt(2, 6) &&
@@ -289,7 +289,7 @@ var Init = {
                 nativeStepData.call(this, action, {
                     addData: function(label, id, icon, cost, enabled)
                     {
-                        qaOptions = [label, id, icon, cost, enabled];
+                        if (id === "SC_RESEARCH_CHARGE") { qaOptions = [label, id, icon, cost, enabled]; }
                         data.addData(label, id, icon, cost, enabled);
                     }
                 }, map);

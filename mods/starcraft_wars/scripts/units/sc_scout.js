@@ -1,6 +1,6 @@
 var SC_SCOUT = SC_createUnit({
     name: qsTr("Scout"),
-    description: qsTr("Aircraft interceptor with a secondary ground attack."),
+    description: qsTr("Aircraft interceptor with a secondary ground attack. Apial Sensors increases vision to 5."),
     cost: 11000,
     movementType: "MOVE_AIR",
     movementPoints: 7,

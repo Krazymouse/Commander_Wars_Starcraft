@@ -9,7 +9,7 @@ function netState(map)
     {
         var player = map.getPlayer(i);
         var unit = map.getTerrain(i === 0 ? 7 : 14, 14).getUnit();
-        return [player.getFunds(), SC_hasResearch(player, SC_RESEARCH[0]), unit.getMovementpoints(unit.getPosition()),
+        return [player.getFunds(), SC_hasResearch(player, SC_RESEARCH_BY_ID.SC_RESEARCH_CHARGE), unit.getMovementpoints(unit.getPosition()),
             unit.getHasMoved()];
     });
 }

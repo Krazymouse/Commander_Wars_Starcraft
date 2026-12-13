@@ -6,7 +6,7 @@ const vm = require("node:vm");
 
 const mod = path.resolve(__dirname, "..");
 const repo = process.env.STARCRAFT_WARS_SOURCE || path.resolve(mod, "../..");
-const actions = ["CREATE_SCARAB", "HEAL", "RESUPPLY", "PSIONIC_STORM", "RECALL", "STASIS_FIELD", "TRANSFER", "CLOAK", "DECLOAK", "GUARDIAN_SHIELD", "FORCE_FIELD", "MEDIVAC_HEAL"];
+const actions = ["CREATE_SCARAB", "HEAL", "RESUPPLY", "PSIONIC_STORM", "RECALL", "STASIS_FIELD", "TRANSFER", "CLOAK", "DECLOAK", "GUARDIAN_SHIELD", "FORCE_FIELD", "MEDIVAC_HEAL", "TACTICAL_JUMP"];
 
 function variables()
 {
@@ -24,11 +24,13 @@ function variables()
 
 function fixture()
 {
-    const enumValues = { UnitType_Infantry: 1, UnitType_Ground: 2, UnitType_Hovercraft: 3, UnitType_Air: 4 };
+    const enumValues = { VisionType_Clear: 1, UnitType_Infantry: 1, UnitType_Ground: 2, UnitType_Hovercraft: 3, UnitType_Air: 4 };
     const point = (x, y) => ({ x, y });
     const units = [];
     const player = (team) => ({
-        team, funds: 500,
+        team, funds: 500, research: variables(),
+        getVariables() { return this.research; },
+        getFieldVisibleType(x, y) { return x < 6 ? enumValues.VisionType_Clear : 0; },
         getFunds() { return this.funds; },
         getUnitCount() { return units.filter((unit) => unit.owner === this && unit.position).length; },
         addFunds(value) { this.funds += value; },
@@ -49,6 +51,7 @@ function fixture()
         getGameRules: () => ({ getUnitLimit: () => limit }),
         spawnUnit: (x, y, id, owner) => add(id, x, y, { owner }),
         getVariables: () => mapVariables,
+        getImageSize: () => 32,
         getMapWidth: () => 8,
         getMapHeight: () => 8,
         onMap: (x, y) => x >= 0 && x < 8 && y >= 0 && y < 8,
@@ -74,10 +77,11 @@ function fixture()
         }),
         UNIT: { moveUnit: (u, action) => { u.position = action.getActionTarget(); u.fuel -= action.cost; } },
         ACTION_UNLOAD: {},
-        INFANTRY: {}, APC: {}, SNIPER: {}, TRANSPORTPLANE: {},
+        INFANTRY: {}, APC: {}, SNIPER: {}, TRANSPORTPLANE: {}, BOMBER: {}, DUSTER: {}, MECH: {},
         MOVE_FEET: { getMovementpoints: () => 1 },
         SC_vehicleWalk: () => () => {},
-        SC_createUnit: () => ({actionList: [], startOfTurn: (u) => {
+        SC_createArmedUnit: (...args) => context.SC_createUnit(...args),
+        SC_createUnit: () => ({getDescription: () => "", actionList: [], startOfTurn: (u) => {
             const value = context.SC_getEnergy(u);
             context.SC_setEnergy(u, value + 10);
         }}),
@@ -87,11 +91,11 @@ function fixture()
         vm.runInContext(fs.readFileSync(file, "utf8"), context, { filename: file });
     }
     load(path.join(repo, "resources/scripts/general/action.js"));
-    for (const name of ["sc_energy", "sc_stasis", "sc_unit_action", "sc_targets", "sc_arbiter_transport", "sc_fixed_damage", "sc_terrain", "sc_guardian_shield"])
+    for (const name of ["sc_energy", "sc_stasis", "sc_unit_action", "sc_targets", "sc_arbiter_transport", "sc_fixed_damage", "sc_terrain", "sc_guardian_shield", "sc_research", "sc_research_status", "sc_weapon", "sc_cloak"])
     {
         load(path.join(mod, "scripts/general", name + ".js"));
     }
-    for (const name of ["ghost", "force_field", "medivac", "warp_prism"])
+    for (const name of ["ghost", "banshee", "battlecruiser", "marauder", "force_field", "medivac", "warp_prism"])
     {
         load(path.join(mod, "scripts/units", "sc_" + name + ".js"));
     }
@@ -111,6 +115,9 @@ function fixture()
             getX() { return this.position.x; },
             getY() { return this.position.y; },
             addDefensiveBonus(bonus, duration) { this.nativeDefense = (this.nativeDefense ?? 0) + bonus; this.duration = duration; },
+            addMovementBonus(amount) { this.nativeMovement = (this.nativeMovement ?? 0) + amount; },
+            loadIcon(id) { this.icon = id; },
+            unloadIconAndDuration() { this.icon = null; },
             setHidden(value) { this.hidden = value; },
             removeUnit() { this.position = null; },
             moveUnitToField(x,y) { this.position = point(x,y); },
@@ -418,6 +425,7 @@ test("Ghost cloak spends energy, exposes capture, and ends if upkeep cannot be p
 {
     const {context, add, map, point, action, ability} = fixture();
     const ghost = add("SC_GHOST", 1, 1);
+    ghost.getOwner().getVariables().createVariable("SC_RESEARCH_CLOAKING").writeDataInt32(1);
     context.SC_setEnergy(ghost, 50);
     ability("CLOAK").perform(action(ghost, point(2, 1)), map);
     assert.deepEqual([ghost.position, ghost.hidden, ghost.moved, context.SC_getEnergy(ghost)],
@@ -567,4 +575,125 @@ test("Transfer uses stock capture eligibility and passes the landing tile to cap
     adepts.forEach((adept, index) => transfer.perform(action(adept, adept.position, point(3, index + 1)), map));
     assert.deepEqual(received, [[adepts[0], buildings[0], point(3, 1), map]]);
     assert.ok(adepts.every((adept) => adept.moved && adept.position.x === 3));
+});
+
+test("Concussive Shells handles both battle roles, caps hits at one and expires after the affected turn", () =>
+{
+    const {context, a, b, add, map} = fixture();
+    const attacker = add("SC_MARAUDER", 1, 1);
+    const defender = add("SC_ZEALOT", 2, 1, {owner: b});
+    a.getVariables().createVariable("SC_RESEARCH_CONCUSSIVE").writeDataInt32(1);
+    const fire = {getActionID: () => "ACTION_FIRE"};
+    const hit = (t, gotAttacked, slot) => context.SC_MARAUDER.postBattleActions(attacker, 1, t, gotAttacked, slot, fire, map);
+    hit(defender, true, 0);
+    hit(defender, false, -1);
+    assert.equal(defender.getVariables().getVariable("sc_concussive"), null);
+    hit(defender, false, 0);
+    hit(defender, false, 0);
+    context.ACTION_NEXT_PLAYER.perform(null, map);
+    assert.equal(defender.nativeMovement, -1);
+    hit(defender, false, 0); // A Marauder counter on the affected unit's turn schedules one more turn.
+    context.ACTION_NEXT_PLAYER.perform(null, map);
+    assert.equal(defender.nativeMovement, 0);
+    context.ACTION_NEXT_PLAYER.perform(null, map);
+    context.ACTION_NEXT_PLAYER.perform(null, map);
+    assert.equal(defender.nativeMovement, -1);
+    context.ACTION_NEXT_PLAYER.perform(null, map);
+    assert.equal(defender.nativeMovement, 0);
+    assert.equal(defender.getVariables().getVariable("sc_concussive"), null);
+});
+
+test("Banshee uses the shared researched Cloak and action-consuming manual Decloak", () =>
+{
+    const {context, a, add, map, action, ability} = fixture();
+    const banshee = add("SC_BANSHEE", 1, 1);
+    assert.equal(ability("CLOAK").canBePerformed(action(banshee), map), false);
+    a.getVariables().createVariable("SC_RESEARCH_CLOAKING").writeDataInt32(1);
+    ability("CLOAK").perform(action(banshee), map);
+    assert.deepEqual([banshee.hidden, banshee.moved, context.SC_getEnergy(banshee)], [true, true, 25]);
+    banshee.moved = false;
+    context.SC_BANSHEE.startOfTurn(banshee, map);
+    ability("DECLOAK").perform(action(banshee), map);
+    assert.deepEqual([banshee.hidden, banshee.moved, context.SC_getEnergy(banshee)], [false, true, 15]);
+});
+
+test("Jump validates visibility and occupancy, protects against attacks and area effects and clears its icon", () =>
+{
+    const {context, a, b, add, map, point, action, ability, setTurn} = fixture();
+    const ship = add("SC_BATTLECRUISER", 1, 1);
+    const occupied = add("SC_ZEALOT", 5, 3, {owner: b});
+    const jump = ability("TACTICAL_JUMP");
+    assert.equal(jump.canBePerformed(action(ship), map), false);
+    a.getVariables().createVariable("SC_RESEARCH_TACTICAL_JUMP").writeDataInt32(1);
+    jump.perform(action(ship, ship.position, point(6, 1)), map);
+    jump.perform(action(ship, ship.position, occupied.position), map);
+    assert.deepEqual(ship.position, point(1, 1));
+    assert.equal(ship.moved, false);
+    jump.perform(action(ship, point(1, 2), point(5, 2)), map);
+    assert.deepEqual([ship.position, ship.moved, ship.hidden, ship.icon], [point(5, 2), true, false, "iron_shield"]);
+    ship.getUnitDamageID = () => "SC_BATTLECRUISER";
+    context.WEAPON = {getDamageFromTable: () => 30};
+    context.SC_installJumpWeaponHook();
+    const weapon = context.SC_createWeapon("Example", {SC_BATTLECRUISER: 30});
+    assert.deepEqual([weapon.getBaseDamage(ship), context.WEAPON.getDamageFromTable(ship)], [-1, -1]);
+    assert.equal(ship.getUnitDamageID(), "SC_BATTLECRUISER");
+    assert.equal(context.SC_BATTLECRUISER.canUseWeapon(ship), false);
+    context.SC_damageCross(map, point(5, 2), 3);
+    assert.deepEqual([ship.hp, occupied.hp], [10, 7]);
+    setTurn(b, 1);
+    context.SC_BATTLECRUISER.startOfTurn(ship, map);
+    assert.equal(context.SC_isJumpingIn(ship), true);
+    setTurn(a, 2);
+    context.SC_BATTLECRUISER.startOfTurn(ship, map);
+    assert.deepEqual([context.SC_isJumpingIn(ship), ship.icon, weapon.getBaseDamage(ship),
+        context.WEAPON.getDamageFromTable(ship)], [false, null, 30, 30]);
+});
+
+test("Rapid Deployment applies to multiple owned Medivacs and preserves active Stasis", () =>
+{
+    const {context, a, add, map, point, action} = fixture();
+    a.getVariables().createVariable("SC_RESEARCH_RAPID_DEPLOYMENT").writeDataInt32(1);
+    const nativeLoad = path.join(repo, "resources/scripts/actions/ACTION_LOAD.js");
+    vm.runInContext(fs.readFileSync(nativeLoad, "utf8"), context, {filename: nativeLoad});
+    context.CO = {};
+    context.DIALOG_ANIMATION_BUILDER = function() { this.displayAnimation = () => {}; };
+    const raynor = path.join(mod, "scripts/cos/co_sc_raynor.js");
+    vm.runInContext(fs.readFileSync(raynor, "utf8"), context, {filename: raynor});
+    const first = add("SC_MEDIVAC", 1, 1, {moved: true});
+    const second = add("SC_MEDIVAC", 4, 1, {moved: true});
+    const infantry = add("SC_MARINE", 2, 1, {moved: true});
+    const frozen = add("SC_REAPER", 3, 1, {moved: true});
+    frozen.getVariables().createVariable(context.SC_STASIS).writeDataInt32(context.SC_STASIS_ACTIVE);
+    const unload = context.ACTION_UNLOAD;
+    unload.performPostAnimation = function()
+    {
+        this.postAnimationTransportUnits.forEach((unit, i) => unit.moveUnitToField(
+            this.postAnimationTransportUnitsPosX[i], this.postAnimationTransportUnitsPosY[i]));
+    };
+    context.SC_installArbiterUnloadHook();
+    for (const [carrier, cargo, target] of [[first, [infantry, frozen], [point(1, 2), point(2, 2)]],
+        [second, [infantry], [point(4, 2)]]])
+    {
+        if (carrier === second)
+        {
+            second.getTransportUnits = context.SC_MEDIVAC.getTransportUnits;
+            infantry.moved = true;
+            const load = {...action(infantry, second.position), getMovementTerrain: () => ({getID: () => "PLAINS"})};
+            assert.equal(context.ACTION_LOAD.canBePerformed(load, map), false);
+            context.CO_SC_RAYNOR.activateSuperpower({getOwner: () => a}, 2, map);
+            assert.deepEqual([infantry.hp, infantry.moved], [8, false]);
+            assert.equal(context.ACTION_LOAD.canBePerformed(load, map), true);
+        }
+        carrier.cargo = cargo;
+        cargo.forEach((unit) => { unit.position = null; unit.moved = true; });
+        Object.assign(unload, {
+            postAnimationUnit: carrier,
+            postAnimationTransportUnits: cargo,
+            postAnimationTransportUnitsPosX: target.map((tile) => tile.x),
+            postAnimationTransportUnitsPosY: target.map((tile) => tile.y),
+        });
+        unload.performPostAnimation(null, map);
+        assert.equal(infantry.moved, false);
+    }
+    assert.deepEqual([frozen.moved, first.moved, second.moved], [true, true, true]);
 });

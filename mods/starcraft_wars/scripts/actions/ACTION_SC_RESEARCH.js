@@ -58,6 +58,6 @@ ACTION_SC_RESEARCH.perform = function(action, map)
         !SC_hasResearch(player, upgrade))
     {
         player.addFunds(-upgrade.cost);
-        player.getVariables().createVariable(upgrade.id).writeDataInt32(1);
+        SC_completeResearch(player, upgrade, map);
     }
 };

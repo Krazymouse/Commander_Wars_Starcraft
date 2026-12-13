@@ -62,7 +62,10 @@ function SC_installStasisTurnHook()
     {
         var outgoing = map.getCurrentPlayer();
         nextPlayer.call(this, action, map);
-        if (!map.getVariables().getVariable(SC_STASIS))
+        var variables = map.getVariables();
+        var stasis = variables.getVariable(SC_STASIS);
+        var shells = variables.getVariable(SC_CONCUSSIVE);
+        if (!stasis && !shells)
         {
             return;
         }
@@ -74,7 +77,8 @@ function SC_installStasisTurnHook()
                 var unit = map.getTerrain(x, y).getUnit();
                 if (unit)
                 {
-                    SC_advanceStasis(unit, outgoing, incoming);
+                    if (stasis) { SC_advanceStasis(unit, outgoing, incoming); }
+                    if (shells) { SC_advanceConcussive(unit, outgoing, incoming); }
                 }
             }
         }

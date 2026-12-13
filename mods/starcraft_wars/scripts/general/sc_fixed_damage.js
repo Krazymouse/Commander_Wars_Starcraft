@@ -6,7 +6,7 @@ function SC_damageCross(map, center, damage)
         var x = center.x + offsets[i][0];
         var y = center.y + offsets[i][1];
         var unit = map.onMap(x, y) ? map.getTerrain(x, y).getUnit() : null;
-        if (unit)
+        if (unit && !SC_isJumpingIn(unit))
         {
             var hp = unit.getHp();
             if (hp > 1)

@@ -136,7 +136,9 @@ function SC_installArbiterUnloadHook()
         {
             if (map.getTerrain(x[i], y[i]).getUnit() === cargo[i])
             {
-                cargo[i].setHasMoved(true);
+                var refresh = carrier.getUnitID() === "SC_MEDIVAC" && SC_unitResearch(carrier, "RAPID_DEPLOYMENT") &&
+                    SC_INFANTRY_IDS.indexOf(cargo[i].getUnitID()) >= 0 && !SC_isInStasis(cargo[i]);
+                cargo[i].setHasMoved(!refresh);
             }
         }
         if (carrier.getUnitID() === "SC_ARBITER")

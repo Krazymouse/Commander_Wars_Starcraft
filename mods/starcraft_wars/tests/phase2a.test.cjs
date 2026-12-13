@@ -49,7 +49,7 @@ const unitSpecs = [
     ["Firebat", 3000, "MOVE_MECH", 2, 2, "infantry", true, -1],
     ["Vulture", 4000, "MOVE_HOVERCRAFT", 6, 5, "hovercraft", false, -1],
     ["Zealot", 1500, "MOVE_FEET", 3, 2, "infantry", true, -1],
-    ["Dragoon", 5000, "MOVE_SC_WALKER", 4, 2, "ground", false, -1],
+    ["Dragoon", 5000, "MOVE_SC_WALKER", 4, 2, "ground", false, -1, 1, 1, "WeaponType_Both"],
     ["Marauder", 6000, "MOVE_MECH", 3, 2, "infantry", true, 5],
     ["Immortal", 10000, "MOVE_SC_WALKER", 4, 2, "ground", false, -1],
     ["Archon", 16000, "MOVE_MECH", 5, 2, "ground", false, -1],
@@ -67,7 +67,7 @@ const unitSpecs = [
     ["Medic", 5000, "MOVE_MECH", 3, 2, "infantry", true, 0, 0, 0, "WeaponType_Indirect", false],
     ["High Templar", 8000, "MOVE_MECH", 2, 2, "infantry", true, 0, 0, 0, "WeaponType_Indirect", false],
     ["Reaper", 5000, "MOVE_CRAWLER", 5, 4, "infantry", true, -1],
-    ["Goliath", 9000, "MOVE_SC_WALKER", 4, 2, "ground", false, -1, 1, 3],
+    ["Goliath", 9000, "MOVE_SC_WALKER", 4, 2, "ground", false, -1, 1, 2],
     ["Ghost", 18000, "MOVE_FEET", 3, 3, "infantry", true, -1, 1, 4, "WeaponType_Both"],
     ["Medivac", 11000, "MOVE_AIR", 6, 3, "air", false, 0, 0, 0, "WeaponType_Indirect", false],
     ["Adept", 3000, "MOVE_FEET", 4, 3, "infantry", true, -1],
@@ -85,7 +85,7 @@ function unitId(name)
 load(path.join(repo, "resources/scripts/movementtables/move_crawler.js"));
 load(path.join(repo, "resources/scripts/movementtables/move_air.js"));
 for (const file of ["general/sc_production.js", "general/sc_armed_unit.js", "general/sc_weapon.js", "general/sc_terrain.js", "general/sc_energy.js",
-    "general/sc_arbiter_transport.js",
+    "general/sc_arbiter_transport.js", "general/sc_research.js", "general/sc_research_status.js", "general/sc_cloak.js",
     "cos/co_sc_artanis.js", "movementtables/move_sc_walker.js"])
 {
     load(path.join(mod, "scripts", file));
@@ -163,9 +163,10 @@ test("Units apply approved stats, weapon types, and fuel refresh without restori
         const script = context[id];
         const values = {};
         const variables = new Map();
-        const owner = {};
+        const owner = {getVariables: () => ({getVariable: () => null})};
         const unit = {
             getMaxFuel: () => values.MaxFuel,
+            getUnitID: () => id,
             getOwner: () => owner,
             getLoadedUnitCount: () => 0,
             getCapturePoints: () => 0,
@@ -226,6 +227,8 @@ test("Aircraft retain stock classification, behavior, and placeholder animation 
         const actions = ["ACTION_FIRE", "ACTION_JOIN", "ACTION_WAIT"];
         if (name === "Viking (Fighter)") actions.splice(1, 0, "ACTION_SC_LAND");
         if (name === "Observer") actions.shift();
+        if (name === "Banshee") actions.push("ACTION_SC_CLOAK", "ACTION_SC_DECLOAK");
+        if (name === "Battlecruiser") actions.splice(1, 0, "ACTION_SC_TACTICAL_JUMP");
         if (name === "Arbiter") actions.splice(1, 0, "ACTION_SC_RECALL", "ACTION_SC_STASIS_FIELD", "ACTION_UNLOAD");
         assert.deepEqual(Array.from(script.actionList), actions);
 
@@ -299,7 +302,7 @@ test("Artanis isolates Factory and Airport production and retains a native 6+2 s
     });
     const expected = {
         FACTORY: ["SC_ZEALOT", "SC_ADEPT", "SC_DRAGOON", "SC_SENTRY", "SC_HIGH_TEMPLAR", "SC_IMMORTAL", "SC_REAVER", "SC_ARCHON"],
-        AIRPORT: ["SC_OBSERVER", "SC_WARP_PRISM", "SC_PHOENIX", "SC_SCOUT", "SC_ARBITER", "SC_TEMPEST"],
+        AIRPORT: [ "SC_WARP_PRISM", "SC_PHOENIX", "SC_SCOUT", "SC_ARBITER", "SC_TEMPEST"],
         HARBOUR: [],
         AMPHIBIOUSFACTORY: [],
         TEMPORARY_AIRPORT: [],

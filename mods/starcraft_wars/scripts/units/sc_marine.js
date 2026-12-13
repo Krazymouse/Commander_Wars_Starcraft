@@ -29,7 +29,7 @@ SC_MARINE.getName = function()
 
 SC_MARINE.getDescription = function()
 {
-    return qsTr("Infantry with unlimited ammunition. Can capture properties and fire at ground and air targets listed in the StarCraft Wars damage matrix.");
+    return qsTr("Infantry with unlimited ammunition. Can capture properties and fire at ground and air targets listed in the StarCraft Wars damage matrix. Mercenary Munitions increases firepower.");
 };
 
 SC_MARINE.getBaseCost = function()

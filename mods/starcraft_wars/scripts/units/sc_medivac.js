@@ -1,6 +1,6 @@
 var SC_MEDIVAC = SC_createUnit({
     name: qsTr("Medivac"),
-    description: qsTr("Carries two infantry. Adjacent allied Heal costs 25 energy."),
+    description: qsTr("Carries two infantry. Adjacent allied Heal costs 25 energy. Rapid Deployment readies infantry after unloading."),
     cost: 11000,
     movementType: "MOVE_AIR",
     movementPoints: 6,

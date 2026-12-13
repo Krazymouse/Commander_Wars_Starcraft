@@ -1,6 +1,6 @@
 var SC_TEMPEST = SC_createArmedUnit({
     name: qsTr("Tempest"),
-    description: qsTr("Aircraft that can move and fire indirectly at ground and air units."),
+    description: qsTr("Aircraft that can move and fire indirectly at ground and air units. Tectonic Destabilizers reverses the target’s terrain defense."),
     cost: 22000,
     movementType: "MOVE_AIR",
     movementPoints: 2,

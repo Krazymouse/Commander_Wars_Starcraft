@@ -30,7 +30,7 @@ function fixture(width = 8, height = 4)
         MISSILE_ANIMATION_BUILDER: function(x, y) { Animation.call(this, "missile", [x, y]); },
     });
     const files = [path.join(source, "resources/scripts/general/co.js"),
-        ...["general/sc_co_power", "general/sc_fixed_damage", "general/sc_stasis",
+        ...["general/sc_co_power", "general/sc_fixed_damage", "general/sc_stasis", "general/sc_research", "general/sc_research_status",
             "cos/co_sc_raynor", "cos/co_sc_artanis"].map((f) => path.join(mod, f + ".js"))];
     for (const file of files)
     {
@@ -200,6 +200,7 @@ test("Orbital Strike gets all native centers before damage and clips the cross a
     const friend = place(1, 0, "IMMORTAL", own, {hp: 8.5});
     const allied = place(1, 1, "FIREBAT", ally, {hp: 2});
     const outside = place(2, 2, "PHOENIX", enemy);
+    const jumping = place(2, 1, "BATTLECRUISER", enemy, {hp: 6});
     const modes = [];
     own.getRockettarget = (radius, damage, penalty, mode) =>
     {
@@ -209,7 +210,7 @@ test("Orbital Strike gets all native centers before damage and clips the cross a
     };
     artanis.activatePower(co, map);
     assert.deepEqual(modes, [0, 1, 2]);
-    assert.deepEqual([hidden.hp, enemyAir.hp, friend.hp, allied.hp, outside.hp], [0.75, 1, 1, 1, 10]);
+    assert.deepEqual([hidden.hp, enemyAir.hp, friend.hp, allied.hp, outside.hp, jumping.hp], [0.75, 1, 1, 1, 10, 6]);
     assert.deepEqual(animations.filter(([s]) => s === "missile").map(([, point]) => point), [[0, 0], [0, 0], [1, 1]]);
 });
 

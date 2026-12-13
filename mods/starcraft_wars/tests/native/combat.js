@@ -16,6 +16,12 @@ function scAuditProbe(test)
     var map = scAuditMap;
     var player = map.getCurrentPlayer();
     var other = map.getPlayer(1 - player.getPlayerID());
+    if (test.rangeResearch)
+    {
+        var commander = test.attacker === "SC_GOLIATH" ? "CO_SC_RAYNOR" : "CO_SC_ARTANIS";
+        player.setCO(commander, 0);
+        player.getVariables().createVariable(test.rangeResearch).writeDataInt32(1);
+    }
     var from = Qt.point(test.moved ? 7 : 8, 14);
     var to = Qt.point(8, 14);
     var tile = Qt.point(8 + test.distance, 14);
@@ -144,6 +150,12 @@ function scAuditComplete()
         }
     }
     scAuditLog("result", result);
+    if (probe.test.rangeResearch)
+    {
+        var player = map.getCurrentPlayer();
+        player.getVariables().deleteVariable(probe.test.rangeResearch);
+        if (probe.test.attacker === "SC_DRAGOON") { player.setCO("CO_SC_RAYNOR", 0); }
+    }
     var fromX = probe.test.moved ? 7 : 8;
     [map.getTerrain(fromX, 14).getUnit(), a, d, probe.detector].forEach(function(unit, index, units)
     {

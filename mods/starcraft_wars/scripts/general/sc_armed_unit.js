@@ -33,7 +33,9 @@ function SC_createUnit(spec)
         unit.setFuel(unit.getMaxFuel());
         if (spec.energy && unit.getOwner() === map.getCurrentPlayer())
         {
-            SC_setEnergy(unit, SC_getEnergy(unit) + 10);
+            var advanced = (unit.getUnitID() === "SC_HIGH_TEMPLAR" && SC_unitResearch(unit, "AMULET")) ||
+                (unit.getUnitID() === "SC_ARBITER" && SC_unitResearch(unit, "CORE"));
+            SC_setEnergy(unit, SC_getEnergy(unit) + (advanced ? 20 : 10));
         }
     };
     unitScript.getName = function() { return spec.name; };
@@ -65,6 +67,7 @@ function SC_createUnit(spec)
             // The engine already checks visibility, then separately checks weapon access to hidden units.
             // Allow a revealed Observer through that second check, even for indirect weapons.
             return defender.getUnitID() === "SC_OBSERVER" || defender.getUnitID() === "SC_GHOST" ||
+                defender.getUnitID() === "SC_BANSHEE" ||
                 (spec.placeholder.canAttackStealthedUnit || UNIT.canAttackStealthedUnit)(attacker, defender, map);
         };
     }

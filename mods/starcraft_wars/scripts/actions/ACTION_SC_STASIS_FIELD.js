@@ -7,7 +7,7 @@ var ACTION_SC_STASIS_FIELD = SC_createUnitAction({
     range: 3,
     target: function(caster, target)
     {
-        return target && SC_isGroundOrAir(target) && !target.isStealthed(caster.getOwner());
+        return target && !SC_isJumpingIn(target) && SC_isGroundOrAir(target) && !target.isStealthed(caster.getOwner());
     },
     apply: function(caster, target, point, map)
     {

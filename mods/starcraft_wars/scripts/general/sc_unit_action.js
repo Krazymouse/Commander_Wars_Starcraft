@@ -3,7 +3,7 @@ function SC_actionUnit(action, map, unitId, executing)
     var unit = action.getTargetUnit();
     var from = action.getTarget();
     var to = action.getActionTarget();
-    if (!unit || unit.getUnitID() !== unitId || unit.getOwner() !== map.getCurrentPlayer() ||
+    if (!unit || (Array.isArray(unitId) ? unitId.indexOf(unit.getUnitID()) < 0 : unit.getUnitID() !== unitId) || unit.getOwner() !== map.getCurrentPlayer() ||
         SC_isInStasis(unit) || !map.onMap(to.x, to.y) ||
         (unitId === "SC_ARBITER" && unit.getLoadedUnitCount() > 0 && SC_distance(from, to) !== 0) ||
         !ACTION.isEmptyFieldAndHasNotMoved(action, unit, to, from, map))
@@ -78,9 +78,13 @@ function SC_createUnitAction(spec)
             return false;
         }
         var to = action.getActionTarget();
-        for (var y = to.y - spec.range; y <= to.y + spec.range; ++y)
+        var minY = spec.mapTiles ? 0 : to.y - spec.range;
+        var minX = spec.mapTiles ? 0 : to.x - spec.range;
+        var maxY = spec.mapTiles ? map.getMapHeight() - 1 : to.y + spec.range;
+        var maxX = spec.mapTiles ? map.getMapWidth() - 1 : to.x + spec.range;
+        for (var y = minY; y <= maxY; ++y)
         {
-            for (var x = to.x - spec.range; x <= to.x + spec.range; ++x)
+            for (var x = minX; x <= maxX; ++x)
             {
                 var point = Qt.point(x, y);
                 if (accepts(unit, action, map, point) && visit(point))

@@ -1,6 +1,6 @@
 var SC_REAVER = SC_createUnit({
     name: qsTr("Reaver"),
-    description: qsTr("Mobile ground artillery. Create Scarab costs 250 funds."),
+    description: qsTr("Mobile ground artillery. Create Scarab costs 250 funds. Reaver Capacity adds a third Scarab slot."),
     cost: 13000,
     movementType: "MOVE_TANK",
     movementPoints: 3,

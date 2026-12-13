@@ -27,7 +27,7 @@ CO_SC_RAYNOR.loadCOMusic = function(co, map)
 
 CO_SC_RAYNOR.getCODescription = function()
 {
-    return qsTr("Raynor recruits Terran ground units at Factories and aircraft at Airports.");
+    return qsTr("Raynor recruits Terran ground units at Factories and aircraft at Airports. Research Terran upgrades at vacant owned Harbours.");
 };
 
 CO_SC_RAYNOR.getPowerName = function()
@@ -57,7 +57,7 @@ CO_SC_RAYNOR.getPowerSentences = function()
 
 CO_SC_RAYNOR.getOffensiveBonus = function(co, attacker)
 {
-    return SC_getPowerCombatBonus(co, attacker);
+    return SC_getPowerCombatBonus(co, attacker) + (SC_coResearch(co, attacker, "MERCENARY") ? 15 : 0);
 };
 
 CO_SC_RAYNOR.getDeffensiveBonus = function(co, attacker, atkPosX, atkPosY, defender)
@@ -113,6 +113,19 @@ CO_SC_RAYNOR.activatePower = function(co, map)
         owner.addFunds(1000 * deployed);
     }
     new DIALOG_ANIMATION_BUILDER(co, GameEnums.PowerMode_Power, map).displayAnimation();
+};
+
+CO_SC_RAYNOR.getAdditionalBuildingActions = SC_researchBuildingActions;
+
+CO_SC_RAYNOR.getFirerangeModifier = function(co, unit)
+{
+    if (unit.getUnitID() === "SC_GOLIATH" && unit.getOwner() === co.getOwner() &&
+        SC_researchCommander(co.getOwner(), "CO_SC_RAYNOR") === co)
+    {
+        // Older saves restore the former base range of three after unit init.
+        return 2 - unit.getBaseMaxRange() + (SC_unitResearch(unit, "ARES") ? 1 : 0);
+    }
+    return 0;
 };
 
 CO_SC_RAYNOR.getCOUnits = function(co, building)

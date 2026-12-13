@@ -28,7 +28,7 @@ load(path.join(repo, "resources/scripts"),
     "actions/ACTION_ACTIVATE_POWER_CO_0.js", "actions/ACTION_ACTIVATE_SUPERPOWER_CO_0.js",
     "actions/ACTION_ACTIVATE_TAGPOWER.js");
 load(path.join(mod, "scripts"),
-    "general/sc_production.js", "cos/co_sc_raynor.js", "units/sc_marine.js", "weapons/weapon_sc_marine.js",
+    "general/sc_production.js", "general/sc_research.js", "general/sc_research_status.js", "cos/co_sc_raynor.js", "units/sc_marine.js", "weapons/weapon_sc_marine.js",
     "battleanimations/battleanimation_sc_marine.js");
 
 const { CO_SC_RAYNOR: raynor, SC_MARINE: marine, WEAPON_SC_MARINE: weapon, GameEnums } = context;

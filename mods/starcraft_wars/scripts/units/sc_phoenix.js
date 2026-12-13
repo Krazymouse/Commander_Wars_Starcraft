@@ -1,6 +1,6 @@
 var SC_PHOENIX = SC_createArmedUnit({
     name: qsTr("Phoenix"),
-    description: qsTr("Aircraft that attacks air units."),
+    description: qsTr("Aircraft that attacks air units. Anion Pulse Crystals increases firepower against aircraft."),
     cost: 9000,
     movementType: "MOVE_AIR",
     movementPoints: 8,
