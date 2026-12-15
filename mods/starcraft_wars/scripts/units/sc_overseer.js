@@ -8,6 +8,6 @@ var SC_OVERSEER = SC_createZergUnit({
     vision: 4,
     placeholder: DUSTER,
     energy: true,
-    actions: ["ACTION_SC_CONTAMINATE"],
+    abilities: ["ACTION_SC_CONTAMINATE"],
     walk: SC_vehicleWalk("duster+walk+mask", 2, "moveair.wav")
 });

@@ -46,8 +46,17 @@ function SC_createUnitAction(spec)
 {
     var script = Object.create(ACTION);
     script.getActionText = script.getName = function() { return spec.name; };
-    script.getDescription = function() { return spec.description; };
+    script.getDescription = function()
+    {
+        return spec.energy === undefined && !spec.zeroEnergy ? spec.description : spec.description + "\n" +
+            qsTr("Energy cost: %1").replace("%1", spec.energy || 0);
+    };
     script.getIcon = function() { return spec.icon; };
+    script.getAbilityLabel = function()
+    {
+        return spec.energy === undefined && !spec.zeroEnergy ? spec.name :
+            qsTr("%1 (%2)").replace("%1", spec.name).replace("%2", spec.energy || 0);
+    };
 
     function eligible(unit)
     {
@@ -116,23 +125,23 @@ function SC_createUnitAction(spec)
             findTargets(unit, action, map, function() { return true; }));
     };
 
-    script.isFinalStep = function(action)
+    script.isFinalStep = function(action, map, stepOffset = 0)
     {
-        return !spec.target || action.getInputStep() === (spec.landing ? 2 : 1);
+        return action.getInputStep() - stepOffset === (spec.target ? (spec.landing ? 2 : 1) : 0);
     };
 
     if (spec.target)
     {
         script.getStepInputType = function() { return "FIELD"; };
-        script.getStepData = function(action, data, map)
+        script.getStepData = function(action, data, map, stepOffset = 0)
         {
             var unit = SC_actionUnit(action, map, spec.unit, false);
             data.setColor("#C800FFFF");
             if (unit && eligible(unit))
             {
-                if (spec.landing && action.getInputStep() === 1)
+                if (spec.landing && action.getInputStep() - stepOffset === 1)
                 {
-                    action.startReading();
+                    SC_readAbilityPayload(action, stepOffset);
                     var point = Qt.point(action.readDataInt32(), action.readDataInt32());
                     if (accepts(unit, action, map, point))
                     {
@@ -144,10 +153,10 @@ function SC_createUnitAction(spec)
         };
     }
 
-    script.perform = function(action, map)
+    script.perform = function(action, map, stepOffset = 0)
     {
         var unit = SC_actionUnit(action, map, spec.unit, true);
-        if (!unit || !eligible(unit) ||
+        if (!unit || !eligible(unit) || !script.isFinalStep(action, map, stepOffset) ||
             (spec.stationary && SC_distance(action.getTarget(), action.getActionTarget()) !== 0))
         {
             return;
@@ -157,11 +166,7 @@ function SC_createUnitAction(spec)
         var landing = null;
         if (spec.target)
         {
-            if (!script.isFinalStep(action))
-            {
-                return;
-            }
-            action.startReading();
+            SC_readAbilityPayload(action, stepOffset);
             point = Qt.point(action.readDataInt32(), action.readDataInt32());
             if (!accepts(unit, action, map, point))
             {
@@ -192,4 +197,10 @@ function SC_createUnitAction(spec)
         }
     };
     return script;
+}
+
+function SC_readAbilityPayload(action, stepOffset)
+{
+    action.startReading();
+    if (stepOffset) { action.readDataString(); }
 }

@@ -1,7 +1,7 @@
 var ACTION_SC_ABDUCT = SC_createUnitAction({
-    unit: "SC_VIPER", name: qsTr("Abduct (50 energy)"), icon: "load",
+    unit: "SC_VIPER", name: qsTr("Abduct"), icon: "load",
     description: qsTr("Pull an enemy within three tiles to an empty tile next to this Viper."),
-    energy: 50, range: 3,
+    energy: 100, range: 3,
     target: SC_zergEnemy,
     landingCenter: function(action) { return action.getActionTarget(); },
     landing: function(caster, action, map, point, tile)

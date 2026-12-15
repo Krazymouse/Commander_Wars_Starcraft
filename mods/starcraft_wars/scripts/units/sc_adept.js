@@ -8,5 +8,5 @@ var SC_ADEPT = SC_createUnit({
     placeholder: INFANTRY,
     weapon: "WEAPON_SC_ADEPT",
     capture: true,
-    actions: ["ACTION_SC_TRANSFER"]
+    abilities: ["ACTION_SC_TRANSFER"]
 });

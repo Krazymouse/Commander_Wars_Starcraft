@@ -1,9 +1,9 @@
 var ACTION_SC_FORCE_FIELD = SC_createUnitAction({
     unit: "SC_SENTRY",
-    name: qsTr("Force Field (50 energy)"),
+    name: qsTr("Force Field"),
     description: qsTr("Place a temporary ground blocker on an empty neighboring land tile. Lasts until the end of your next turn."),
     icon: "wait",
-    energy: 50,
+    energy: 100,
     range: 1,
     target: function(unit, target, point, map)
     {

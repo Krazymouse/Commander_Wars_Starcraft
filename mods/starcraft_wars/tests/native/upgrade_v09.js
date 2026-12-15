@@ -22,6 +22,11 @@ function qaAction(id, from, to, target)
 {
     qaClick(from[0], from[1]);
     qaClick(to[0], to[1]);
+    var script = Global[qaAt(from[0], from[1]).getUnitID()];
+    if (script.abilities && script.abilities.indexOf(id) >= 0)
+    {
+        qaInput().menuItemSelected("ACTION_SC_ABILITIES", 0);
+    }
     qaInput().menuItemSelected(id, 0);
     if (target) { qaClick(target[0], target[1]); }
 }
@@ -125,8 +130,8 @@ var qaSteps = [
     [0, function() { qaAction("ACTION_SC_CLOAK", [4, 7], [4, 7]); }],
     [0, function()
     {
-        qaAssert("Banshee cloaks through the native action and pays 25 energy",
-            qaAt(4, 7).getHidden() && qaAt(4, 7).getHasMoved() && SC_getEnergy(qaAt(4, 7)) === 35);
+        qaAssert("Banshee cloaks through the native action and pays 50 energy",
+            qaAt(4, 7).getHidden() && qaAt(4, 7).getHasMoved() && SC_getEnergy(qaAt(4, 7)) === 75);
     }],
     [0, function() { qaAction("ACTION_SC_TACTICAL_JUMP", [5, 5], [6, 5], [13, 13]); }],
     [0, function()
@@ -176,7 +181,7 @@ var qaSteps = [
     {
         qaAssert("Shells reduce next owner turn movement once", qaMP(qaAt(7, 9)) === 2);
         qaAssert("Jumping In survives enemy turn transition", SC_isJumpingIn(qaAt(13, 13)));
-        SC_setEnergy(qaAt(13, 15), 100);
+        SC_setEnergy(qaAt(13, 15), 200);
         var stasisTargets = [];
         ACTION_SC_STASIS_FIELD.getStepData(qaProbe(13, 15), {
             setColor: function() {}, addPoint: function(point) { stasisTargets.push(point); }
@@ -197,12 +202,12 @@ var qaSteps = [
         });
         var reaver = qaAt(17, 8);
         var templar = qaAt(12, 15), arbiter = qaAt(13, 15);
-        SC_setEnergy(templar, 38);
-        SC_setEnergy(arbiter, 42);
+        SC_setEnergy(templar, 75);
+        SC_setEnergy(arbiter, 100);
         reaver.setAmmo1(1);
         qaGrant(qaPlayer(1), ["TECTONIC", "AMULET", "CORE", "REAVER_CAPACITY", "APIAL", "ANION", "SINGULARITY"]);
-        qaAssert("energy upgrades leave existing energy untouched", SC_getEnergy(templar) === 38 &&
-            SC_getEnergy(arbiter) === 42);
+        qaAssert("energy upgrades leave existing energy untouched", SC_getEnergy(templar) === 75 &&
+            SC_getEnergy(arbiter) === 100);
         qaAssert("Reaver capacity increases without filling existing ammo",
             reaver.getMaxAmmo1() === 3 && reaver.getAmmo1() === 1);
         qaAssert("Scout vision increases to five", qaAt(14, 13).getVision(Qt.point(14, 13)) === 5);
@@ -229,14 +234,14 @@ var qaSteps = [
         rules.setTerrainDefense(terrainScale);
         rules.setHpDefenseReduction(hpReduction);
         forestTarget.setHp(hp);
-        SC_setEnergy(qaAt(12, 15), 100);
+        SC_setEnergy(qaAt(12, 15), 200);
     }],
     [1, function() { qaAction("ACTION_SC_PSIONIC_STORM", [12, 15], [12, 15], [13, 13]); }],
     [1, function()
     {
         qaAssert("Storm skips jumping Battlecruiser and hurts its adjacent Scout",
             qaAt(13, 13).getHp() === 10 && qaAt(14, 13).getHp() === 8 &&
-            qaAt(12, 15).getHasMoved() && SC_getEnergy(qaAt(12, 15)) === 50);
+            qaAt(12, 15).getHasMoved() && SC_getEnergy(qaAt(12, 15)) === 100);
     }],
     [1, function() { qaAction("ACTION_FIRE", [10, 16], [10, 16], [11, 16]); }],
     [1, function()
@@ -254,13 +259,13 @@ var qaSteps = [
         qaAssert("Concussive effect expires after target owner turn", qaMP(qaAt(7, 9)) === 3);
         qaAssert("Combat Drugs heals one HP on the Reaper owner turn", qaAt(5, 16).getHp() === 7);
         qaAssert("Banshee stays cloaked and pays upkeep after regeneration",
-            qaAt(4, 7).getHidden() && SC_getEnergy(qaAt(4, 7)) === 25);
+            qaAt(4, 7).getHidden() && SC_getEnergy(qaAt(4, 7)) === 50);
         qaEnd();
     }],
     [1, function()
     {
-        qaAssert("Templar and Arbiter each regenerate 20 energy on their next owner turn",
-            SC_getEnergy(qaAt(12, 15)) === 70 && SC_getEnergy(qaAt(13, 15)) === 62);
+        qaAssert("Templar and Arbiter each regenerate 50 energy on their next owner turn",
+            SC_getEnergy(qaAt(12, 15)) === 150 && SC_getEnergy(qaAt(13, 15)) === 150);
         qaAssert("counterattack slow applies on the target's next owner turn", qaMP(qaAt(10, 16)) === 2);
         qaAssert("owned Factory resupplies the upgraded Reaver to three Scarabs",
             qaAt(17, 8).getMaxAmmo1() === 3 && qaAt(17, 8).getAmmo1() === 3);
@@ -273,7 +278,7 @@ var qaSteps = [
     {
         var unit = qaAt(17, 4);
         qaAssert("purchased Arbiter starts with full energy and ready under Swift Retribution",
-            unit && unit.getUnitID() === "SC_ARBITER" && SC_getEnergy(unit) === 100 && !unit.getHasMoved());
+            unit && unit.getUnitID() === "SC_ARBITER" && SC_getEnergy(unit) === 200 && !unit.getHasMoved());
         var map = qaMap(), owner = qaPlayer(1);
         map.getGameRules().setUnitLimit(0);
         // Exercise the native build action body for these extra unit types.
@@ -294,7 +299,7 @@ var qaSteps = [
         });
         var templar = qaAt(17, 9), reaver = qaAt(17, 10);
         qaAssert("purchased High Templar starts with full energy and ready",
-            templar && templar.getUnitID() === "SC_HIGH_TEMPLAR" && SC_getEnergy(templar) === 100 && !templar.getHasMoved());
+            templar && templar.getUnitID() === "SC_HIGH_TEMPLAR" && SC_getEnergy(templar) === 200 && !templar.getHasMoved());
         qaAssert("purchased Reaver starts with three Scarabs and ready",
             reaver && reaver.getUnitID() === "SC_REAVER" && reaver.getAmmo1() === 3 && !reaver.getHasMoved());
         reaver.setAmmo1(2);

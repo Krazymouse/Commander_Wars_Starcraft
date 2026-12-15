@@ -1,9 +1,9 @@
 var ACTION_SC_STASIS_FIELD = SC_createUnitAction({
     unit: "SC_ARBITER",
-    name: qsTr("Stasis Field (100 energy)"),
+    name: qsTr("Stasis Field"),
     description: qsTr("A visible ground or air unit skips its next turn of normal actions and can still counterattack."),
     icon: "wait",
-    energy: 100,
+    energy: 200,
     range: 3,
     target: function(caster, target)
     {

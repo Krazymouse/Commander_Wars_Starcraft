@@ -10,7 +10,7 @@ var SC_REAVER = SC_createUnit({
     indirect: true,
     weapon: "WEAPON_SC_REAVER",
     ammo: 2,
-    actions: ["ACTION_SC_CREATE_SCARAB"],
+    abilities: ["ACTION_SC_CREATE_SCARAB"],
     placeholder: ARTILLERY,
     walk: SC_vehicleWalk("artillery+walk+mask", 1, "movetank.wav")
 });

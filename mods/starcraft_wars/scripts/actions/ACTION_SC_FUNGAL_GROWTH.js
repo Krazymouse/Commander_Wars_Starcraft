@@ -1,7 +1,7 @@
 var ACTION_SC_FUNGAL_GROWTH = SC_createUnitAction({
-    unit: "SC_INFESTOR", name: qsTr("Fungal Growth (50 energy)"), icon: "icon_fire",
+    unit: "SC_INFESTOR", name: qsTr("Fungal Growth"), icon: "icon_fire",
     description: qsTr("Enemy units in a five-tile cross take 1 nonlethal HP damage and have at most 1 movement on their next turn."),
-    energy: 50, range: 3,
+    energy: 100, range: 3,
     target: function(caster, target, point) { return SC_visibleTo(caster, point); },
     apply: function(caster, target, point, map)
     {

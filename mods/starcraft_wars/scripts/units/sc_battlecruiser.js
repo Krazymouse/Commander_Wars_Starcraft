@@ -6,7 +6,7 @@ var SC_BATTLECRUISER = SC_createArmedUnit({
     movementPoints: 5,
     vision: 3,
     weapon: "WEAPON_SC_BATTLECRUISER",
-    actions: ["ACTION_SC_TACTICAL_JUMP"],
+    abilities: ["ACTION_SC_TACTICAL_JUMP"],
     placeholder: DUSTER,
     walk: SC_vehicleWalk("duster+walk+mask", 1.5, "moveplane.wav")
 });

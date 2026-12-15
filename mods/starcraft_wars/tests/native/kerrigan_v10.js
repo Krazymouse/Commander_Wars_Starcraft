@@ -22,6 +22,11 @@ function qaAction(id, x, y, to, target, landing)
     qaClick(x, y);
     if (to) { qaClick(to[0], to[1]); }
     else { qaClick(x, y); }
+    var script = Global[qaAt(x, y).getUnitID()];
+    if (script.abilities && script.abilities.indexOf(id) >= 0)
+    {
+        qaInput().menuItemSelected("ACTION_SC_ABILITIES", 0);
+    }
     qaInput().menuItemSelected(id, 0);
     if (target) { qaClick(target[0], target[1]); }
     if (landing) { qaClick(landing[0], landing[1]); }
@@ -81,13 +86,13 @@ var qaSteps = [
     }],
     [0, function()
     {
-        qaAssert("Transfusion heals two HP and spends 25 energy", qaAt(6, 6).getHp() === 8 &&
-            SC_getEnergy(qaAt(5, 6)) === 25 && qaAt(5, 6).getHasMoved());
+        qaAssert("Transfusion heals two HP and spends 50 energy", qaAt(6, 6).getHp() === 8 &&
+            SC_getEnergy(qaAt(5, 6)) === 50 && qaAt(5, 6).getHasMoved());
         qaAction("ACTION_SC_NEURAL_PARASITE", 7, 7, null, [7, 8]);
     }],
     [0, function()
     {
-        qaAssert("Neural changes ownership, refreshes readiness and spends 100 energy",
+        qaAssert("Neural changes ownership, refreshes readiness and spends 200 energy",
             qaAt(7, 8).getOwner() === qaPlayer(0) && !qaAt(7, 8).getHasMoved() && SC_getEnergy(qaAt(7, 7)) === 0);
         qaAction("ACTION_SC_BLINDING_CLOUD", 10, 12, null, [12, 12]);
     }],
@@ -122,8 +127,8 @@ var qaSteps = [
     [0, function()
     {
         var network = qaAt(1, 2);
-        qaAssert("Nydus Power creates a ready Network on HQ with one energy", network &&
-            network.getUnitID() === "SC_NYDUS_NETWORK" && !network.getHasMoved() && SC_getEnergy(network) === 1);
+        qaAssert("Nydus Power creates a ready Network on HQ with 200 energy", network &&
+            network.getUnitID() === "SC_NYDUS_NETWORK" && !network.getHasMoved() && SC_getEnergy(network) === 200);
         qaAction("ACTION_SC_SPAWN_NYDUS_WORM", 1, 2, null, [4, 4]);
     }],
     [0, function()
@@ -169,6 +174,21 @@ var qaSteps = [
         qaAssert("statuses expire independently and Broodling gains movement and loses five HP",
             !SC_zergState(qaAt(12, 12), SC_CLOUD) && !SC_zergState(qaAt(12, 12), SC_FUNGAL) &&
             !SC_isContaminated(qaBuilding(10, 3)) && qaAt(15, 4).getHp() === 5 && qaMP(qaAt(15, 4)) === 4);
+        var network = qaAt(1, 2);
+        qaAssert("Network never passively regenerates", SC_getEnergy(network) === 0);
+        qaAssert("depleted Network cannot spawn a second Worm",
+            !ACTION_SC_SPAWN_NYDUS_WORM.canBePerformed({
+                getTargetUnit: function() { return network; },
+                getTarget: function() { return Qt.point(1, 2); },
+                getActionTarget: function() { return Qt.point(1, 2); }
+            }, qaMap()));
+        CO_SC_KERRIGAN.activatePower(qaPlayer(0).getCO(0), qaMap());
+        CO_SC_KERRIGAN.activatePower(qaPlayer(0).getCO(0), qaMap());
+        qaAssert("repeated Nydus recharge caps at 200 and preserves the existing Network and cargo",
+            qaAt(1, 2) === network && SC_getEnergy(network) === 200 && network.getLoadedUnitCount() === 1);
+    }],
+    [0, function()
+    {
         qaAction("ACTION_SC_NYDUS_UNLOAD", 1, 2, null, [4, 4], [5, 4]);
     }],
     [0, function()
@@ -209,8 +229,8 @@ var qaSteps = [
     }],
     [0, function()
     {
-        qaAssert("Overlord morphs into a spent Overseer with 50 energy", qaAt(3, 3).getUnitID() === "SC_OVERSEER" &&
-            qaAt(3, 3).getHasMoved() && SC_getEnergy(qaAt(3, 3)) === 50);
+        qaAssert("Overlord morphs into a spent Overseer with 100 energy", qaAt(3, 3).getUnitID() === "SC_OVERSEER" &&
+            qaAt(3, 3).getHasMoved() && SC_getEnergy(qaAt(3, 3)) === 100);
         qaInput().nextTurn();
     }],
     [1, function() { qaInput().nextTurn(); }],
@@ -241,7 +261,7 @@ var qaSteps = [
             if (units.at(i) !== qaAt(7, 8)) { enemies.push(units.at(i)); }
         }
         enemies.forEach(function(unit) { unit.removeUnit(false); });
-        SC_setEnergy(qaAt(7, 7), 100);
+        SC_setEnergy(qaAt(7, 7), 200);
         qaAction("ACTION_SC_NEURAL_PARASITE", 7, 7, null, [7, 8]);
     }],
     [0, function()
@@ -330,11 +350,12 @@ var Init = {
         settings.setAnimationSpeed(100);
         GameConsole.setDeveloperMode(true);
         qaMap().getGameRules().setFogMode(GameEnums.Fog_Off);
-        SC_setEnergy(qaAt(5, 6), 50);
-        SC_setEnergy(qaAt(9, 7), 50);
-        SC_setEnergy(qaAt(7, 7), 100);
-        SC_setEnergy(qaAt(10, 12), 100);
-        SC_setEnergy(qaAt(9, 3), 75);
+        SC_setEnergy(qaAt(5, 6), 100);
+        SC_setEnergy(qaAt(9, 7), 100);
+        SC_setEnergy(qaAt(7, 7), 200);
+        SC_setEnergy(qaAt(10, 12), 200);
+        SC_setEnergy(qaAt(9, 3), 150);
+        SC_setEnergy(qaAt(10, 10), 100);
         qaAt(12, 7).setHp(7);
         qaDeadline = Date.now() + 150000;
         qaAfter = Date.now() + 1800;

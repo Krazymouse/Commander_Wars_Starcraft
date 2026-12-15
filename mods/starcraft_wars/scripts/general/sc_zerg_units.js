@@ -32,19 +32,6 @@ function SC_createZergUnit(spec)
         SC_installZergHooks();
         if (id === "SC_OVERLORD") { SC_installArbiterUnloadHook(); }
     };
-    if (id === "SC_NYDUS_NETWORK")
-    {
-        script.getDescription = function(unit)
-        {
-            return spec.description + (unit ? "\n" + qsTr("Energy: %1/1").replace("%1", SC_getEnergy(unit)) : "");
-        };
-        script.init = function(unit)
-        {
-            init(unit);
-            SC_installZergHooks();
-            if (!unit.getVariables().getVariable(SC_ENERGY)) { SC_setEnergy(unit, 1); }
-        };
-    }
     if (id === "SC_OVERLORD" || SC_NYDUS_IDS.indexOf(id) >= 0)
     {
         script.getLoadingPlace = function(unit)

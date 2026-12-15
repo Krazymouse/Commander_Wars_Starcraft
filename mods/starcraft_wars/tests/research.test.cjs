@@ -27,6 +27,7 @@ function fixture()
             getVariables() { return {
                 getVariable: (id) => data.has(id) ? {readDataInt32: () => data.get(id)} : null,
                 createVariable: (id) => ({writeDataInt32: (value) => data.set(id, value)}),
+                deleteVariable: (id) => data.delete(id),
             }; },
         };
         result.slots.push({getCoID: () => commander, getOwner: () => result});
@@ -51,7 +52,7 @@ function fixture()
     function unit(owner, id = "SC_ZEALOT")
     {
         return {moved: true, getUnitID: () => id, getOwner: () => owner,
-            setHasMoved(value) { this.moved = value; }};
+            setHasMoved(value) { this.moved = value; }, getMap: () => null};
     }
     function options()
     {
@@ -178,7 +179,7 @@ test("Artanis pays for distinct upgrades in one turn and starting resources appl
     function energyUser(id)
     {
         const u = unit(own, id);
-        let value = 42;
+        let value = 75;
         u.getVariables = () => ({getVariable: () => ({readDataInt32: () => value}),
             createVariable: () => ({writeDataInt32: (amount) => { value = amount; }})});
         return u;
@@ -189,14 +190,14 @@ test("Artanis pays for distinct upgrades in one turn and starting resources appl
         research.perform({...action, id: "SC_RESEARCH_" + key, cost: price}, map);
     }
     assert.equal(own.funds, 13000);
-    assert.equal(context.SC_getEnergy(preexisting), 42);
+    assert.equal(context.SC_getEnergy(preexisting), 75);
     for (const entry of [existing, carried])
     {
         assert.deepEqual([entry.max, entry.ammo, entry.moved], [3, 1, true]);
     }
     const purchased = [energyUser("SC_HIGH_TEMPLAR"), energyUser("SC_ARBITER")];
     purchased.forEach((entry) => artanis.buildedUnit(own.getCO(0), entry));
-    assert.deepEqual(purchased.map((entry) => [context.SC_getEnergy(entry), entry.moved]), [[100, false], [100, false]]);
+    assert.deepEqual(purchased.map((entry) => [context.SC_getEnergy(entry), entry.moved]), [[200, false], [200, false]]);
     const newReaver = {...existing, ammo: 2, max: 2};
     artanis.buildedUnit(own.getCO(0), newReaver);
     assert.deepEqual([newReaver.max, newReaver.ammo, newReaver.moved], [3, 3, false]);

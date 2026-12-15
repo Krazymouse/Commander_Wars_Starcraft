@@ -1,9 +1,9 @@
 var ACTION_SC_RECALL = SC_createUnitAction({
     unit: "SC_ARBITER",
-    name: qsTr("Recall (75 energy)"),
+    name: qsTr("Recall"),
     description: qsTr("Load an owned ground or air unit from anywhere on the map without spending the Arbiter's action. A loaded Arbiter cannot move."),
     icon: "load",
-    energy: 75,
+    energy: 150,
     global: true,
     consumesAction: false,
     ready: function(caster) { return !SC_zergState(caster, SC_NEURAL) && caster.getLoadedUnitCount() < caster.getLoadingPlace(); },
@@ -15,6 +15,7 @@ var ACTION_SC_RECALL = SC_createUnitAction({
     },
     apply: function(caster, target)
     {
+        SC_restoreUnitEnergy(target);
         caster.loadUnit(target);
         SC_updateArbiterMovement(caster);
         target.setHasMoved(true);

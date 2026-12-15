@@ -1,9 +1,9 @@
 var ACTION_SC_GUARDIAN_SHIELD = SC_createUnitAction({
     unit: "SC_SENTRY",
-    name: qsTr("Guardian Shield (50 energy)"),
+    name: qsTr("Guardian Shield"),
     description: qsTr("Give this Sentry and orthogonally adjacent owned units +20 defense until the next owner turn. Does not stack."),
     icon: "repair",
-    energy: 50,
+    energy: 100,
     apply: function(caster, target, point, map)
     {
         var origin = caster.getPosition();

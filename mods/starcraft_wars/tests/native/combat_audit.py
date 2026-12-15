@@ -140,7 +140,7 @@ def scenarios_v08(v09=False, v10=False):
     return cases
 
 
-def prepare(profile, map_name, smoke, counter, persistent, controls, v08, mechanics, research, v09, upgrades, v10=False, kerrigan=False):
+def prepare(profile, map_name, smoke, counter, persistent, controls, v08, mechanics, research, v09, upgrades, v10=False, kerrigan=False, energy=False):
     profile = profile.resolve()
     map_directory = profile / "maps/2_player"
     map_directory.mkdir(parents=True, exist_ok=True)
@@ -152,15 +152,15 @@ def prepare(profile, map_name, smoke, counter, persistent, controls, v08, mechan
         cases = [item for item in cases if (item["attacker"], item["defender"]) in pairs]
     payload = {"mapDirectory": map_directory.as_posix() + "/", "mapName": map_name, "cases": cases}
     script = "combat.js"
-    if persistent or mechanics or research or upgrades or kerrigan:
+    if persistent or mechanics or research or upgrades or kerrigan or energy:
         saves = profile / "savegames"
         saves.mkdir(exist_ok=True)
         token = uuid4().hex
-        payload = {"mapDirectory": payload["mapDirectory"], "mapName": map_name,
+        payload = {"mapDirectory": payload["mapDirectory"], "mapName": map_name, "profile": str(profile),
                    "saveName": (saves / f"combat-persistence-{token}.sav").as_posix()}
         if controls:
             payload["controlSaveName"] = (saves / f"combat-controls-{token}.sav").as_posix()
-        script = ("kerrigan_v10.js" if kerrigan else "upgrade_v09.js" if upgrades else "research_v081.js" if research else "mechanics_v08.js" if mechanics
+        script = ("energy_v11.js" if energy else "kerrigan_v10.js" if kerrigan else "upgrade_v09.js" if upgrades else "research_v081.js" if research else "mechanics_v08.js" if mechanics
                   else "persistent_combat.js")
     (profile / "init.js").write_text("var SC_AUDIT = " + json.dumps(payload) + ";\n" +
                                     (HERE / script).read_text(encoding="utf-8"), encoding="utf-8")
@@ -290,6 +290,7 @@ if __name__ == "__main__":
     mode.add_argument("--v09", action="store_true")
     mode.add_argument("--v10", action="store_true")
     mode.add_argument("--kerrigan", action="store_true")
+    mode.add_argument("--energy", action="store_true")
     mode.add_argument("--mechanics", action="store_true")
     mode.add_argument("--research", action="store_true")
     mode.add_argument("--upgrades", action="store_true")
@@ -306,6 +307,6 @@ if __name__ == "__main__":
         if args.controls and not args.persistent:
             parser.error("--controls requires --persistent")
         prepare(args.profile, args.map_name, args.smoke, args.counter, args.persistent, args.controls,
-                args.v08, args.mechanics, args.research, args.v09, args.upgrades, args.v10, args.kerrigan)
+                args.v08, args.mechanics, args.research, args.v09, args.upgrades, args.v10, args.kerrigan, args.energy)
     else:
         raise SystemExit(0 if report(args.log, args.destination, args.counter, args.v08, args.v09, args.v10) else 1)

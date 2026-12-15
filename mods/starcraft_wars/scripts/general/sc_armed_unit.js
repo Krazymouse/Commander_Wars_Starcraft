@@ -33,16 +33,15 @@ function SC_createUnit(spec)
         unit.setFuel(unit.getMaxFuel());
         if (spec.energy && unit.getOwner() === map.getCurrentPlayer())
         {
-            var advanced = (unit.getUnitID() === "SC_HIGH_TEMPLAR" && SC_unitResearch(unit, "AMULET")) ||
-                (unit.getUnitID() === "SC_ARBITER" && SC_unitResearch(unit, "CORE"));
-            SC_setEnergy(unit, SC_getEnergy(unit) + (advanced ? 20 : 10));
+            var regen = SC_energyRegeneration(unit);
+            if (regen) { SC_setEnergy(unit, SC_getEnergy(unit) + regen); }
         }
     };
     unitScript.getName = function() { return spec.name; };
     unitScript.getDescription = function(unit)
     {
         return spec.energy && unit ? spec.description + "\n" +
-            qsTr("Energy: %1/100").replace("%1", SC_getEnergy(unit)) : spec.description;
+            SC_energyInformation(unit) : spec.description;
     };
     unitScript.getBaseCost = function() { return spec.cost; };
     unitScript.getMovementType = function() { return spec.movementType; };
@@ -84,12 +83,18 @@ function SC_createUnit(spec)
         unitScript.actionList.push(spec.transformAction);
     }
 
+    unitScript.abilities = spec.abilities || [];
+    if (unitScript.abilities.length) { unitScript.actionList.push("ACTION_SC_ABILITIES"); }
     unitScript.actionList = unitScript.actionList.concat(spec.actions || [], ["ACTION_JOIN", "ACTION_WAIT"]);
     if (!aircraft && spec.movementPoints > 0)
     {
         unitScript.actionList.push("ACTION_LOAD");
     }
-    unitScript.loadSprites = spec.placeholder.loadSprites;
+    unitScript.loadSprites = function(unit, map)
+    {
+        spec.placeholder.loadSprites(unit, map);
+        if (map) { SC_restoreUnitEnergy(unit); }
+    };
     unitScript.doWalkingAnimation = spec.walk || spec.placeholder.doWalkingAnimation;
     unitScript.getEditorPlacementSound = spec.placeholder.getEditorPlacementSound;
     return unitScript;

@@ -24,6 +24,11 @@ function qaAction(id, x, y, dx, dy, tx, ty)
     var input = qaInput();
     qaClick(input, x, y);
     qaClick(input, dx, dy);
+    var script = Global[qaAt(x, y).getUnitID()];
+    if (script.abilities && script.abilities.indexOf(id) >= 0)
+    {
+        input.menuItemSelected("ACTION_SC_ABILITIES", 0);
+    }
     input.menuItemSelected(id, 0);
     if (tx !== undefined) { qaClick(input, tx, ty); }
 }
@@ -73,14 +78,14 @@ var qaSteps = [
     [0, function()
     {
         var ghost = qaAt(4, 5);
-        qaAssert("move and Cloak spends action and 25 energy", ghost && ghost.getHidden() &&
-            ghost.getHasMoved() && SC_getEnergy(ghost) === 35);
+        qaAssert("move and Cloak spends action and 50 energy", ghost && ghost.getHidden() &&
+            ghost.getHasMoved() && SC_getEnergy(ghost) === 75);
         qaAction("ACTION_SC_MEDIVAC_HEAL", 5, 8, 5, 8, 6, 8);
     }],
     [0, function()
     {
         qaAssert("Medivac Heal", qaAt(6, 8).getHp() === 8 &&
-            SC_getEnergy(qaAt(5, 8)) === 35 && qaAt(5, 8).getHasMoved());
+            SC_getEnergy(qaAt(5, 8)) === 75 && qaAt(5, 8).getHasMoved());
         qaAction("ACTION_LOAD", 4, 10, 5, 10);
     }],
     [0, function()
@@ -103,7 +108,7 @@ var qaSteps = [
     {
         qaAssert("Guardian Shield snapshots caster and adjacent owned unit", qaShield(qaAt(8, 8)) === 20 &&
             qaShield(qaAt(9, 8)) === 20 && qaShield(qaAt(11, 10)) === 0 &&
-            SC_getEnergy(qaAt(8, 8)) === 10);
+            SC_getEnergy(qaAt(8, 8)) === 25);
         qaAction("ACTION_SC_FORCE_FIELD", 7, 11, 7, 11, 8, 11);
     }],
     [1, function()
@@ -171,7 +176,7 @@ var qaSteps = [
         if (qaCaptures < 1) { return false; }
         var map = qaMap(), ghost = qaAt(4, 6), enemy = map.getPlayer(1);
         qaAssert("Capturing Ghost drops hidden flag and pays upkeep", ghost && ghost.getCapturePoints() > 0 &&
-            !ghost.getHidden() && SC_isGhostCloaked(ghost) && SC_getEnergy(ghost) === 25);
+            !ghost.getHidden() && SC_isGhostCloaked(ghost) && SC_getEnergy(ghost) === 50);
         qaAssert("Enemy Ghost two tiles away can target the capturing Ghost",
             !ghost.isStealthed(enemy) && qaAt(2, 6).isAttackableFromPosition(ghost, Qt.point(2, 6)));
         qaAssert("Remote Observer starts hidden", qaAt(16, 16).isStealthed(map.getPlayer(0)));

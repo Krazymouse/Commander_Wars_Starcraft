@@ -6,5 +6,14 @@
         <image id="sc_blinding_cloud" file="icons/scripted.png" />
         <image id="sc_immobilization_wave" file="icons/defensive.png" />
         <image id="sc_neural_original_owner" file="icons/arrow_up.png" />
+        <image id="sc_energy_0" file="sc_energy_0.png" />
+        <image id="sc_energy_1" file="sc_energy_1.png" />
+        <image id="sc_energy_2" file="sc_energy_2.png" />
+        <image id="sc_energy_3" file="sc_energy_3.png" />
+        <image id="sc_energy_4" file="sc_energy_4.png" />
+        <image id="sc_energy_5" file="sc_energy_5.png" />
+        <image id="sc_energy_6" file="sc_energy_6.png" />
+        <image id="sc_energy_7" file="sc_energy_7.png" />
+        <image id="sc_energy_8" file="sc_energy_8.png" />
     </atlas>
 </resources>

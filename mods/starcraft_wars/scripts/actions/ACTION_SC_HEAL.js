@@ -1,9 +1,9 @@
 var ACTION_SC_HEAL = SC_createUnitAction({
     unit: "SC_MEDIC",
-    name: qsTr("Heal (25 energy)"),
+    name: qsTr("Heal"),
     description: qsTr("Restore 2 HP to an adjacent friendly infantry unit."),
     icon: "repair",
-    energy: 25,
+    energy: 50,
     range: 1,
     target: function(caster, target)
     {

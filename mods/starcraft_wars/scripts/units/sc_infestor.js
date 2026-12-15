@@ -10,6 +10,6 @@ var SC_INFESTOR = SC_createZergUnit({
     unitType: GameEnums.UnitType_Ground,
     capture: true,
     energy: true,
-    actions: ["ACTION_SC_FUNGAL_GROWTH", "ACTION_SC_NEURAL_PARASITE", "ACTION_SC_CONSUMPTION"],
+    abilities: ["ACTION_SC_FUNGAL_GROWTH", "ACTION_SC_NEURAL_PARASITE", "ACTION_SC_CONSUMPTION"],
     walk: SC_vehicleWalk("apc+walk+mask", 1, "movetank.wav")
 });

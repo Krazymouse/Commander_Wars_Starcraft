@@ -1,6 +1,7 @@
 var ACTION_SC_SPAWN_BROODLING = SC_createUnitAction({
     unit: "SC_BROOD_LORD", name: qsTr("Spawn Broodling"), icon: "build",
     description: qsTr("From this tile, spawn a Broodling within four tiles. It can attack immediately and loses 5 HP on each subsequent owner turn."),
+    zeroEnergy: true,
     range: 4, stationary: true,
     target: function(caster, target, point, map)
     {

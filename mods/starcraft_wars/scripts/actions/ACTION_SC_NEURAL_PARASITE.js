@@ -1,7 +1,7 @@
 var ACTION_SC_NEURAL_PARASITE = SC_createUnitAction({
-    unit: "SC_INFESTOR", name: qsTr("Neural Parasite (100 energy)"), icon: "wait",
+    unit: "SC_INFESTOR", name: qsTr("Neural Parasite"), icon: "wait",
     description: qsTr("Control and refresh an adjacent enemy until the end of your turn. Units with cargo and deployed CO units are ineligible."),
-    energy: 100, range: 1,
+    energy: 200, range: 1,
     target: function(caster, target, point)
     {
         return SC_zergEnemy(caster, target, point) && !SC_isInStasis(target) &&

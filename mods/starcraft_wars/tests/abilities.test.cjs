@@ -83,7 +83,7 @@ function fixture()
         SC_createArmedUnit: (...args) => context.SC_createUnit(...args),
         SC_createUnit: () => ({getDescription: () => "", actionList: [], startOfTurn: (u) => {
             const value = context.SC_getEnergy(u);
-            context.SC_setEnergy(u, value + 10);
+            context.SC_setEnergy(u, value + 25);
         }}),
     });
     function load(file)
@@ -111,6 +111,7 @@ function fixture()
             movement: 5,
             vars: variables(), cargo: [], ...opts,
             getUnitID() { return this.id; },
+            getMap() { return null; },
             getCapturePoints() { return this.capture ?? 0; },
             getX() { return this.position.x; },
             getY() { return this.position.y; },
@@ -217,27 +218,27 @@ test("Heal and Resupply isolate their targets, resources and effects", () =>
     {
         heal.perform(action(medic, point(2, 2), target), map);
     }
-    assert.equal(context.SC_getEnergy(medic), 50);
-    assert.equal(context.SC_getEnergy(otherMedic), 50);
+    assert.equal(context.SC_getEnergy(medic), 100);
+    assert.equal(context.SC_getEnergy(otherMedic), 100);
     assert.equal(archon.hp, 6.3);
     assert.equal(enemy.hp, 6.3);
     heal.perform(action(medic, point(2, 2), infantry.position), map);
-    assert.deepEqual([infantry.hp, medic.fuel, medic.moved, context.SC_getEnergy(medic)], [10, 98, true, 25]);
+    assert.deepEqual([infantry.hp, medic.fuel, medic.moved, context.SC_getEnergy(medic)], [10, 98, true, 50]);
 
     archon.position = null;
     enemy.position = null;
     const reaver = add("SC_REAVER", 2, 1, { owner: ally, max: 2, ammo: 1 });
     const aircraft = add("SC_BANSHEE", 2, 3, { owner: ally, type: 4, max: 6, ammo: 2, max2: 3, ammo2: 0, hp: 7.3, fuel: 60 });
-    context.SC_setEnergy(aircraft, 42);
+    context.SC_setEnergy(aircraft, 75);
     medic.moved = false;
     const supply = ability("RESUPPLY");
     supply.perform(action(medic, medic.position, reaver.position), map);
     assert.equal(reaver.ammo, 1);
-    assert.equal(context.SC_getEnergy(medic), 25);
+    assert.equal(context.SC_getEnergy(medic), 50);
     supply.perform(action(medic, medic.position, aircraft.position), map);
     assert.deepEqual([aircraft.ammo, aircraft.ammo2, aircraft.hp, aircraft.fuel,
         context.SC_getEnergy(aircraft), context.SC_getEnergy(medic), medic.moved],
-        [6, 3, 7.3, 60, 42, 0, true]);
+        [6, 3, 7.3, 60, 75, 0, true]);
     medic.moved = false;
     aircraft.ammo = 3;
     supply.perform(action(medic, medic.position, aircraft.position), map);
@@ -254,7 +255,7 @@ test("Storm targets fogged or empty tiles and uses a nonlethal cross after movem
     const enemy = add("SC_TEMPEST", 4, 2, { owner: b, type: 4, hp: 9 });
     const storm = ability("PSIONIC_STORM");
     storm.perform(action(caster, point(2, 1), point(8, 1)), map);
-    assert.equal(context.SC_getEnergy(caster), 50);
+    assert.equal(context.SC_getEnergy(caster), 100);
     const preview = [];
     storm.getStepData(action(caster, point(2, 1)), { setColor() {}, addPoint: (p) => preview.push(p) }, map);
     assert.ok(preview.some((p) => p.x === 3 && p.y === 1));
@@ -277,24 +278,24 @@ test("Recall moves a ready carrier without spending its action and locks movemen
     const stasised = add("SC_MARINE", 7, 6);
     stasised.getVariables().createVariable(context.SC_STASIS).writeDataInt32(context.SC_STASIS_ACTIVE);
     const recall = ability("RECALL");
-    context.SC_setEnergy(arbiter, 100);
-    context.SC_setEnergy(far, 47);
+    context.SC_setEnergy(arbiter, 200);
+    context.SC_setEnergy(far, 75);
     for (const unit of [arbiter, allyUnit, naval, otherArbiter, nested, stasised])
     {
         recall.perform(action(arbiter, arbiter.position, unit.position), map);
     }
-    assert.equal(context.SC_getEnergy(arbiter), 100);
+    assert.equal(context.SC_getEnergy(arbiter), 200);
     recall.perform(action(arbiter, point(2, 1), far.position), map);
     assert.equal(arbiter.getLoadedUnit(0), far);
     assert.deepEqual([far.hp, context.SC_getEnergy(far), far.fuel, far.moved, far.position,
         arbiter.moved, arbiter.fuel, arbiter.movement, context.SC_getEnergy(arbiter)],
-        [6.5, 47, 60, true, null, false, 98, 0, 25]);
+        [6.5, 75, 60, true, null, false, 98, 0, 50]);
 
-    context.SC_setEnergy(arbiter, 75);
+    context.SC_setEnergy(arbiter, 150);
     arbiter.moved = true;
     recall.perform(action(arbiter, arbiter.position, tank.position), map);
     assert.equal(arbiter.getLoadedUnitCount(), 1);
-    assert.equal(context.SC_getEnergy(arbiter), 75);
+    assert.equal(context.SC_getEnergy(arbiter), 150);
     arbiter.moved = false;
     recall.perform(action(arbiter, point(3, 1), tank.position), map);
     assert.equal(arbiter.getLoadedUnitCount(), 1);
@@ -303,9 +304,9 @@ test("Recall moves a ready carrier without spending its action and locks movemen
     assert.equal(tank.ammo, 0);
     const third = add("SC_PHOENIX", 0, 6, { type: 4 });
     arbiter.moved = false;
-    context.SC_setEnergy(arbiter, 100);
+    context.SC_setEnergy(arbiter, 200);
     recall.perform(action(arbiter, arbiter.position, third.position), map);
-    assert.equal(context.SC_getEnergy(arbiter), 100);
+    assert.equal(context.SC_getEnergy(arbiter), 200);
     assert.equal(arbiter.cargo.length, 2);
 });
 
@@ -320,13 +321,13 @@ test("Stasis applies on the next owner turn only, including friendly and transpo
     const stasis = ability("STASIS_FIELD");
     for (const target of [point(6, 1), point(1, 1), point(2, 1), point(2, 0), hidden.position])
     {
-        context.SC_setEnergy(arbiter, 100);
+        context.SC_setEnergy(arbiter, 200);
         stasis.perform(action(arbiter, point(2, 1), target), map);
-        assert.equal(context.SC_getEnergy(arbiter), 100);
+        assert.equal(context.SC_getEnergy(arbiter), 200);
     }
     for (const target of [friendly, allied, enemy])
     {
-        context.SC_setEnergy(arbiter, 100);
+        context.SC_setEnergy(arbiter, 200);
         arbiter.moved = false;
         stasis.perform(action(arbiter, arbiter.position, target.position), map);
         assert.equal(context.SC_getEnergy(arbiter), 0);
@@ -350,12 +351,12 @@ test("Energy initializes once and clamps without crossing into ammunition or fue
     const { context, add } = fixture();
     const caster = add("SC_ARBITER", 1, 1, { ammo: -1, fuel: 40 });
     context.SC_initEnergy(caster);
-    assert.equal(context.SC_getEnergy(caster), 50);
+    assert.equal(context.SC_getEnergy(caster), 100);
     context.SC_setEnergy(caster, 93);
     context.SC_initEnergy(caster);
-    assert.equal(context.SC_getEnergy(caster), 93);
-    context.SC_setEnergy(caster, context.SC_getEnergy(caster) + 10);
-    assert.deepEqual([context.SC_getEnergy(caster), caster.ammo, caster.fuel], [100, -1, 40]);
+    assert.equal(context.SC_getEnergy(caster), 75);
+    context.SC_setEnergy(caster, context.SC_getEnergy(caster) + 200);
+    assert.deepEqual([context.SC_getEnergy(caster), caster.ammo, caster.fuel], [200, -1, 40]);
     context.SC_setEnergy(caster, -1);
     assert.equal(context.SC_getEnergy(caster), 0);
 });
@@ -426,22 +427,22 @@ test("Ghost cloak spends energy, exposes capture, and ends if upkeep cannot be p
     const {context, add, map, point, action, ability} = fixture();
     const ghost = add("SC_GHOST", 1, 1);
     ghost.getOwner().getVariables().createVariable("SC_RESEARCH_CLOAKING").writeDataInt32(1);
-    context.SC_setEnergy(ghost, 50);
+    context.SC_setEnergy(ghost, 100);
     ability("CLOAK").perform(action(ghost, point(2, 1)), map);
     assert.deepEqual([ghost.position, ghost.hidden, ghost.moved, context.SC_getEnergy(ghost)],
-        [point(2, 1), true, true, 25]);
+        [point(2, 1), true, true, 50]);
     ghost.capture = 10;
     context.SC_GHOST.postAction(ghost);
     assert.equal(ghost.hidden, false);
     assert.equal(context.SC_isGhostCloaked(ghost), true);
     context.SC_GHOST.startOfTurn(ghost, map);
-    assert.equal(context.SC_getEnergy(ghost), 15);
+    assert.equal(context.SC_getEnergy(ghost), 25);
     ghost.capture = 0;
     context.SC_GHOST.postAction(ghost);
     assert.equal(ghost.hidden, true);
     context.SC_setEnergy(ghost, 9);
     context.SC_GHOST.startOfTurn(ghost, map);
-    assert.equal(context.SC_getEnergy(ghost), 19);
+    assert.equal(context.SC_getEnergy(ghost), 25);
     assert.equal(context.SC_isGhostCloaked(ghost), false);
 });
 
@@ -486,8 +487,8 @@ test("Guardian Shield snapshots owned units, does not stack, and expires on the 
     const stock = add("INFANTRY", 2, 2, {owner: b});
     other.moveUnitToField(2, 0);
     setTurn(b, 1);
-    context.SC_setEnergy(sentry, 50);
-    context.SC_setEnergy(second, 50);
+    context.SC_setEnergy(sentry, 100);
+    context.SC_setEnergy(second, 100);
     ability("GUARDIAN_SHIELD").perform(action(sentry, point(2, 1)), map);
     ability("GUARDIAN_SHIELD").perform(action(second), map);
     const defense = (unit) => context.SC_guardianDefense(unit, 0, 0, null, 0, 0, false, null, 0, map);
@@ -504,10 +505,10 @@ test("Force Field respects the native unit cap and expires independently of its 
 {
     const {context, a, b, add, map, point, action, ability, setTurn, setLimit} = fixture();
     const sentry = add("SC_SENTRY", 1, 1);
-    context.SC_setEnergy(sentry, 50);
+    context.SC_setEnergy(sentry, 100);
     setLimit(1);
     ability("FORCE_FIELD").perform(action(sentry, sentry.position, point(2, 1)), map);
-    assert.equal(context.SC_getEnergy(sentry), 50);
+    assert.equal(context.SC_getEnergy(sentry), 100);
     setLimit(0);
     ability("FORCE_FIELD").perform(action(sentry, sentry.position, point(2, 1)), map);
     const tile = map.getTerrain(2, 1);
@@ -532,9 +533,9 @@ test("Medivac heals infantry and the two carriers have distinct non-nested cargo
     const {context, add, map, point, action, ability} = fixture();
     const medivac = add("SC_MEDIVAC", 1, 1);
     const reaper = add("SC_REAPER", 2, 1, {type: 1, hp: 6});
-    context.SC_setEnergy(medivac, 50);
+    context.SC_setEnergy(medivac, 100);
     ability("MEDIVAC_HEAL").perform(action(medivac, medivac.position, reaper.position), map);
-    assert.deepEqual([reaper.hp, context.SC_getEnergy(medivac), medivac.moved], [8, 25, true]);
+    assert.deepEqual([reaper.hp, context.SC_getEnergy(medivac), medivac.moved], [8, 50, true]);
     const light = context.SC_MEDIVAC.getTransportUnits();
     const heavy = context.SC_WARP_PRISM.getTransportUnits();
     assert.equal(light.includes("SC_REAPER"), true);
@@ -610,11 +611,11 @@ test("Banshee uses the shared researched Cloak and action-consuming manual Declo
     assert.equal(ability("CLOAK").canBePerformed(action(banshee), map), false);
     a.getVariables().createVariable("SC_RESEARCH_CLOAKING").writeDataInt32(1);
     ability("CLOAK").perform(action(banshee), map);
-    assert.deepEqual([banshee.hidden, banshee.moved, context.SC_getEnergy(banshee)], [true, true, 25]);
+    assert.deepEqual([banshee.hidden, banshee.moved, context.SC_getEnergy(banshee)], [true, true, 50]);
     banshee.moved = false;
     context.SC_BANSHEE.startOfTurn(banshee, map);
     ability("DECLOAK").perform(action(banshee), map);
-    assert.deepEqual([banshee.hidden, banshee.moved, context.SC_getEnergy(banshee)], [false, true, 15]);
+    assert.deepEqual([banshee.hidden, banshee.moved, context.SC_getEnergy(banshee)], [false, true, 25]);
 });
 
 test("Jump validates visibility and occupancy, protects against attacks and area effects and clears its icon", () =>

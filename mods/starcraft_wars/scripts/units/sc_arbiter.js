@@ -1,13 +1,14 @@
 var SC_ARBITER = SC_createUnit({
     name: qsTr("Arbiter"),
-    description: qsTr("Support aircraft. Recall costs 75 energy and leaves the Arbiter ready to unload. Cannot move while carrying units. Stasis Field costs 100 energy. Khaydarin Core improves energy regeneration and starting energy."),
+    description: qsTr("Support aircraft. Recall costs 150 energy and leaves the Arbiter ready to unload. Cannot move while carrying units. Stasis Field costs 200 energy. Khaydarin Core improves energy regeneration and starting energy."),
     cost: 20000,
     movementType: "MOVE_AIR",
     movementPoints: 5,
     vision: 3,
     weapon: "WEAPON_SC_ARBITER",
     energy: true,
-    actions: ["ACTION_SC_RECALL", "ACTION_SC_STASIS_FIELD", "ACTION_UNLOAD"],
+    abilities: ["ACTION_SC_RECALL", "ACTION_SC_STASIS_FIELD"],
+    actions: ["ACTION_UNLOAD"],
     placeholder: WATERPLANE,
     walk: SC_vehicleWalk("waterplane+walk+mask", 1.5, "moveair.wav")
 });

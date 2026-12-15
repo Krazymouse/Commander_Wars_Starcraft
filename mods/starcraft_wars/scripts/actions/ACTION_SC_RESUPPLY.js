@@ -1,9 +1,9 @@
 var ACTION_SC_RESUPPLY = SC_createUnitAction({
     unit: "SC_MEDIC",
-    name: qsTr("Resupply (25 energy)"),
+    name: qsTr("Resupply"),
     description: qsTr("Replenish conventional ammunition for an adjacent friendly unit. Does not restore Scarabs."),
     icon: "ration",
-    energy: 25,
+    energy: 50,
     range: 1,
     target: function(caster, target)
     {

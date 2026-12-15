@@ -16,7 +16,7 @@ var SC_RESEARCH = [
     SC_upgrade("MERCENARY", "CO_SC_RAYNOR", qsTr("Mercenary Munitions"), 12000,
         qsTr("Marines, Firebats, Marauders, Reapers and Ghosts gain +15 firepower."), ["SC_MARINE", "SC_FIREBAT", "SC_MARAUDER", "SC_REAPER", "SC_GHOST"], qsTr("Infantry firepower +15")),
     SC_upgrade("CLOAKING", "CO_SC_RAYNOR", qsTr("Cloaking Field"), 18000,
-        qsTr("Ghosts and Banshees can cloak for 25 energy with 20 energy upkeep each owner turn."), ["SC_GHOST", "SC_BANSHEE"], qsTr("Ghost/Banshee Cloak")),
+        qsTr("Ghosts and Banshees can cloak for 50 energy with 50 energy upkeep each owner turn."), ["SC_GHOST", "SC_BANSHEE"], qsTr("Ghost/Banshee Cloak")),
     SC_upgrade("TACTICAL_JUMP", "CO_SC_RAYNOR", qsTr("Tactical Jump"), 28000,
         qsTr("Battlecruisers can jump to visible vacant tiles and are invulnerable until their next turn."), ["SC_BATTLECRUISER"], qsTr("Battlecruiser Jump")),
     SC_upgrade("CHARGE", "CO_SC_ARTANIS", qsTr("Charge"), 5000,
@@ -24,7 +24,7 @@ var SC_RESEARCH = [
     SC_upgrade("APIAL", "CO_SC_ARTANIS", qsTr("Apial Sensors"), 7000,
         qsTr("Scouts gain +2 vision."), ["SC_SCOUT"], qsTr("Scout sight +2")),
     SC_upgrade("AMULET", "CO_SC_ARTANIS", qsTr("Khaydarin Amulet"), 9000,
-        qsTr("High Templars regenerate 20 energy per turn. New High Templars start at 100."), ["SC_HIGH_TEMPLAR"], qsTr("Templar energy boost")),
+        qsTr("High Templars regenerate 50 energy per turn. New High Templars start at 200."), ["SC_HIGH_TEMPLAR"], qsTr("Templar energy boost")),
     SC_upgrade("REAVER_CAPACITY", "CO_SC_ARTANIS", qsTr("Reaver Capacity"), 10000,
         qsTr("Reavers can hold 3 Scarabs. New Reavers start full. Existing Reavers keep their current ammunition."), ["SC_REAVER"], qsTr("Reaver holds 3 Scarabs")),
     SC_upgrade("ANION", "CO_SC_ARTANIS", qsTr("Anion Pulse Crystals"), 13000,
@@ -32,7 +32,7 @@ var SC_RESEARCH = [
     SC_upgrade("SINGULARITY", "CO_SC_ARTANIS", qsTr("Singularity Charge"), 14000,
         qsTr("Dragoons gain range 2 against ground and air."), ["SC_DRAGOON"], qsTr("Dragoon range 2")),
     SC_upgrade("CORE", "CO_SC_ARTANIS", qsTr("Khaydarin Core"), 18000,
-        qsTr("Arbiters regenerate 20 energy per turn. New Arbiters start at 100."), ["SC_ARBITER"], qsTr("Arbiter energy boost")),
+        qsTr("Arbiters regenerate 50 energy per turn. New Arbiters start at 200."), ["SC_ARBITER"], qsTr("Arbiter energy boost")),
     SC_upgrade("TECTONIC", "CO_SC_ARTANIS", qsTr("Tectonic Destabilizers"), 24000,
         qsTr("Tempest attacks reverse the target’s terrain defense stars. Regular defense is unchanged."), ["SC_TEMPEST"], qsTr("Tempest flips terrain defence")),
     SC_upgrade("GLIAL", "CO_SC_KERRIGAN", qsTr("Glial Reconstitution"), 8000,
@@ -104,7 +104,7 @@ function SC_researchProduced(unit)
 {
     if (SC_unitResearch(unit, "AMULET") || SC_unitResearch(unit, "CORE"))
     {
-        SC_setEnergy(unit, 100);
+        SC_setEnergy(unit, SC_ENERGY_MAX);
     }
     if (SC_unitResearch(unit, "REAVER_CAPACITY"))
     {

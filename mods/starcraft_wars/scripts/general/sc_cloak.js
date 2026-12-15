@@ -27,7 +27,8 @@ function SC_setGhostCloak(unit, active)
 
 function SC_installCloak(script)
 {
-    script.actionList.push("ACTION_SC_CLOAK", "ACTION_SC_DECLOAK");
+    script.abilities = ["ACTION_SC_CLOAK", "ACTION_SC_DECLOAK"];
+    script.actionList.push("ACTION_SC_ABILITIES");
     var startTurn = script.startOfTurn;
     script.startOfTurn = function(unit, map)
     {
@@ -52,9 +53,9 @@ function SC_tickCloak(unit, map)
 {
     if (unit.getOwner() === map.getCurrentPlayer() && SC_isGhostCloaked(unit))
     {
-        if (SC_unitResearch(unit, "CLOAKING") && SC_getEnergy(unit) >= 20)
+        if (SC_unitResearch(unit, "CLOAKING") && SC_getEnergy(unit) >= 50)
         {
-            SC_setEnergy(unit, SC_getEnergy(unit) - 20);
+            SC_setEnergy(unit, SC_getEnergy(unit) - 50);
         }
         else
         {

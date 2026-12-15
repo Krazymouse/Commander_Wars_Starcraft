@@ -2,6 +2,7 @@ var ACTION_SC_TACTICAL_JUMP = SC_createUnitAction({
     unit: "SC_BATTLECRUISER",
     name: qsTr("Tactical Jump"),
     description: qsTr("Jump to a visible empty tile. The Battlecruiser is invulnerable until its next turn and spends its action."),
+    zeroEnergy: true,
     icon: "wait",
     mapTiles: true,
     ready: function(unit) { return SC_unitResearch(unit, "TACTICAL_JUMP") && !SC_isJumpingIn(unit); },

@@ -9,6 +9,6 @@ var SC_QUEEN = SC_createZergUnit({
     placeholder: FLAK,
     weapon: "WEAPON_SC_QUEEN",
     energy: true,
-    actions: ["ACTION_SC_TRANSFUSION"],
+    abilities: ["ACTION_SC_TRANSFUSION"],
     walk: SC_vehicleWalk("flak+walk+mask", 1, "movetank.wav")
 });

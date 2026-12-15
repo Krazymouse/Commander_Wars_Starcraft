@@ -166,11 +166,13 @@ test("Units apply approved stats, weapon types, and fuel refresh without restori
         const unit = {
             getMaxFuel: () => values.MaxFuel,
             getUnitID: () => id,
+            getMap: () => null,
             getOwner: () => owner,
             getLoadedUnitCount: () => 0,
             getCapturePoints: () => 0,
             getVariables: () => ({
                 getVariable: (key) => variables.get(key),
+                deleteVariable: (key) => variables.delete(key),
                 createVariable: (key) => {
                     if (!variables.has(key)) {
                         let data;
@@ -226,9 +228,9 @@ test("Aircraft retain stock classification, behavior, and placeholder animation 
         const actions = ["ACTION_FIRE", "ACTION_JOIN", "ACTION_WAIT"];
         if (name === "Viking (Fighter)") actions.splice(1, 0, "ACTION_SC_LAND");
         if (name === "Observer") actions.shift();
-        if (name === "Banshee") actions.push("ACTION_SC_CLOAK", "ACTION_SC_DECLOAK");
-        if (name === "Battlecruiser") actions.splice(1, 0, "ACTION_SC_TACTICAL_JUMP");
-        if (name === "Arbiter") actions.splice(1, 0, "ACTION_SC_RECALL", "ACTION_SC_STASIS_FIELD", "ACTION_UNLOAD");
+        if (name === "Banshee") actions.push("ACTION_SC_ABILITIES");
+        if (name === "Battlecruiser") actions.splice(1, 0, "ACTION_SC_ABILITIES");
+        if (name === "Arbiter") actions.splice(1, 0, "ACTION_SC_ABILITIES", "ACTION_UNLOAD");
         assert.deepEqual(Array.from(script.actionList), actions);
 
         const sprites = [];
