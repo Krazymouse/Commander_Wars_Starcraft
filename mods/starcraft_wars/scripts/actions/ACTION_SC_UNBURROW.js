@@ -1,0 +1,1 @@
+var ACTION_SC_UNBURROW = SC_zergMorph("SC_LURKER_BURROWED", "SC_LURKER_UNBURROWED", qsTr("Unburrow"), 0);

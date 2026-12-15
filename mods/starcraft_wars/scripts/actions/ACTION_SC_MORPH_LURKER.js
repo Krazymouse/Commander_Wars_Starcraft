@@ -1,0 +1,1 @@
+var ACTION_SC_MORPH_LURKER = SC_zergMorph("SC_HYDRALISK", "SC_LURKER_UNBURROWED", qsTr("Morph Lurker"), 7000);

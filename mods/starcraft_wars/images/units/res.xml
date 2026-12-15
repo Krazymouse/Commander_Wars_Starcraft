@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<resources>
+    <set path="resources/images/units" />
+    <atlas linearFilter="false">
+        <image id="sc_fungal" file="icons/hold.png" />
+        <image id="sc_blinding_cloud" file="icons/scripted.png" />
+        <image id="sc_immobilization_wave" file="icons/defensive.png" />
+        <image id="sc_neural_original_owner" file="icons/arrow_up.png" />
+    </atlas>
+</resources>

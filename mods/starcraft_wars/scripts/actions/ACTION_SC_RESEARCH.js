@@ -10,7 +10,7 @@ function SC_researchPlayer(action, map)
     var building = action.getTargetBuilding();
     var player = map.getCurrentPlayer();
     return building && building.getBuildingID() === "HARBOUR" && building.getOwner() === player &&
-        !action.getTargetUnit() ? player : null;
+        (!action.getTargetUnit() && !SC_isContaminated(building)) ? player : null;
 }
 
 ACTION_SC_RESEARCH.canBePerformed = function(action, map)
@@ -30,15 +30,15 @@ ACTION_SC_RESEARCH.getStepData = function(action, data, map)
     {
         var completed = SC_hasResearch(player, upgrade);
         var affordable = player.getFunds() >= upgrade.cost;
-        var label = qsTr("%1 (%2 funds) · %3")
-            .replace("%1", upgrade.name).replace("%2", upgrade.cost).replace("%3", upgrade.description);
-        if (completed)
+        // The native menu hides all rows when its widest label exceeds the viewport.
+        // Keep the selectable rows compact. The registry holds the full descriptions.
+        var label = qsTr("%1 (%2)").replace("%1", upgrade.name).replace("%2", upgrade.cost);
+        if (completed) { label += " " + qsTr("Done"); }
+        else
         {
-            label += " " + qsTr("Completed");
-        }
-        else if (!affordable)
-        {
-            label += " " + qsTr("Insufficient funds");
+            var summary = label + " · " + upgrade.summary;
+            var width = typeof settings === "undefined" ? 940 : settings.getStageWidth();
+            if (summary.length * 15 + 175 <= width) { label = summary; }
         }
         data.addData(label, upgrade.id, "repair", upgrade.cost, !completed && affordable);
     });

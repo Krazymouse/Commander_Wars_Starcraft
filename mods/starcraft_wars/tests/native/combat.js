@@ -18,7 +18,8 @@ function scAuditProbe(test)
     var other = map.getPlayer(1 - player.getPlayerID());
     if (test.rangeResearch)
     {
-        var commander = test.attacker === "SC_GOLIATH" ? "CO_SC_RAYNOR" : "CO_SC_ARTANIS";
+        var commander = test.attacker === "SC_GOLIATH" ? "CO_SC_RAYNOR" :
+            test.attacker === "SC_DRAGOON" ? "CO_SC_ARTANIS" : "CO_SC_KERRIGAN";
         player.setCO(commander, 0);
         player.getVariables().createVariable(test.rangeResearch).writeDataInt32(1);
     }
@@ -27,7 +28,7 @@ function scAuditProbe(test)
     var tile = Qt.point(8 + test.distance, 14);
     var attacker = map.spawnUnit(from.x, from.y, test.attacker, player, 0, true);
     var defender = map.spawnUnit(tile.x, tile.y, test.defender, other, 0, true);
-    var detector = test.defender === "SC_OBSERVER" && test.revealed ?
+    var detector = test.revealed ?
         map.spawnUnit(tile.x, tile.y + 1, "SC_MEDIC", player, 0, true) : null;
     if (!attacker || !defender || (test.revealed && !detector))
     {
@@ -112,7 +113,7 @@ function scAuditProbe(test)
     input.leftClick(to.x, to.y);
     if (scAuditCurrent.result.fire)
     {
-        input.menuItemSelected("ACTION_FIRE", 0);
+        input.menuItemSelected(test.attacker === "SC_BANELING" ? "ACTION_SC_DETONATE" : "ACTION_FIRE", 0);
         input.cursorMoved(tile.x, tile.y);
         input.leftClick(tile.x, tile.y);
         scAuditCurrent.submitted = Date.now();
@@ -154,7 +155,7 @@ function scAuditComplete()
     {
         var player = map.getCurrentPlayer();
         player.getVariables().deleteVariable(probe.test.rangeResearch);
-        if (probe.test.attacker === "SC_DRAGOON") { player.setCO("CO_SC_RAYNOR", 0); }
+        if (probe.test.attacker !== "SC_GOLIATH") { player.setCO("CO_SC_RAYNOR", 0); }
     }
     var fromX = probe.test.moved ? 7 : 8;
     [map.getTerrain(fromX, 14).getUnit(), a, d, probe.detector].forEach(function(unit, index, units)
@@ -269,6 +270,22 @@ var Init = {
         settings.setOverworldAnimations(false);
         scAuditMap.getGameRules().setMoveVision(false);
         scAuditMap.getGameRules().setFogMode(GameEnums.Fog_Off);
+        var nativeDetonate = Global.ACTION_SC_DETONATE;
+        if (nativeDetonate)
+        {
+            var canDetonate = nativeDetonate.canBePerformed;
+            nativeDetonate.canBePerformed = function(action, map)
+            {
+                var result = canDetonate.call(this, action, map);
+                if (scAuditCurrent && action.getTargetUnit() === scAuditCurrent.attacker)
+                {
+                    scAuditCurrent.result.fireChecked = true;
+                    scAuditCurrent.result.fire = result;
+                }
+                return result;
+            };
+            nativeDetonate.perform = function(action, map) { ACTION_FIRE.perform(action, map); };
+        }
         var nativeCanFire = ACTION_FIRE.canBePerformed;
         ACTION_FIRE.canBePerformed = function(action, map)
         {

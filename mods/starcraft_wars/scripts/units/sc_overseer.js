@@ -1,0 +1,13 @@
+var SC_OVERSEER = SC_createZergUnit({
+    unitId: "SC_OVERSEER",
+    name: qsTr("Overseer"),
+    description: qsTr("Aerial scout. Contaminate temporarily disables enemy property services. Pneumatized Carapace increases mobility."),
+    cost: 7000,
+    movementType: "MOVE_AIR",
+    movementPoints: 3,
+    vision: 4,
+    placeholder: DUSTER,
+    energy: true,
+    actions: ["ACTION_SC_CONTAMINATE"],
+    walk: SC_vehicleWalk("duster+walk+mask", 2, "moveair.wav")
+});

@@ -1,6 +1,6 @@
 # Harbour research
 
-Select a vacant owned Harbour as Raynor or Artanis. When Research is the only building action, the official client opens the upgrade choices directly. The menu shows cost, affected units, effect, and completion or affordability. Purchases use normal funds and take effect immediately. Several different upgrades can be purchased per turn. Research is permanent, player-specific and saved. It persists without a Harbour and stays with the researcher when ownership changes. Maps without Harbours offer no research. Native day-to-day commander abilities should be enabled.
+Select a vacant owned Harbour as Raynor, Artanis or Kerrigan. When Research is the only building action, the official client opens the upgrade choices directly. The menu shows costs and completion, uses the native disabled color for unavailable choices, and includes a short effect summary when there is room. The tables below give every full effect and eligible unit list. Purchases use normal funds and take effect immediately. Several different upgrades can be purchased per turn. Research is permanent, player-specific and saved. It persists without a Harbour and stays with the researcher when ownership changes. Maps without Harbours offer no research. Native day-to-day commander abilities should be enabled.
 
 ## Raynor · 90,000 funds total
 
@@ -28,6 +28,21 @@ Rapid Deployment intentionally refreshes a unit even if it had already acted bef
 | Singularity Charge | 14,000 | Dragoon | Adds range 2 against ground and air after movement. Adjacent counters remain possible. Fire at range 2 does not provoke a conventional counter. |
 | Khaydarin Core | 18,000 | Arbiter | Regenerates 20 energy per owner turn. Purchases start at 100. Existing energy is unchanged when research completes. Recall and Stasis Field retain existing rules. |
 | Tectonic Destabilizers | 24,000 | Tempest | Inverts the applicable terrain defense contribution when attacking. Regular defense, luck and native damage scaling remain in effect. |
+
+## Kerrigan · 79,000 funds total
+
+| Upgrade | Funds | Eligible units | Effect |
+| --- | ---: | --- | --- |
+| Glial Reconstitution | 8,000 | Roach | Increases movement from 3 to 4. |
+| Ventral Sacs | 8,000 | Overlord | Unlocks two ground cargo slots, including heavy ground units. The Overlord must empty its cargo before morphing. |
+| Pneumatized Carapace | 8,000 | Overlord, Overseer | Adds two movement to both forms. Overlord moves four and Overseer moves five. |
+| Consumption | 9,000 | Infestor | Sacrifice an adjacent owned Zerg unit to refill to 100 energy. Broodlings and units controlled by Neural Parasite are excluded. |
+| Metabolic Boost | 10,000 | Zergling | Increases movement from 3 to 5. |
+| Seismic Spines | 10,000 | Lurker (Burrowed) | Extends the ground attack from range 1–2 to 1–3. Adjacent counters still use native combat. |
+| Grooved Spines | 12,000 | Hydralisk | Extends its move-and-fire attack from range 1 to 1–2 against ground and air. |
+| Muscular Augments | 14,000 | Hydralisk | Increases movement from 3 to 4. |
+
+Malignant Creep adds one movement to eligible ground units that start their turn on friendly properties. Compatible research stacks with that bonus. Source-form upgrades stay specific to the original form. Pneumatized Carapace applies to both Overlord and Overseer.
 
 ## Extend the registry
 

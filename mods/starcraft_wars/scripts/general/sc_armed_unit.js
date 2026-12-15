@@ -46,7 +46,10 @@ function SC_createUnit(spec)
     };
     unitScript.getBaseCost = function() { return spec.cost; };
     unitScript.getMovementType = function() { return spec.movementType; };
-    unitScript.getUnitType = function() { return spec.placeholder.getUnitType(); };
+    unitScript.getUnitType = function()
+    {
+        return spec.unitType === undefined ? spec.placeholder.getUnitType() : spec.unitType;
+    };
     unitScript.getCOSpecificUnit = function() { return true; };
     unitScript.getTypeOfWeapon1 = function()
     {
@@ -67,7 +70,7 @@ function SC_createUnit(spec)
             // The engine already checks visibility, then separately checks weapon access to hidden units.
             // Allow a revealed Observer through that second check, even for indirect weapons.
             return defender.getUnitID() === "SC_OBSERVER" || defender.getUnitID() === "SC_GHOST" ||
-                defender.getUnitID() === "SC_BANSHEE" ||
+                defender.getUnitID() === "SC_BANSHEE" || defender.getUnitID() === "SC_LURKER_BURROWED" ||
                 (spec.placeholder.canAttackStealthedUnit || UNIT.canAttackStealthedUnit)(attacker, defender, map);
         };
     }

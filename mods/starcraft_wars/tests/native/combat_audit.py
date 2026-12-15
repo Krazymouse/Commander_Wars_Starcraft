@@ -12,9 +12,11 @@ HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parents[3]
 MATRIX = SOURCE / "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v0.1.csv"
 MATRIX_V08 = SOURCE / "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v0.8.csv"
-INDIRECT = {"SC_REAVER": (2, 3), "SC_TEMPEST": (2, 4), "SC_SIEGE_TANK_SIEGE": (3, 6)}
+MATRIX_V10 = SOURCE / "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v1.0.csv"
+INDIRECT = {"SC_REAVER": (2, 3), "SC_TEMPEST": (2, 4), "SC_SIEGE_TANK_SIEGE": (3, 6), "SC_RAVAGER": (3, 5)}
 AIR = {"SC_BANSHEE", "SC_VIKING_FIGHTER", "SC_BATTLECRUISER", "SC_OBSERVER", "SC_PHOENIX",
        "SC_ARBITER", "SC_TEMPEST", "SC_MEDIVAC", "SC_SCOUT", "SC_WARP_PRISM"}
+AIR |= {"SC_OVERLORD", "SC_OVERSEER", "SC_MUTALISK", "SC_CORRUPTOR", "SC_BROOD_LORD", "SC_VIPER"}
 LIMITED = {"SC_MARAUDER": 5, "SC_BANSHEE": 6, "SC_VIKING_FIGHTER": 6,
            "SC_VIKING_ASSAULT": 6, "SC_SIEGE_TANK_TANK": 6,
            "SC_SIEGE_TANK_SIEGE": 6, "SC_REAVER": 2}
@@ -83,18 +85,22 @@ def counter_scenarios():
     return cases
 
 
-def scenarios_v08(v09=False):
-    with MATRIX_V08.open(encoding="utf-8-sig", newline="") as source:
+def scenarios_v08(v09=False, v10=False):
+    with (MATRIX_V10 if v10 else MATRIX_V08).open(encoding="utf-8-sig", newline="") as source:
         headings, *rows = csv.reader(source)
     cases = []
     matrix = {(unit_id(name), unit_id(heading)): int(value) if value.isdecimal() else -1
               for name, *values in rows for heading, value in zip(headings[1:], values, strict=True)}
     for (attacker, defender), base in matrix.items():
+        researched = {"SC_HYDRALISK": "SC_RESEARCH_GROOVED", "SC_LURKER_BURROWED": "SC_RESEARCH_SEISMIC"}
+        stationary = attacker in {"SC_SIEGE_TANK_SIEGE", "SC_LURKER_BURROWED"}
         missiles = attacker == "SC_GOLIATH" and defender in AIR
         minimum, maximum = INDIRECT.get(attacker, (1, 4 if attacker == "SC_GHOST" else (2 if v09 else 3) if missiles else 1))
+        if attacker == "SC_LURKER_BURROWED":
+            maximum = 2
         variants = [("stationary", minimum)]
         if base > 0:
-            if attacker != "SC_SIEGE_TANK_SIEGE":
+            if not stationary:
                 variants.append(("moved", maximum))
             variants.append(("too_far", maximum + 1))
             if attacker in INDIRECT:
@@ -105,11 +111,14 @@ def scenarios_v08(v09=False):
                 variants.append(("missiles_empty", minimum))
                 if missiles:
                     variants.append(("middle_range", 2))
+            if attacker in researched:
+                variants.append(("researched_stationary" if stationary else "researched_moved", maximum + 1))
             if v09 and (missiles or attacker == "SC_DRAGOON"):
                 variants.append(("researched_moved", maximum + 1))
             if v09 and attacker == "SC_GOLIATH" and not missiles:
                 variants.append(("researched_ground_too_far", 2))
-            if minimum == 1 and defender not in INDIRECT and matrix[defender, attacker] > 0:
+            if (minimum == 1 and defender not in INDIRECT and "SC_BANELING" not in (attacker, defender)
+                    and matrix[defender, attacker] > 0):
                 variants.append(("damaged_counter", 1))
                 if defender in LIMITED or (defender == "SC_GOLIATH" and attacker in AIR):
                     variants.append(("empty_counter", 1))
@@ -118,24 +127,24 @@ def scenarios_v08(v09=False):
             counter_probe = label in {"damaged_counter", "empty_counter"}
             cases.append({"id": len(cases), "attacker": attacker, "defender": defender, "base": base,
                           "case": label, "moved": label in {"moved", "researched_moved"}, "distance": distance,
-                          "revealed": defender == "SC_OBSERVER", "v08": True,
+                          "revealed": defender in {"SC_OBSERVER", "SC_LURKER_BURROWED"}, "v08": True,
                           "attackSlot": int(missiles), "missilesEmpty": empty,
                           "exhausted": label == "exhausted",
                           "counterExhausted": label == "empty_counter",
                           "counterMissilesEmpty": label == "empty_counter" and defender == "SC_GOLIATH",
                           "damagedCounter": counter_probe,
                           "rangeResearch": ("SC_RESEARCH_ARES" if attacker == "SC_GOLIATH"
-                                            else "SC_RESEARCH_SINGULARITY") if label.startswith("researched_") else "",
+                                            else researched.get(attacker, "SC_RESEARCH_SINGULARITY")) if label.startswith("researched_") else "",
                           "expected": base > 0 and minimum <= distance <= maximum
-                          and label != "exhausted" and not (empty and missiles) or label == "researched_moved"})
+                          and label != "exhausted" and not (empty and missiles) or label in {"researched_moved", "researched_stationary"}})
     return cases
 
 
-def prepare(profile, map_name, smoke, counter, persistent, controls, v08, mechanics, research, v09, upgrades):
+def prepare(profile, map_name, smoke, counter, persistent, controls, v08, mechanics, research, v09, upgrades, v10=False, kerrigan=False):
     profile = profile.resolve()
     map_directory = profile / "maps/2_player"
     map_directory.mkdir(parents=True, exist_ok=True)
-    cases = scenarios_v08(v09) if v08 or v09 else counter_scenarios() if counter else scenarios()
+    cases = scenarios_v08(v09 or v10, v10) if v08 or v09 or v10 else counter_scenarios() if counter else scenarios()
     if smoke:
         pairs = {("SC_VULTURE", "SC_ARCHON"), ("SC_ZEALOT", "SC_MARINE"),
                  ("SC_VIKING_FIGHTER", "SC_PHOENIX"), ("SC_TEMPEST", "SC_OBSERVER"),
@@ -143,7 +152,7 @@ def prepare(profile, map_name, smoke, counter, persistent, controls, v08, mechan
         cases = [item for item in cases if (item["attacker"], item["defender"]) in pairs]
     payload = {"mapDirectory": map_directory.as_posix() + "/", "mapName": map_name, "cases": cases}
     script = "combat.js"
-    if persistent or mechanics or research or upgrades:
+    if persistent or mechanics or research or upgrades or kerrigan:
         saves = profile / "savegames"
         saves.mkdir(exist_ok=True)
         token = uuid4().hex
@@ -151,7 +160,7 @@ def prepare(profile, map_name, smoke, counter, persistent, controls, v08, mechan
                    "saveName": (saves / f"combat-persistence-{token}.sav").as_posix()}
         if controls:
             payload["controlSaveName"] = (saves / f"combat-controls-{token}.sav").as_posix()
-        script = ("upgrade_v09.js" if upgrades else "research_v081.js" if research else "mechanics_v08.js" if mechanics
+        script = ("kerrigan_v10.js" if kerrigan else "upgrade_v09.js" if upgrades else "research_v081.js" if research else "mechanics_v08.js" if mechanics
                   else "persistent_combat.js")
     (profile / "init.js").write_text("var SC_AUDIT = " + json.dumps(payload) + ";\n" +
                                     (HERE / script).read_text(encoding="utf-8"), encoding="utf-8")
@@ -193,12 +202,14 @@ def valid_v08(case, actual, matrix):
     slot = case["attackSlot"]
     defender_slot = int(defender == "SC_GOLIATH" and attacker in AIR)
     counter = (case["distance"] == 1 and defender not in INDIRECT and matrix[defender, attacker] > 0
-               and not case["counterExhausted"])
+               and "SC_BANELING" not in (attacker, defender) and not case["counterExhausted"])
     valid = actual["fireChecked"] and actual["attackWeaponSlot"] == slot and actual["attackDamage"] >= 0
     if actual["attackerHp"] > 0:
         valid &= actual["spent"]
         valid &= actual["ammoAfter"] == actual["ammoBefore"] - int(attacker in LIMITED)
         valid &= actual["ammo2After"] == actual["ammo2Before"] - slot
+    if attacker == "SC_BANELING":
+        valid &= actual["attackerHp"] == 0
     if case["damagedCounter"]:
         valid &= actual["defenderHp"] > 0
     if actual["defenderHp"] > 0:
@@ -209,7 +220,7 @@ def valid_v08(case, actual, matrix):
     return valid
 
 
-def report(log, destination, counter, v08, v09):
+def report(log, destination, counter, v08, v09, v10=False):
     observed = {}
     for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
         marker = re.search(r"SC_AUDIT result (\{.*\})", line)
@@ -219,12 +230,12 @@ def report(log, destination, counter, v08, v09):
                 raise ValueError(f"Duplicate native result {result['id']}")
             observed[result["id"]] = result
     checks = []
-    cases = scenarios_v08(v09) if v08 or v09 else counter_scenarios() if counter else scenarios()
+    cases = scenarios_v08(v09 or v10, v10) if v08 or v09 or v10 else counter_scenarios() if counter else scenarios()
     matrix = {(case["attacker"], case["defender"]): case["base"] for case in cases}
     for case in cases:
         actual = observed.get(case["id"])
         verdict = "missing"
-        if actual and (v08 or v09):
+        if actual and (v08 or v09 or v10):
             verdict = "pass" if valid_v08(case, actual, matrix) else "fail"
         elif actual and counter:
             verdict = "pass" if actual["executed"] and valid_counter(case, actual) else "fail"
@@ -277,6 +288,8 @@ if __name__ == "__main__":
     mode.add_argument("--persistent", action="store_true")
     mode.add_argument("--v08", action="store_true")
     mode.add_argument("--v09", action="store_true")
+    mode.add_argument("--v10", action="store_true")
+    mode.add_argument("--kerrigan", action="store_true")
     mode.add_argument("--mechanics", action="store_true")
     mode.add_argument("--research", action="store_true")
     mode.add_argument("--upgrades", action="store_true")
@@ -287,11 +300,12 @@ if __name__ == "__main__":
     results.add_argument("--counter", action="store_true")
     results.add_argument("--v08", action="store_true")
     results.add_argument("--v09", action="store_true")
+    results.add_argument("--v10", action="store_true")
     args = parser.parse_args()
     if args.command == "prepare":
         if args.controls and not args.persistent:
             parser.error("--controls requires --persistent")
         prepare(args.profile, args.map_name, args.smoke, args.counter, args.persistent, args.controls,
-                args.v08, args.mechanics, args.research, args.v09, args.upgrades)
+                args.v08, args.mechanics, args.research, args.v09, args.upgrades, args.v10, args.kerrigan)
     else:
-        raise SystemExit(0 if report(args.log, args.destination, args.counter, args.v08, args.v09) else 1)
+        raise SystemExit(0 if report(args.log, args.destination, args.counter, args.v08, args.v09, args.v10) else 1)

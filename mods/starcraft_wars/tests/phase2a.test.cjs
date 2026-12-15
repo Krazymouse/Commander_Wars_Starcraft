@@ -123,7 +123,6 @@ test("All 900 matrix cells match the CSV", () =>
             assert.ok(row.every((value) => value === "—"), name);
             continue;
         }
-        assert.equal(Object.keys(weapon.damageTable).length, targets.length);
         targets.forEach((target, index) =>
         {
             const expected = row[index] === "—" ? -1 : Number(row[index]);

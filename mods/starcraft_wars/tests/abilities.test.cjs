@@ -91,7 +91,7 @@ function fixture()
         vm.runInContext(fs.readFileSync(file, "utf8"), context, { filename: file });
     }
     load(path.join(repo, "resources/scripts/general/action.js"));
-    for (const name of ["sc_energy", "sc_stasis", "sc_unit_action", "sc_targets", "sc_arbiter_transport", "sc_fixed_damage", "sc_terrain", "sc_guardian_shield", "sc_research", "sc_research_status", "sc_weapon", "sc_cloak"])
+    for (const name of ["sc_energy", "sc_zerg_status", "sc_zerg_units", "sc_stasis", "sc_unit_action", "sc_targets", "sc_arbiter_transport", "sc_fixed_damage", "sc_terrain", "sc_guardian_shield", "sc_research", "sc_research_status", "sc_weapon", "sc_cloak"])
     {
         load(path.join(mod, "scripts/general", name + ".js"));
     }

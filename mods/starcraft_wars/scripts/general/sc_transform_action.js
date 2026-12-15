@@ -42,6 +42,7 @@ function SC_createTransformAction(spec)
         unit.setHp(hp);
         unit.setAmmo1(ammo);
         unit.setFuel(fuel);
+        SC_refreshZergIcons(unit, map);
         unit.setHasMoved(true);
     };
     return script;

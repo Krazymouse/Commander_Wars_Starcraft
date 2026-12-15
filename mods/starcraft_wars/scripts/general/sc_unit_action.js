@@ -54,12 +54,23 @@ function SC_createUnitAction(spec)
         return (spec.energy === undefined || SC_getEnergy(unit) >= spec.energy) && (!spec.ready || spec.ready(unit));
     }
 
+    function findLanding(unit, action, map, point, visit)
+    {
+        var center = spec.landingCenter(action, point);
+        return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(function(offset)
+        {
+            var tile = Qt.point(center.x + offset[0], center.y + offset[1]);
+            return map.onMap(tile.x, tile.y) && spec.landing(unit, action, map, point, tile) && visit(tile);
+        });
+    }
+
     function accepts(unit, action, map, point)
     {
         return map.onMap(point.x, point.y) && (!spec.range ||
             (SC_distance(action.getActionTarget(), point) >= 1 &&
              SC_distance(action.getActionTarget(), point) <= spec.range)) &&
-            spec.target(unit, SC_castTarget(action, map, point), point, map, action);
+            spec.target(unit, SC_castTarget(action, map, point), point, map, action) &&
+            (!spec.landing || findLanding(unit, action, map, point, function() { return true; }));
     }
 
     function findTargets(unit, action, map, visit)
@@ -99,13 +110,15 @@ function SC_createUnitAction(spec)
     script.canBePerformed = function(action, map)
     {
         var unit = SC_actionUnit(action, map, spec.unit, false);
-        return !!unit && eligible(unit) && (!spec.target ||
+        return !!unit && eligible(unit) &&
+            (!spec.stationary || SC_distance(action.getTarget(), action.getActionTarget()) === 0) &&
+            (!spec.target ||
             findTargets(unit, action, map, function() { return true; }));
     };
 
     script.isFinalStep = function(action)
     {
-        return !spec.target || action.getInputStep() === 1;
+        return !spec.target || action.getInputStep() === (spec.landing ? 2 : 1);
     };
 
     if (spec.target)
@@ -117,7 +130,16 @@ function SC_createUnitAction(spec)
             data.setColor("#C800FFFF");
             if (unit && eligible(unit))
             {
-                findTargets(unit, action, map, function(point) { data.addPoint(point); return false; });
+                if (spec.landing && action.getInputStep() === 1)
+                {
+                    action.startReading();
+                    var point = Qt.point(action.readDataInt32(), action.readDataInt32());
+                    if (accepts(unit, action, map, point))
+                    {
+                        findLanding(unit, action, map, point, function(tile) { data.addPoint(tile); return false; });
+                    }
+                }
+                else { findTargets(unit, action, map, function(point) { data.addPoint(point); return false; }); }
             }
         };
     }
@@ -125,15 +147,17 @@ function SC_createUnitAction(spec)
     script.perform = function(action, map)
     {
         var unit = SC_actionUnit(action, map, spec.unit, true);
-        if (!unit || !eligible(unit))
+        if (!unit || !eligible(unit) ||
+            (spec.stationary && SC_distance(action.getTarget(), action.getActionTarget()) !== 0))
         {
             return;
         }
         var point = null;
         var target = null;
+        var landing = null;
         if (spec.target)
         {
-            if (action.getInputStep() !== 1)
+            if (!script.isFinalStep(action))
             {
                 return;
             }
@@ -144,9 +168,17 @@ function SC_createUnitAction(spec)
                 return;
             }
             target = SC_castTarget(action, map, point);
+            if (spec.landing)
+            {
+                landing = Qt.point(action.readDataInt32(), action.readDataInt32());
+                if (!findLanding(unit, action, map, point, function(tile) { return SC_distance(tile, landing) === 0; }))
+                {
+                    return;
+                }
+            }
         }
         var walking = SC_moveForAction(unit, action, map);
-        if (spec.apply(unit, target, point, map, walking) === false)
+        if (spec.apply(unit, target, point, map, walking, landing) === false)
         {
             return;
         }

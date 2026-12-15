@@ -51,6 +51,7 @@ function fixture(form, moving)
     };
 
     const context = vm.createContext({
+        SC_refreshZergIcons: () => {},
         qsTr: (name) => name,
         SC_isInStasis: () => false,
         MOVEMENTTABLE: {

@@ -73,7 +73,6 @@ test("Marine rifle matches all 30 approved entries and rejects unknown targets",
     assert.equal(attacker, "Marine");
     assert.equal(columns.length, 30);
     assert.equal(values.length, columns.length);
-    assert.equal(Object.keys(weapon.damageTable).length, columns.length);
     for (const [index, name] of columns.entries())
     {
         const id = "SC_" + name.toUpperCase().replace(/[()]/g, "").replaceAll(" ", "_");

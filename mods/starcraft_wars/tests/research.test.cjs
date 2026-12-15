@@ -9,7 +9,7 @@ const scripts = path.join(__dirname, "../scripts");
 function fixture()
 {
     const context = vm.createContext({ACTION: {}, CO: {}, qsTr: (text) => text});
-    for (const name of ["general/sc_research", "general/sc_energy", "actions/ACTION_SC_RESEARCH", "cos/co_sc_artanis", "cos/co_sc_raynor"])
+    for (const name of ["general/sc_zerg_status", "general/sc_research", "general/sc_energy", "actions/ACTION_SC_RESEARCH", "cos/co_sc_artanis", "cos/co_sc_raynor"])
     {
         const file = path.join(scripts, name + ".js");
         vm.runInContext(fs.readFileSync(file, "utf8"), context, {filename: file});
@@ -20,6 +20,7 @@ function fixture()
         const result = {
             funds: 10000,
             slots: [],
+            getPlayerID: () => 0,
             getCO(slot) { return this.slots[slot] ?? null; },
             getFunds() { return this.funds; },
             addFunds(amount) { this.funds += amount; },
@@ -34,9 +35,10 @@ function fixture()
     const own = player("CO_SC_ARTANIS");
     const rival = player("CO_SC_ARTANIS");
     const raynor = player("CO_SC_RAYNOR");
+    const kerrigan = player("CO_SC_KERRIGAN");
     const map = {current: own, getCurrentPlayer() { return this.current; }};
     const building = {id: "HARBOUR", owner: own, getOwner() { return this.owner; },
-        getBuildingID() { return this.id; }};
+        getBuildingID() { return this.id; }, getVariables: () => ({getVariable: () => null})};
     const action = {
         target: null, step: 1, id: "SC_RESEARCH_CHARGE", cost: 5000,
         getTargetBuilding: () => building,
@@ -57,7 +59,7 @@ function fixture()
         context.ACTION_SC_RESEARCH.getStepData(action, {addData: (...item) => items.push(item)}, map);
         return items;
     }
-    return {context, own, rival, raynor, map, building, action, unit, options,
+    return {context, own, rival, raynor, kerrigan, map, building, action, unit, options,
         research: context.ACTION_SC_RESEARCH, artanis: context.CO_SC_ARTANIS};
 }
 
@@ -69,13 +71,13 @@ test("Harbour Research advertises the effect, affordability and completion", () 
     assert.ok(research.canBePerformed(action, map));
     own.funds = 4999;
     assert.deepEqual(options().slice(0, 1), [[
-        "Charge (5000 funds) · Owned Zealots gain +1 movement. Insufficient funds",
+        "Charge (5000) · Zealot move +1",
         "SC_RESEARCH_CHARGE", "repair", 5000, false,
     ]]);
     own.funds = 5000;
     assert.equal(options()[0][4], true);
     research.perform(action, map);
-    assert.match(options()[0][0], /Completed/);
+    assert.match(options()[0][0], /Done/);
     assert.equal(options()[0][4], false);
 });
 
@@ -132,14 +134,16 @@ test("Swift Retribution readies purchases by this Artanis through the native pur
     assert.deepEqual([...purchases, foreign].map((entry) => entry.moved), [false, false, true]);
 });
 
-test("all 15 registered upgrades match approved prices and commander-specific menus", () =>
+test("all 23 registered upgrades match approved prices and commander-specific menus", () =>
 {
-    const {own, raynor, map, building, options} = fixture();
+    const {own, raynor, kerrigan, map, building, options} = fixture();
     const approved = [
         [own, ["Charge", "Apial Sensors", "Khaydarin Amulet", "Reaver Capacity", "Anion Pulse Crystals",
             "Singularity Charge", "Khaydarin Core", "Tectonic Destabilizers"], [5, 7, 9, 10, 13, 14, 18, 24], 100],
         [raynor, ["Concussive Shells", "Combat Drugs", "Rapid Deployment", "Ares-Class Targeting",
             "Mercenary Munitions", "Cloaking Field", "Tactical Jump"], [4, 8, 10, 10, 12, 18, 28], 90],
+        [kerrigan, ["Glial Reconstitution", "Ventral Sacs", "Pneumatized Carapace", "Consumption",
+            "Metabolic Boost", "Seismic Spines", "Grooved Spines", "Muscular Augments"], [8, 8, 8, 9, 10, 10, 12, 14], 79],
     ];
     const ids = [];
     for (const [player, names, prices, total] of approved)
@@ -155,7 +159,7 @@ test("all 15 registered upgrades match approved prices and commander-specific me
             ids.push(entry[1]);
         });
     }
-    assert.equal(new Set(ids).size, 15);
+    assert.equal(new Set(ids).size, 23);
 });
 
 test("Artanis pays for distinct upgrades in one turn and starting resources apply only to purchases", () =>
@@ -240,4 +244,16 @@ test("research modifiers remain unit-scoped and terrain inversion preserves regu
     {
         assert.equal(Math.trunc(regular + 1.5 - reduction), Math.trunc(regular - 1.5));
     }
+});
+
+test("compact Harbour labels preserve purchase options at narrow viewport widths", () =>
+{
+    const {context, kerrigan, map, building, options} = fixture();
+    map.current = building.owner = kerrigan;
+    context.settings = {getStageWidth: () => 640};
+    kerrigan.funds = 20000;
+    const entries = options();
+    assert.equal(entries.length, 8);
+    assert.equal(entries[2][0], "Pneumatized Carapace (8000)");
+    assert.ok(entries.every((entry) => entry[0].length <= 40 && entry[4]));
 });
