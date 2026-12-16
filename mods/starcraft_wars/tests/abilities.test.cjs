@@ -467,14 +467,15 @@ test("Adept Transfer checks the final tile and consumes readiness", () =>
         },
     };
     transfer.perform(action(adept, point(2, 1), point(6, 1)), map);
+    transfer.perform(action(adept, point(2, 1), point(5, 1)), map);
     transfer.perform(action(adept, point(2, 1), point(3, 1)), map);
     assert.deepEqual(adept.position, point(1, 1));
-    transfer.perform(action(adept, point(2, 1), point(5, 1)), map);
+    transfer.perform(action(adept, point(2, 1), point(4, 1)), map);
     assert.deepEqual(adept.position, point(2, 1));
     complete();
-    assert.deepEqual([adept.position, adept.fuel, adept.moved], [point(5, 1), 98, true]);
+    assert.deepEqual([adept.position, adept.fuel, adept.moved], [point(4, 1), 98, true]);
     transfer.perform(action(adept, adept.position, point(6, 1)), map);
-    assert.deepEqual(adept.position, point(5, 1));
+    assert.deepEqual(adept.position, point(4, 1));
 });
 
 test("Guardian Shield snapshots owned units, does not stack, and expires on the owner's next turn", () =>

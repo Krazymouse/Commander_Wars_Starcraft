@@ -127,11 +127,11 @@ var qaSteps = [
         var detour = qaMovementCost(hostile, 8, 12);
         qaAssert("Hostile air detours around visible Force Field (cost " + detour + ")",
             !field.isStealthed(hostile.getOwner()) && detour === 4);
-        qaAction("ACTION_SC_TRANSFER", 12, 12, 12, 11, 14, 10);
+        qaAction("ACTION_SC_TRANSFER", 12, 12, 12, 11, 14, 11);
     }],
     [1, function()
     {
-        var adept = qaAt(14, 10);
+        var adept = qaAt(14, 11);
         qaAssert("Adept moves then teleports, spends action", adept && adept.getUnitID() === "SC_ADEPT" &&
             adept.getHasMoved() && adept.getFuel() === 98 && qaAt(12, 12) === null);
         qaAction("ACTION_LOAD", 11, 10, 11, 9);

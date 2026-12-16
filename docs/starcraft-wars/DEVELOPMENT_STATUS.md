@@ -1,5 +1,9 @@
 # StarCraft Wars development status
 
+## v1.1.5 Adept mobility balance
+
+Playtesting identified the Adept's combination of immediate deployment, four base movement and three-tile Psionic Transfer as too strong. Reduce base movement to two and Transfer range to two (Manhattan distance from the movement destination), for a maximum unmodified reach of four tiles instead of seven. Both unit and ability descriptions reflect the new range. The Adept retains automatic capture on a legal landing tile, zero-energy Transfer, its 3,000-fund price and all other mechanics. Swift Retribution is unchanged. Zerglings retain normal capture speed from v1.1.4. Updated the automated stat and Transfer expectations, including rejection at range three, and the native movement/Transfer fixture. The full regression suite and official client have not been run for this patch. See [v1.1.5 design addendum](StarCraft_Wars_GDD_v1.1.5.md).
+
 ## v1.1.4 playtest balance correction
 
 Playtesting found that Zerglings' weak offensive performance justifies their normal capture speed. Restore the pre-v1.1.3 Zergling script byte-for-byte, including its description, removing the special negative capture modifier. The native base capture rate is once again rounded HP (10 points at full health, two actions for a standard property), with any ordinary CO bonuses unchanged. Price remains 500 funds; other mechanics remain unchanged. Existing progress is not reset.

@@ -1,10 +1,10 @@
 var ACTION_SC_TRANSFER = SC_createUnitAction({
     unit: "SC_ADEPT",
     name: qsTr("Psionic Transfer"),
-    description: qsTr("Teleport to an empty infantry-passable tile within three spaces after moving. Automatically captures a legal property on landing. Spends the Adept’s action."),
+    description: qsTr("Teleport to an empty infantry-passable tile within two spaces after moving. Automatically captures a legal property on landing. Spends the Adept’s action."),
     zeroEnergy: true,
     icon: "wait",
-    range: 3,
+    range: 2,
     consumesAction: false,
     target: function(unit, target, point, map, action)
     {
