@@ -26,7 +26,7 @@ CO_SC_ARTANIS.loadCOMusic = function(co, map)
 
 CO_SC_ARTANIS.getCODescription = function()
 {
-    return qsTr("Swift Retribution: Freshly purchased units are ready to act. Factories and Airports can produce again as soon as their tile is empty. Research Protoss upgrades at vacant owned Harbours.");
+    return qsTr("Swift Retribution: Freshly purchased units are ready to act. Factories and Airports can produce again as soon as their tile is empty.");
 };
 
 CO_SC_ARTANIS.buildedUnit = function(co, unit)
