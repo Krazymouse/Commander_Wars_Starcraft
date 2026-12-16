@@ -1,5 +1,11 @@
 # StarCraft Wars development status
 
+## v1.1.3 Zergling capture balance
+
+Zerglings retain their 500-fund cost and capture eligibility, but their base capture contribution is now 75% of native rounded HP, rounded down with a minimum of one point for living units. At full health the contribution is seven points per action, requiring three actions to capture a standard 20-point property (7, 14, completion). All other units retain their previous capture rates. The implementation uses the existing per-unit `getCaptureBonus` hook and preserves separately applied native CO capture modifiers. No engine changes or damage matrix changes. Existing capture progress is retained; the new rate applies to subsequent capture actions.
+
+Two focused Node tests passed in an isolated harness loading the updated Zergling script and modeling the native additive capture calculation, covering every rounded HP value from 1 to 10 and the three-action capture. The full mod regression suite, official client, packaging, and multiplayer were not rerun for this patch. Verify native capture forecasts, property ownership after the third action, damaged Zerglings and multiplayer synchronization during playtesting. See [v1.1.3 design addendum](StarCraft_Wars_GDD_v1.1.3.md).
+
 ## v1.1.2 commander selection
 
 The native commander picker has a **StarCraft Wars** tab for Raynor, Artanis, and Kerrigan. The game also shows the category in its named commander groups. The mod registers the `SCW` banner and icon in its own game atlas and extends `PLAYER.getArmies()` and `PLAYER.getArmyNames()`. Native commander filtering discovers the members directly.
