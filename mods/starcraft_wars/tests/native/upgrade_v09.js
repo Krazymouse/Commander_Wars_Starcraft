@@ -89,12 +89,12 @@ var qaSteps = [
             goliath.getMaxRange(Qt.point(4, 10)) === 2);
         p.setFunds(100000);
         qaClick(4, 4);
-        qaInput().menuItemSelected("SC_RESEARCH_TACTICAL_JUMP", 28000);
+        qaInput().menuItemSelected("SC_RESEARCH_TACTICAL_JUMP", 13000);
     }],
     [0, function()
     {
         var p = qaPlayer(0), q = qaPlayer(1);
-        qaAssert("native Tactical Jump purchase debits 28000", p.getFunds() === 72000);
+        qaAssert("native Tactical Jump purchase debits 13000", p.getFunds() === 87000);
         qaGrant(p, ["ARES", "CONCUSSIVE", "COMBAT_DRUGS", "RAPID_DEPLOYMENT", "MERCENARY", "CLOAKING"]);
         qaAssert("upgraded Goliath hits air at three but ground remains adjacent",
             qaAttack(qaAt(4, 10), qaAt(7, 10)) && !qaAttack(qaAt(4, 10), qaAt(6, 10)) &&
@@ -277,8 +277,8 @@ var qaSteps = [
     [1, function()
     {
         var unit = qaAt(17, 4);
-        qaAssert("purchased Arbiter starts with full energy and ready under Swift Retribution",
-            unit && unit.getUnitID() === "SC_ARBITER" && SC_getEnergy(unit) === 200 && !unit.getHasMoved());
+        qaAssert("purchased Arbiter starts with full energy and spent under Guardian Shield",
+            unit && unit.getUnitID() === "SC_ARBITER" && SC_getEnergy(unit) === 200 && unit.getHasMoved());
         var map = qaMap(), owner = qaPlayer(1);
         map.getGameRules().setUnitLimit(0);
         // Exercise the native build action body for these extra unit types.
@@ -298,11 +298,13 @@ var qaSteps = [
             }, map);
         });
         var templar = qaAt(17, 9), reaver = qaAt(17, 10);
-        qaAssert("purchased High Templar starts with full energy and ready",
-            templar && templar.getUnitID() === "SC_HIGH_TEMPLAR" && SC_getEnergy(templar) === 200 && !templar.getHasMoved());
-        qaAssert("purchased Reaver starts with three Scarabs and ready",
-            reaver && reaver.getUnitID() === "SC_REAVER" && reaver.getAmmo1() === 3 && !reaver.getHasMoved());
+        qaAssert("purchased High Templar starts with full energy and spent",
+            templar && templar.getUnitID() === "SC_HIGH_TEMPLAR" && SC_getEnergy(templar) === 200 && templar.getHasMoved());
+        qaAssert("purchased Reaver starts with three Scarabs and spent",
+            reaver && reaver.getUnitID() === "SC_REAVER" && reaver.getAmmo1() === 3 && reaver.getHasMoved());
         reaver.setAmmo1(2);
+        // Explicitly ready the QA unit to isolate the Scarab ability test.
+        reaver.setHasMoved(false);
     }],
     [1, function() { qaAction("ACTION_SC_CREATE_SCARAB", [17, 10], [17, 10]); }],
     [1, function()

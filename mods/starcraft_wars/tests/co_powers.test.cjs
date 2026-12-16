@@ -44,6 +44,7 @@ function fixture(width = 8, height = 4)
     })));
     const rules = {
         getParallelCos: () => false,
+        getEnableDayToDayCoAbilities: () => true,
         getPowerGainMode: () => enums.PowerGainMode_Money,
         getPowerGainZone: () => enums.PowerGainZone_Global,
         getPowerUsageReduction: () => 0.1,
@@ -246,4 +247,49 @@ test("power firepower and regular defense apply only to owned units while the na
     assert.deepEqual(get(artanis, owned), [0, 0]);
     map.getGameRules().getParallelCos = () => true;
     assert.deepEqual(get(artanis, owned), [10, 40]);
+});
+
+
+test("Guardian Shield triggers at exact HP 4, stacks with powers, and respects owner and day-to-day rules", () =>
+{
+    const {artanis, co, map, own, ally, unit, enums} = fixture();
+    const u = unit("ZEALOT", own);
+    const defense = v => artanis.getDeffensiveBonus(co, null, 0, 0, v);
+    for (const [mode, base] of [[enums.PowerMode_Off, 0], [enums.PowerMode_Power, 10], [enums.PowerMode_Superpower, 40], [enums.PowerMode_Tagpower, 40]])
+    {
+        co.mode = mode;
+        for (const [hp, bonus] of [[5, 0], [4.01, 0], [4, 10], [2, 10]])
+        {
+            u.hp = hp;
+            assert.equal(defense(u), base + bonus);
+        }
+        assert.equal(defense(unit("ZEALOT", ally, {hp: 2})), 0);
+    }
+    map.getGameRules().getEnableDayToDayCoAbilities = () => false;
+    assert.equal(defense(u), 40);
+    co.mode = enums.PowerMode_Off;
+    assert.equal(defense(u), 0);
+});
+
+test("Stimpack grants thirty firepower to combat infantry and stacks with Mercenary Munitions", () =>
+{
+    const {raynor, co, own, ally, unit, enums} = fixture();
+    own.getCO = i => i === 0 ? co : null;
+    co.getCoID = () => "CO_SC_RAYNOR";
+    let upgrade = 0;
+    own.getVariables = () => ({getVariable: () => ({readDataInt32: () => upgrade})});
+    for (const id of ["MARINE", "FIREBAT", "MARAUDER", "GHOST", "REAPER"])
+    {
+        const u = unit(id, own);
+        for (const [mode, base] of [[enums.PowerMode_Off, 0], [enums.PowerMode_Power, 10], [enums.PowerMode_Superpower, 30], [enums.PowerMode_Tagpower, 30]])
+        {
+            co.mode = mode;
+            upgrade = 0;
+            assert.equal(raynor.getOffensiveBonus(co, u), base);
+            upgrade = 1;
+            assert.equal(raynor.getOffensiveBonus(co, u), base + 15);
+        }
+    }
+    assert.equal(raynor.getOffensiveBonus(co, unit("GOLIATH", own)), 10);
+    assert.equal(raynor.getOffensiveBonus(co, unit("MARINE", ally)), 0);
 });

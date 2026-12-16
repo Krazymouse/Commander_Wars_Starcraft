@@ -10,7 +10,7 @@ var WEAPON_SC_SIEGE_TANK_TANK = SC_createWeapon(qsTr("Tank Cannon"), {
     SC_SIEGE_TANK_TANK: 65,
     SC_SIEGE_TANK_SIEGE: 65,
     SC_BATTLECRUISER: -1,
-    SC_ZEALOT: 35,
+    SC_ZEALOT: 45,
     SC_OBSERVER: -1,
     SC_DRAGOON: 70,
     SC_HIGH_TEMPLAR: 60,

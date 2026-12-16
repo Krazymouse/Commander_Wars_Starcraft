@@ -9,7 +9,7 @@ var WEAPON_SC_CORRUPTOR = SC_createWeapon(qsTr("Parasitic Spore"), {
     SC_VIKING_ASSAULT: -1,
     SC_SIEGE_TANK_TANK: -1,
     SC_SIEGE_TANK_SIEGE: -1,
-    SC_BATTLECRUISER: 75,
+    SC_BATTLECRUISER: 40,
     SC_ZEALOT: -1,
     SC_OBSERVER: 200,
     SC_DRAGOON: -1,

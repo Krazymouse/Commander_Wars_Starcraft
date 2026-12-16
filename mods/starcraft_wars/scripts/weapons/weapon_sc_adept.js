@@ -10,7 +10,7 @@ var WEAPON_SC_ADEPT = SC_createWeapon(qsTr("Psionic Glaive"), {
     SC_SIEGE_TANK_TANK: 15,
     SC_SIEGE_TANK_SIEGE: 15,
     SC_BATTLECRUISER: -1,
-    SC_ZEALOT: 55,
+    SC_ZEALOT: 69,
     SC_OBSERVER: -1,
     SC_DRAGOON: 30,
     SC_HIGH_TEMPLAR: 85,

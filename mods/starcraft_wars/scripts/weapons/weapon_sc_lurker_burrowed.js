@@ -10,7 +10,7 @@ var WEAPON_SC_LURKER_BURROWED = SC_createWeapon(qsTr("Subterranean Spines"), {
     SC_SIEGE_TANK_TANK: 55,
     SC_SIEGE_TANK_SIEGE: 55,
     SC_BATTLECRUISER: -1,
-    SC_ZEALOT: 100,
+    SC_ZEALOT: 125,
     SC_OBSERVER: -1,
     SC_DRAGOON: 70,
     SC_HIGH_TEMPLAR: 160,

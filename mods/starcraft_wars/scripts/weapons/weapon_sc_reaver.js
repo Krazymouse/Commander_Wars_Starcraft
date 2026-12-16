@@ -10,7 +10,7 @@ var WEAPON_SC_REAVER = SC_createWeapon(qsTr("Scarab"), {
     SC_SIEGE_TANK_TANK: 85,
     SC_SIEGE_TANK_SIEGE: 85,
     SC_BATTLECRUISER: -1,
-    SC_ZEALOT: 120,
+    SC_ZEALOT: 150,
     SC_OBSERVER: -1,
     SC_DRAGOON: 130,
     SC_HIGH_TEMPLAR: 140,

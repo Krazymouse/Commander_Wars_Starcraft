@@ -38,7 +38,7 @@ CO_SC_RAYNOR.getSuperPowerName = function()
 
 CO_SC_RAYNOR.getSuperPowerDescription = function()
 {
-    return qsTr("Owned Marines, Firebats and Marauders above 2 HP lose 2 HP and can act again. Units in cargo or active Stasis are skipped. Owned units gain +10 firepower and +10 defense until Raynor’s next turn.");
+    return qsTr("Owned Marines, Firebats and Marauders above 2 HP lose 2 HP and can act again. Units in cargo or active Stasis are skipped for reactivation. Owned Marines, Firebats, Marauders, Ghosts and Reapers gain +30 firepower; other owned units gain +10 firepower. All owned units gain +10 defense until Raynor’s next turn.");
 };
 
 CO_SC_RAYNOR.getPowerDescription = function()
@@ -53,7 +53,14 @@ CO_SC_RAYNOR.getPowerSentences = function()
 
 CO_SC_RAYNOR.getOffensiveBonus = function(co, attacker)
 {
-    return SC_getPowerCombatBonus(co, attacker) + (SC_coResearch(co, attacker, "MERCENARY") ? 15 : 0);
+    var bonus = SC_getPowerCombatBonus(co, attacker);
+    if (bonus && (co.getPowerMode() === GameEnums.PowerMode_Superpower ||
+        co.getPowerMode() === GameEnums.PowerMode_Tagpower) &&
+        ["SC_MARINE", "SC_FIREBAT", "SC_MARAUDER", "SC_GHOST", "SC_REAPER"].indexOf(attacker.getUnitID()) >= 0)
+    {
+        bonus += 20;
+    }
+    return bonus + (SC_coResearch(co, attacker, "MERCENARY") ? 15 : 0);
 };
 
 CO_SC_RAYNOR.getDeffensiveBonus = function(co, attacker, atkPosX, atkPosY, defender)

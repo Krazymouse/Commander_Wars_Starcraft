@@ -2,7 +2,7 @@ var SC_ROACH = SC_createZergUnit({
     unitId: "SC_ROACH",
     name: qsTr("Roach"),
     description: qsTr("Crawler that can capture properties and morph into a Ravager. Glial Reconstitution increases movement."),
-    cost: 5000,
+    cost: 4000,
     movementType: "MOVE_CRAWLER",
     movementPoints: 3,
     vision: 2,

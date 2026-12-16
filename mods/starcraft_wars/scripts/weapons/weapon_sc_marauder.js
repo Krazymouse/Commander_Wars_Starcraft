@@ -10,7 +10,7 @@ var WEAPON_SC_MARAUDER = SC_createWeapon(qsTr("Punisher Grenades"), {
     SC_SIEGE_TANK_TANK: 75,
     SC_SIEGE_TANK_SIEGE: 75,
     SC_BATTLECRUISER: -1,
-    SC_ZEALOT: 30,
+    SC_ZEALOT: 40,
     SC_OBSERVER: -1,
     SC_DRAGOON: 75,
     SC_HIGH_TEMPLAR: 60,

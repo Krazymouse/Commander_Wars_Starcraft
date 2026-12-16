@@ -1,5 +1,9 @@
 # StarCraft Wars development status
 
+## v1.1.12 playtest balance
+
+Approved commander, unit, research and damage changes are recorded in [release notes](RELEASE_NOTES_v1.1.12.md). The [current matrix](StarCraft_Wars_Damage_Matrix_v1.1.12.csv) changes 42 entries from v1.1.11. Historical matrices are preserved. Updated regression expectations; full suite and official client not run.
+
 ## v1.1.11 Goliath anti-ground balance
 
 Reduce Goliath Twin Autocannons damage against 32 ordinary ground targets by 25% (multiply by 0.75 and round to the nearest integer, half up). Preserve the special Force Field damage of 500, all prohibited targets, and all 16 anti-air missile matchups. Hydralisk incoming Goliath damage falls from 55 to 41; Hydralisk outgoing damage against Goliath remains 59. Both Lurker forms take 60 instead of 80. Cost, movement, weapon ranges, ammunition, research, music and other combat rows are unchanged. The [current matrix](StarCraft_Wars_Damage_Matrix_v1.1.11.csv) preserves 2,369 entries from v1.1.10 and changes only the Goliath ground row. Historical matrices remain intact. Updated automated expectations for the original and full roster, plus native audit expectations. Source comparisons performed; full tests and native client not run for this patch.

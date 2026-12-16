@@ -10,7 +10,7 @@ var WEAPON_SC_GHOST = SC_createWeapon(qsTr("C-10 Canister Rifle"), {
     SC_SIEGE_TANK_TANK: 25,
     SC_SIEGE_TANK_SIEGE: 25,
     SC_BATTLECRUISER: 5,
-    SC_ZEALOT: 100,
+    SC_ZEALOT: 125,
     SC_OBSERVER: 120,
     SC_DRAGOON: 45,
     SC_HIGH_TEMPLAR: 150,

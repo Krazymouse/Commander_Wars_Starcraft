@@ -10,7 +10,7 @@ var WEAPON_SC_ROACH = SC_createWeapon(qsTr("Acid Saliva"), {
     SC_SIEGE_TANK_TANK: 20,
     SC_SIEGE_TANK_SIEGE: 20,
     SC_BATTLECRUISER: -1,
-    SC_ZEALOT: 40,
+    SC_ZEALOT: 50,
     SC_OBSERVER: -1,
     SC_DRAGOON: 35,
     SC_HIGH_TEMPLAR: 65,

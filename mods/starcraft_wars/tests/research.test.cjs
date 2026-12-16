@@ -8,7 +8,7 @@ const scripts = path.join(__dirname, "../scripts");
 
 function fixture()
 {
-    const context = vm.createContext({ACTION: {}, CO: {}, qsTr: (text) => text});
+    const context = vm.createContext({ACTION: {}, CO: {}, GameEnums: {PowerMode_Superpower: 2, PowerMode_Tagpower: 3}, qsTr: (text) => text});
     for (const name of ["general/sc_zerg_status", "general/sc_research", "general/sc_energy", "actions/ACTION_SC_RESEARCH", "cos/co_sc_artanis", "cos/co_sc_raynor"])
     {
         const file = path.join(scripts, name + ".js");
@@ -30,7 +30,7 @@ function fixture()
                 deleteVariable: (id) => data.delete(id),
             }; },
         };
-        result.slots.push({getCoID: () => commander, getOwner: () => result});
+        result.slots.push({getCoID: () => commander, getOwner: () => result, getPowerMode: () => 1});
         return result;
     }
     const own = player("CO_SC_ARTANIS");
@@ -123,7 +123,7 @@ test("Charge applies once to current and future owned Zealots without refreshing
     assert.equal(artanis.getMovementpointModifier(own.getCO(1), existing), 0);
 });
 
-test("Swift Retribution readies purchases by this Artanis through the native purchase hook", () =>
+test("Artanis preserves normal spent purchases through the native purchase hook", () =>
 {
     const {own, rival, unit, artanis} = fixture();
     const purchases = [unit(own), unit(own, "SC_OBSERVER")];
@@ -132,7 +132,7 @@ test("Swift Retribution readies purchases by this Artanis through the native pur
     {
         artanis.buildedUnit(own.getCO(0), entry);
     }
-    assert.deepEqual([...purchases, foreign].map((entry) => entry.moved), [false, false, true]);
+    assert.deepEqual([...purchases, foreign].map((entry) => entry.moved), [true, true, true]);
 });
 
 test("all 23 registered upgrades match approved prices and commander-specific menus", () =>
@@ -140,11 +140,11 @@ test("all 23 registered upgrades match approved prices and commander-specific me
     const {own, raynor, kerrigan, map, building, options} = fixture();
     const approved = [
         [own, ["Charge", "Apial Sensors", "Khaydarin Amulet", "Reaver Capacity", "Anion Pulse Crystals",
-            "Singularity Charge", "Khaydarin Core", "Tectonic Destabilizers"], [5, 7, 9, 10, 13, 14, 18, 24], 100],
+            "Singularity Charge", "Khaydarin Core", "Tectonic Destabilizers"], [5, 7, 9, 10, 13, 16, 18, 24], 102],
         [raynor, ["Concussive Shells", "Combat Drugs", "Rapid Deployment", "Ares-Class Targeting",
-            "Mercenary Munitions", "Cloaking Field", "Tactical Jump"], [4, 8, 10, 10, 12, 18, 28], 90],
+            "Mercenary Munitions", "Cloaking Field", "Tactical Jump"], [4, 8, 10, 10, 12, 18, 13], 75],
         [kerrigan, ["Glial Reconstitution", "Ventral Sacs", "Pneumatized Carapace", "Consumption",
-            "Metabolic Boost", "Seismic Spines", "Grooved Spines", "Muscular Augments"], [8, 8, 8, 9, 10, 10, 12, 14], 79],
+            "Metabolic Boost", "Seismic Spines", "Grooved Spines", "Muscular Augments"], [6, 8, 8, 9, 8, 10, 10, 10], 69],
     ];
     const ids = [];
     for (const [player, names, prices, total] of approved)
@@ -197,10 +197,10 @@ test("Artanis pays for distinct upgrades in one turn and starting resources appl
     }
     const purchased = [energyUser("SC_HIGH_TEMPLAR"), energyUser("SC_ARBITER")];
     purchased.forEach((entry) => artanis.buildedUnit(own.getCO(0), entry));
-    assert.deepEqual(purchased.map((entry) => [context.SC_getEnergy(entry), entry.moved]), [[200, false], [200, false]]);
+    assert.deepEqual(purchased.map((entry) => [context.SC_getEnergy(entry), entry.moved]), [[200, true], [200, true]]);
     const newReaver = {...existing, ammo: 2, max: 2};
     artanis.buildedUnit(own.getCO(0), newReaver);
-    assert.deepEqual([newReaver.max, newReaver.ammo, newReaver.moved], [3, 3, false]);
+    assert.deepEqual([newReaver.max, newReaver.ammo, newReaver.moved], [3, 3, true]);
 });
 
 test("research modifiers remain unit-scoped and terrain inversion preserves regular defense", () =>

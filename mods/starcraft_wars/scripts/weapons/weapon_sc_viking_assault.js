@@ -10,7 +10,7 @@ var WEAPON_SC_VIKING_ASSAULT = SC_createWeapon(qsTr("Assault Cannons"), {
     SC_SIEGE_TANK_TANK: 25,
     SC_SIEGE_TANK_SIEGE: 25,
     SC_BATTLECRUISER: -1,
-    SC_ZEALOT: 60,
+    SC_ZEALOT: 75,
     SC_OBSERVER: -1,
     SC_DRAGOON: 45,
     SC_HIGH_TEMPLAR: 75,

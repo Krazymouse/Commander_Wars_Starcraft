@@ -11,7 +11,7 @@ var WEAPON_SC_ZEALOT = SC_createWeapon(qsTr("Psi Blades"), {
     SC_SIEGE_TANK_TANK: 35,
     SC_SIEGE_TANK_SIEGE: 35,
     SC_BATTLECRUISER: -1,
-    SC_ZEALOT: 55,
+    SC_ZEALOT: 69,
     SC_OBSERVER: -1,
     SC_DRAGOON: 55,
     SC_HIGH_TEMPLAR: 85,

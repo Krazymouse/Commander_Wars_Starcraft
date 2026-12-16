@@ -2,7 +2,7 @@ var SC_HYDRALISK = SC_createZergUnit({
     unitId: "SC_HYDRALISK",
     name: qsTr("Hydralisk"),
     description: qsTr("Captures properties, attacks ground and air, and morphs into a Lurker. Grooved Spines extends range and Muscular Augments increases movement."),
-    cost: 8000,
+    cost: 7000,
     movementType: "MOVE_FEET",
     movementPoints: 3,
     vision: 2,

@@ -20,7 +20,7 @@ function load(context, name)
     vm.runInContext(fs.readFileSync(filename, "utf8"), context, {filename});
 }
 
-test("all 2,401 current entries match the approved Zergling, Hydralisk and Goliath balance matrix", () =>
+test("all 2,401 current entries match the approved v1.1.12 balance matrix", () =>
 {
     const approved = "StarCraft_Wars_Damage_Matrix_v1.0_Kerrigan_Draft.csv";
     const release = "StarCraft_Wars_Damage_Matrix_v1.0.csv";
@@ -135,7 +135,62 @@ test("all 2,401 current entries match the approved Zergling, Hydralisk and Golia
         assert.equal(previous[goliathRow][column], String(before), target);
         previous[goliathRow][column] = String(after);
     }
-    const actual = matrix("StarCraft_Wars_Damage_Matrix_v1.1.11.csv");
+    const goliathBalance = matrix("StarCraft_Wars_Damage_Matrix_v1.1.11.csv");
+    assert.deepEqual(goliathBalance, previous);
+    const approvedV112 = [
+        ["Marine","Zealot",35,45],
+        ["Firebat","Zealot",85,106],
+        ["Vulture","Zealot",65,81],
+        ["Marauder","Zealot",30,40],
+        ["Banshee","Zealot",55,69],
+        ["Viking (Fighter)","Battlecruiser",55,35],
+        ["Viking (Assault)","Zealot",60,75],
+        ["Siege Tank (Tank)","Zealot",35,45],
+        ["Siege Tank (Siege)","Zealot",75,94],
+        ["Battlecruiser","Battlecruiser",50,45],
+        ["Battlecruiser","Zealot",95,119],
+        ["Zealot","Zealot",55,69],
+        ["Dragoon","Battlecruiser",20,15],
+        ["Dragoon","Zealot",50,63],
+        ["Immortal","Zealot",30,38],
+        ["Reaver","Zealot",120,150],
+        ["Archon","Zealot",75,94],
+        ["Arbiter","Zealot",25,31],
+        ["Tempest","Battlecruiser",75,50],
+        ["Tempest","Zealot",85,106],
+        ["Goliath","Battlecruiser",35,25],
+        ["Goliath","Zealot",26,33],
+        ["Ghost","Zealot",100,125],
+        ["Reaper","Zealot",75,94],
+        ["Sentry","Battlecruiser",5,2],
+        ["Sentry","Zealot",15,19],
+        ["Scout","Battlecruiser",70,35],
+        ["Scout","Zealot",15,19],
+        ["Adept","Zealot",55,69],
+        ["Zergling","Zealot",55,70],
+        ["Baneling","Zealot",150,188],
+        ["Roach","Zealot",40,50],
+        ["Queen","Battlecruiser",10,5],
+        ["Queen","Zealot",25,31],
+        ["Hydralisk","Battlecruiser",35,20],
+        ["Hydralisk","Zealot",65,85],
+        ["Ravager","Zealot",40,50],
+        ["Lurker (Burrowed)","Zealot",100,125],
+        ["Ultralisk","Zealot",175,219],
+        ["Mutalisk","Zealot",60,75],
+        ["Corruptor","Battlecruiser",75,40],
+        ["Broodling","Zealot",40,50],
+    ];
+    assert.equal(approvedV112.length, 42);
+    for (const [attacker, target, before, after] of approvedV112)
+    {
+        const row = previous.findIndex(entry => entry[0] === attacker);
+        const column = previous[0].indexOf(target);
+        assert.ok(row > 0 && column > 0, attacker + " → " + target);
+        assert.equal(previous[row][column], String(before));
+        previous[row][column] = String(after);
+    }
+    const actual = matrix("StarCraft_Wars_Damage_Matrix_v1.1.12.csv");
     assert.deepEqual(actual, previous);
     const [[, ...headings], ...rows] = actual;
     const [[, ...oldHeadings], ...oldRows] = matrix("StarCraft_Wars_Damage_Matrix_v0.8.csv");

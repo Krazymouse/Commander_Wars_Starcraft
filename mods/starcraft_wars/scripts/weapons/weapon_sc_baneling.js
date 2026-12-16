@@ -10,7 +10,7 @@ var WEAPON_SC_BANELING = SC_createWeapon(qsTr("Detonate"), {
     SC_SIEGE_TANK_TANK: 40,
     SC_SIEGE_TANK_SIEGE: 40,
     SC_BATTLECRUISER: -1,
-    SC_ZEALOT: 150,
+    SC_ZEALOT: 188,
     SC_OBSERVER: -1,
     SC_DRAGOON: 65,
     SC_HIGH_TEMPLAR: 200,

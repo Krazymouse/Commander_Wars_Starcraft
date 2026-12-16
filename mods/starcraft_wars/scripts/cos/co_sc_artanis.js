@@ -23,7 +23,7 @@ CO_SC_ARTANIS.loadCOMusic = function(co, map)
 
 CO_SC_ARTANIS.getCODescription = function()
 {
-    return qsTr("Swift Retribution: Freshly purchased units are ready to act. Factories and Airports can produce again as soon as their tile is empty.");
+    return qsTr("Guardian Shield: Owned units at 4 HP or below gain +10 defense.");
 };
 
 CO_SC_ARTANIS.buildedUnit = function(co, unit)
@@ -31,7 +31,6 @@ CO_SC_ARTANIS.buildedUnit = function(co, unit)
     if (unit.getOwner() === co.getOwner())
     {
         SC_researchProduced(unit);
-        unit.setHasMoved(false);
     }
 };
 
@@ -105,6 +104,11 @@ CO_SC_ARTANIS.getDeffensiveBonus = function(co, attacker, atkPosX, atkPosY, defe
     if (bonus && (mode === GameEnums.PowerMode_Superpower || mode === GameEnums.PowerMode_Tagpower))
     {
         bonus += 30;
+    }
+    if (defender && defender.getOwner() === co.getOwner() && defender.getHp() <= 4 &&
+        CO.isActive(co) && co.getMap() && co.getMap().getGameRules().getEnableDayToDayCoAbilities())
+    {
+        bonus += 10;
     }
     return bonus;
 };

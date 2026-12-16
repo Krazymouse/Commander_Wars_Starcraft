@@ -9,7 +9,7 @@ var WEAPON_SC_GOLIATH_MISSILES = SC_createWeapon(qsTr("Hellfire Missiles"), {
     SC_VIKING_ASSAULT: -1,
     SC_SIEGE_TANK_TANK: -1,
     SC_SIEGE_TANK_SIEGE: -1,
-    SC_BATTLECRUISER: 35,
+    SC_BATTLECRUISER: 25,
     SC_ZEALOT: -1,
     SC_OBSERVER: 120,
     SC_DRAGOON: -1,

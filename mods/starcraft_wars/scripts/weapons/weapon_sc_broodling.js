@@ -10,7 +10,7 @@ var WEAPON_SC_BROODLING = SC_createWeapon(qsTr("Broodling Claws"), {
     SC_SIEGE_TANK_TANK: 20,
     SC_SIEGE_TANK_SIEGE: 20,
     SC_BATTLECRUISER: -1,
-    SC_ZEALOT: 40,
+    SC_ZEALOT: 50,
     SC_OBSERVER: -1,
     SC_DRAGOON: 30,
     SC_HIGH_TEMPLAR: 75,

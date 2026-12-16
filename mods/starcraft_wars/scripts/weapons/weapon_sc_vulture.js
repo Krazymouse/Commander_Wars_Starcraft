@@ -11,7 +11,7 @@ var WEAPON_SC_VULTURE = SC_createWeapon(qsTr("Grenade Launcher"), {
     SC_SIEGE_TANK_TANK: 20,
     SC_SIEGE_TANK_SIEGE: 20,
     SC_BATTLECRUISER: -1,
-    SC_ZEALOT: 65,
+    SC_ZEALOT: 81,
     SC_OBSERVER: -1,
     SC_DRAGOON: 35,
     SC_HIGH_TEMPLAR: 95,

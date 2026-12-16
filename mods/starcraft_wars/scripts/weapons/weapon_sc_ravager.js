@@ -10,7 +10,7 @@ var WEAPON_SC_RAVAGER = SC_createWeapon(qsTr("Corrosive Bile"), {
     SC_SIEGE_TANK_TANK: 40,
     SC_SIEGE_TANK_SIEGE: 40,
     SC_BATTLECRUISER: -1,
-    SC_ZEALOT: 40,
+    SC_ZEALOT: 50,
     SC_OBSERVER: -1,
     SC_DRAGOON: 40,
     SC_HIGH_TEMPLAR: 60,

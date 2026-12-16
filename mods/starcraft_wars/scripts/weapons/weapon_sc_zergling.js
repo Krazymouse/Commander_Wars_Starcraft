@@ -10,7 +10,7 @@ var WEAPON_SC_ZERGLING = SC_createWeapon(qsTr("Claws"), {
     SC_SIEGE_TANK_TANK: 45,
     SC_SIEGE_TANK_SIEGE: 55,
     SC_BATTLECRUISER: -1,
-    SC_ZEALOT: 55,
+    SC_ZEALOT: 70,
     SC_OBSERVER: -1,
     SC_DRAGOON: 25,
     SC_HIGH_TEMPLAR: 75,

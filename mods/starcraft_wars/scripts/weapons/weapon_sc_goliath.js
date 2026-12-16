@@ -10,7 +10,7 @@ var WEAPON_SC_GOLIATH = SC_createWeapon(qsTr("Twin Autocannons"), {
     SC_SIEGE_TANK_TANK: 23,
     SC_SIEGE_TANK_SIEGE: 23,
     SC_BATTLECRUISER: -1,
-    SC_ZEALOT: 26,
+    SC_ZEALOT: 33,
     SC_OBSERVER: -1,
     SC_DRAGOON: 38,
     SC_HIGH_TEMPLAR: 45,

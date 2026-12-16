@@ -10,7 +10,7 @@ var WEAPON_SC_ARCHON = SC_createWeapon(qsTr("Psionic Shockwave"), {
     SC_SIEGE_TANK_TANK: 50,
     SC_SIEGE_TANK_SIEGE: 50,
     SC_BATTLECRUISER: 25,
-    SC_ZEALOT: 75,
+    SC_ZEALOT: 94,
     SC_OBSERVER: 95,
     SC_DRAGOON: 80,
     SC_HIGH_TEMPLAR: 95,

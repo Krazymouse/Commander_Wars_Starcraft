@@ -10,7 +10,7 @@ var WEAPON_SC_ARBITER = SC_createWeapon(qsTr("Phase Disruptor"), {
     SC_SIEGE_TANK_TANK: 10,
     SC_SIEGE_TANK_SIEGE: 10,
     SC_BATTLECRUISER: 5,
-    SC_ZEALOT: 25,
+    SC_ZEALOT: 31,
     SC_OBSERVER: 40,
     SC_DRAGOON: 20,
     SC_HIGH_TEMPLAR: 40,

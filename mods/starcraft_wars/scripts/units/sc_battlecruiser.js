@@ -1,9 +1,9 @@
 var SC_BATTLECRUISER = SC_createArmedUnit({
     name: qsTr("Battlecruiser"),
     description: qsTr("Heavy aircraft that attacks ground and air units at close range. Tactical Jump unlocks a visible-tile teleport and temporary invulnerability."),
-    cost: 25000,
+    cost: 23000,
     movementType: "MOVE_AIR",
-    movementPoints: 5,
+    movementPoints: 6,
     vision: 3,
     weapon: "WEAPON_SC_BATTLECRUISER",
     abilities: ["ACTION_SC_TACTICAL_JUMP"],

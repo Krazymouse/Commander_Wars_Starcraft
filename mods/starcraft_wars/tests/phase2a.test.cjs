@@ -49,13 +49,13 @@ const unitSpecs = [
     ["Firebat", 3000, "MOVE_MECH", 2, 2, "infantry", true, -1],
     ["Vulture", 4000, "MOVE_HOVERCRAFT", 6, 5, "hovercraft", false, -1],
     ["Zealot", 1500, "MOVE_FEET", 3, 2, "infantry", true, -1],
-    ["Dragoon", 5000, "MOVE_SC_WALKER", 4, 2, "ground", false, -1, 1, 1, "WeaponType_Both"],
+    ["Dragoon", 6000, "MOVE_SC_WALKER", 4, 2, "ground", false, -1, 1, 1, "WeaponType_Both"],
     ["Marauder", 6000, "MOVE_MECH", 3, 2, "infantry", true, 5],
     ["Immortal", 10000, "MOVE_SC_WALKER", 4, 2, "ground", false, -1],
     ["Archon", 16000, "MOVE_MECH", 5, 2, "ground", false, -1],
     ["Banshee", 12000, "MOVE_AIR", 5, 3, "air", false, 6],
     ["Phoenix", 9000, "MOVE_AIR", 8, 3, "air", false, -1],
-    ["Battlecruiser", 25000, "MOVE_AIR", 5, 3, "air", false, -1],
+    ["Battlecruiser", 23000, "MOVE_AIR", 6, 3, "air", false, -1],
     ["Tempest", 22000, "MOVE_AIR", 2, 3, "air", false, -1, 2, 4, "WeaponType_Indirect"],
     ["Viking (Fighter)", 16000, "MOVE_AIR", 9, 3, "air", false, 6],
     ["Viking (Assault)", 16000, "MOVE_TIRE_B", 3, 2, "ground", false, 6],
@@ -70,9 +70,9 @@ const unitSpecs = [
     ["Goliath", 9000, "MOVE_SC_WALKER", 4, 2, "ground", false, -1, 1, 2],
     ["Ghost", 18000, "MOVE_FEET", 3, 3, "infantry", true, -1, 1, 4, "WeaponType_Both"],
     ["Medivac", 11000, "MOVE_AIR", 6, 3, "air", false, 0, 0, 0, "WeaponType_Indirect", false],
-    ["Adept", 4000, "MOVE_FEET", 3, 3, "infantry", true, -1],
+    ["Adept", 4000, "MOVE_FEET", 2, 3, "infantry", true, -1],
     ["Sentry", 6000, "MOVE_SC_WALKER", 4, 2, "ground", false, -1],
-    ["Scout", 11000, "MOVE_AIR", 7, 3, "air", false, -1],
+    ["Scout", 15000, "MOVE_AIR", 7, 3, "air", false, -1],
     ["Warp Prism", 7000, "MOVE_AIR", 7, 3, "air", false, 0, 0, 0, "WeaponType_Indirect", false],
     ["Force Field", 0, "MOVE_SC_STATIONARY", 0, 0, "ground", false, 0, 0, 0, "WeaponType_Indirect", false],
 ];
@@ -99,12 +99,13 @@ for (const [name, , , , , , , ammo] of unitSpecs)
 load(path.join(mod, "scripts", "weapons", "weapon_sc_marine.js"));
 load(path.join(mod, "scripts", "weapons", "weapon_sc_goliath_missiles.js"));
 
-test("All 900 original matrix cells match the CSV with the current Goliath ground adjustment", () =>
+test("All 900 original-roster matchups agree with the current full-roster CSV", () =>
 {
-    const [header, ...rows] = fs.readFileSync(path.join(repo,
-        "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v0.8.csv"), "utf8")
+    const [header, ...fullRows] = fs.readFileSync(path.join(repo,
+        "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v1.1.12.csv"), "utf8")
         .trim().split(/\r?\n/).map((line) => line.split(","));
-    const targets = header.slice(1);
+    const rows = fullRows.slice(0, 30).map(row => row.slice(0, 31));
+    const targets = header.slice(1, 31);
     const airIds = ["Banshee", "Viking (Fighter)", "Battlecruiser", "Observer", "Phoenix", "Arbiter", "Tempest", "Scout", "Medivac", "Warp Prism"]
         .map(unitId);
     assert.equal(targets.length, 30);
@@ -130,8 +131,7 @@ test("All 900 original matrix cells match the CSV with the current Goliath groun
             if (name === "Goliath")
             {
                 const airborne = airIds.includes(unitId(target));
-                const cannonDamage = target === "Force Field" ? expected : Math.round(expected * 0.75);
-                assert.equal(weapon.getBaseDamage(targetUnit), airborne ? -1 : cannonDamage, target);
+                assert.equal(weapon.getBaseDamage(targetUnit), airborne ? -1 : expected, target);
                 assert.equal(context.WEAPON_SC_GOLIATH_MISSILES.getBaseDamage(targetUnit),
                     airborne ? expected : -1, target);
             }

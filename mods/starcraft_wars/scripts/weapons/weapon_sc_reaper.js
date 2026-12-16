@@ -10,7 +10,7 @@ var WEAPON_SC_REAPER = SC_createWeapon(qsTr("P-45 Scythes"), {
     SC_SIEGE_TANK_TANK: 20,
     SC_SIEGE_TANK_SIEGE: 20,
     SC_BATTLECRUISER: -1,
-    SC_ZEALOT: 75,
+    SC_ZEALOT: 94,
     SC_OBSERVER: -1,
     SC_DRAGOON: 35,
     SC_HIGH_TEMPLAR: 110,

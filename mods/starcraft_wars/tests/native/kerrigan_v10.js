@@ -56,12 +56,12 @@ var qaSteps = [
         qaAssert("Marine deals the approved base damage to Zergling", qaAt(12, 12).getBaseDamage(qaAt(6, 16)) === 70);
         p.setFunds(100000);
         qaClick(5, 2);
-        qaInput().menuItemSelected("SC_RESEARCH_METABOLIC", 10000);
+        qaInput().menuItemSelected("SC_RESEARCH_METABOLIC", 8000);
     }],
     [0, function()
     {
         qaAssert("native Harbour purchase charges funds and stacks movement with Creep",
-            qaPlayer(0).getFunds() === 90000 && qaMP(qaAt(6, 16)) === 6);
+            qaPlayer(0).getFunds() === 92000 && qaMP(qaAt(6, 16)) === 6);
         qaClick(3, 2);
         qaInput().menuItemSelected("SC_OVERLORD", 4000);
     }],
@@ -69,7 +69,7 @@ var qaSteps = [
     {
         qaAssert("Factory builds a native Air Overlord and spends its purchase funds",
             qaAt(3, 2).getUnitID() === "SC_OVERLORD" &&
-            qaAt(3, 2).getUnitType() === GameEnums.UnitType_Air && qaPlayer(0).getFunds() === 86000);
+            qaAt(3, 2).getUnitType() === GameEnums.UnitType_Air && qaPlayer(0).getFunds() === 88000);
         var unit = qaAt(5, 7);
         qaSnapshot = unit.getUniqueID();
         unit.setHp(6.5);
@@ -153,11 +153,11 @@ var qaSteps = [
     [0, function()
     {
         qaAssert("save/load preserves Neural, Cloud, Fungal, Contaminate, research, and Nydus cargo", qaBorrowedState() === qaSnapshot);
-        qaAction("ACTION_SC_SPAWN_BROODLING", 14, 4, null, [15, 4]);
+        qaAction("ACTION_SC_SPAWN_BROODLING", 14, 4, [14, 5], [15, 4]);
     }],
     [0, function()
     {
-        qaAssert("Broodling spawns ready with full HP and no movement",
+        qaAssert("Broodling spawns after movement, ready with full HP and no movement",
             qaAt(15, 4).getUnitID() === "SC_BROODLING" && !qaAt(15, 4).getHasMoved() &&
             qaAt(15, 4).getHp() === 10 && qaMP(qaAt(15, 4)) === 0);
         qaInput().nextTurn();

@@ -10,7 +10,7 @@ var WEAPON_SC_IMMORTAL = SC_createWeapon(qsTr("Phase Disruptors"), {
     SC_SIEGE_TANK_TANK: 100,
     SC_SIEGE_TANK_SIEGE: 100,
     SC_BATTLECRUISER: -1,
-    SC_ZEALOT: 30,
+    SC_ZEALOT: 38,
     SC_OBSERVER: -1,
     SC_DRAGOON: 120,
     SC_HIGH_TEMPLAR: 55,

@@ -1,8 +1,8 @@
 var SC_BROOD_LORD = SC_createZergUnit({
     unitId: "SC_BROOD_LORD",
     name: qsTr("Brood Lord"),
-    description: qsTr("While stationary, deploys a Broodling within four tiles."),
-    cost: 28000,
+    description: qsTr("Deploys a Broodling within four tiles after moving or while stationary."),
+    cost: 24000,
     movementType: "MOVE_AIR",
     movementPoints: 2,
     vision: 3,
