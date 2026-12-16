@@ -1,5 +1,9 @@
 # StarCraft Wars development status
 
+## v1.1.10 Hydralisk balance
+
+Increase Hydralisk outgoing base damage against both Siege Tank forms from 25 to 33 and Goliath from 45 to 59 (approximately 30% relative increase, rounded to the nearest integer). No incoming damage or other matchups change. All other gameplay, action menu ordering and music remain unchanged. The [current matrix](StarCraft_Wars_Damage_Matrix_v1.1.10.csv) supersedes v1.1.7 for live balance; all 2,398 other entries are retained. Update the full-roster automated and native audit expectations. Source comparison completed; the full automated suite and native client have not been run for this patch.
+
 ## v1.1.9 action menu priority
 
 Move all five Zerg morph actions, both Lurker burrow transitions, and all four Siege Tank/Viking transformations behind Wait and other ordinary actions in the shared unit constructor. The native human action menu preserves the order of available actions, so Wait is listed before any form change; Fire, Capture, Join, Load and Unload retain their relative order. No action eligibility, cost, readiness, gameplay, music or damage values change. Update existing action-list expectations and add a regression covering all eleven affected forms. Source-level review completed; official client and full test suite not run for this update.

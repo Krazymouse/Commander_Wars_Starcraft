@@ -20,7 +20,7 @@ function load(context, name)
     vm.runInContext(fs.readFileSync(filename, "utf8"), context, {filename});
 }
 
-test("all 2,401 current entries match the approved v1.1.7 Zergling balance matrix", () =>
+test("all 2,401 current entries match the approved Zergling and Hydralisk balance matrix", () =>
 {
     const approved = "StarCraft_Wars_Damage_Matrix_v1.0_Kerrigan_Draft.csv";
     const release = "StarCraft_Wars_Damage_Matrix_v1.0.csv";
@@ -32,7 +32,7 @@ test("all 2,401 current entries match the approved v1.1.7 Zergling balance matri
     assert.equal(original[originalRow][zealotColumn], "25");
     original[originalRow][zealotColumn] = "40";
     assert.deepEqual(previous, original);
-    const actual = matrix("StarCraft_Wars_Damage_Matrix_v1.1.7.csv");
+    const zerglingBalance = matrix("StarCraft_Wars_Damage_Matrix_v1.1.7.csv");
     assert.equal(previous.length, 50);
     const row = previous.findIndex((entry) => entry[0] === "Zergling");
     const approvedChanges = [
@@ -75,6 +75,21 @@ test("all 2,401 current entries match the approved v1.1.7 Zergling balance matri
         assert.equal(previous[row][column], String(before), target);
         previous[row][column] = String(after);
     }
+    assert.deepEqual(zerglingBalance, previous);
+    const hydraliskRow = previous.findIndex((entry) => entry[0] === "Hydralisk");
+    assert.ok(hydraliskRow > 0);
+    for (const [target, before, after] of [
+        ["Siege Tank (Tank)", 25, 33],
+        ["Siege Tank (Siege)", 25, 33],
+        ["Goliath", 45, 59],
+    ])
+    {
+        const column = previous[0].indexOf(target);
+        assert.ok(column > 0, target);
+        assert.equal(previous[hydraliskRow][column], String(before), target);
+        previous[hydraliskRow][column] = String(after);
+    }
+    const actual = matrix("StarCraft_Wars_Damage_Matrix_v1.1.10.csv");
     assert.deepEqual(actual, previous);
     const [[, ...headings], ...rows] = actual;
     const [[, ...oldHeadings], ...oldRows] = matrix("StarCraft_Wars_Damage_Matrix_v0.8.csv");
