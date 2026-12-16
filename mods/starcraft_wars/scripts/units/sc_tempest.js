@@ -9,8 +9,7 @@ var SC_TEMPEST = SC_createArmedUnit({
     maxRange: 4,
     indirect: true,
     weapon: "WEAPON_SC_TEMPEST",
-    placeholder: STEALTHBOMBER,
-    walk: SC_vehicleWalk("stealthbomber+walk+mask", 1, "moveair.wav")
+    placeholder: STEALTHBOMBER
 });
 
 // The placeholder starts hidden when purchased. Keep the default unit hook.

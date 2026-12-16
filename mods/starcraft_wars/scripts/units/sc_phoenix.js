@@ -6,6 +6,5 @@ var SC_PHOENIX = SC_createArmedUnit({
     movementPoints: 8,
     vision: 3,
     weapon: "WEAPON_SC_PHOENIX",
-    placeholder: FIGHTER,
-    walk: SC_vehicleWalk("fighter+walk+mask", 1, "moveair.wav")
+    placeholder: FIGHTER
 });

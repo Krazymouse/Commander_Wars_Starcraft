@@ -8,6 +8,5 @@ var SC_SIEGE_TANK_TANK = SC_createArmedUnit({
     weapon: "WEAPON_SC_SIEGE_TANK_TANK",
     ammo: 6,
     transformAction: "ACTION_SC_SIEGE",
-    placeholder: LIGHT_TANK,
-    walk: SC_vehicleWalk("light_tank+walk+mask", 1, "movetank.wav")
+    placeholder: LIGHT_TANK
 });

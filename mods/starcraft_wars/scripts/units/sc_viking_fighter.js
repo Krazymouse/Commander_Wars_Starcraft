@@ -8,6 +8,5 @@ var SC_VIKING_FIGHTER = SC_createArmedUnit({
     weapon: "WEAPON_SC_VIKING_FIGHTER",
     ammo: 6,
     transformAction: "ACTION_SC_LAND",
-    placeholder: FIGHTER,
-    walk: SC_vehicleWalk("fighter+walk+mask", 1, "moveair.wav")
+    placeholder: FIGHTER
 });

@@ -90,25 +90,10 @@ function SC_createUnit(spec)
     {
         unitScript.actionList.push("ACTION_LOAD");
     }
-    unitScript.loadSprites = function(unit, map)
-    {
-        spec.placeholder.loadSprites(unit, map);
-        if (map) { SC_restoreUnitEnergy(unit); }
-    };
-    unitScript.doWalkingAnimation = spec.walk || spec.placeholder.doWalkingAnimation;
+    unitScript.loadSprites = SC_loadUnitArtwork;
+    unitScript.doWalkingAnimation = SC_walkUnitArtwork;
     unitScript.getEditorPlacementSound = spec.placeholder.getEditorPlacementSound;
     return unitScript;
 }
 
 var SC_createArmedUnit = SC_createUnit;
-
-function SC_vehicleWalk(sprite, scale, sound)
-{
-    return function(action, map)
-    {
-        var animation = GameAnimationFactory.createWalkingAnimation(map, action.getTargetUnit(), action);
-        animation.loadSpriteV2(sprite, GameEnums.Recoloring_Matrix, scale);
-        animation.setSound(sound, -2);
-        return animation;
-    };
-}

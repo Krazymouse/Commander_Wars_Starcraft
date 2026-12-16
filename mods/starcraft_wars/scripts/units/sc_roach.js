@@ -9,6 +9,5 @@ var SC_ROACH = SC_createZergUnit({
     placeholder: PIPERUNNER,
     weapon: "WEAPON_SC_ROACH",
     capture: true,
-    actions: ["ACTION_SC_MORPH_RAVAGER"],
-    walk: SC_vehicleWalk("piperunner+walk+mask", 1, "movetank.wav")
+    actions: ["ACTION_SC_MORPH_RAVAGER"]
 });

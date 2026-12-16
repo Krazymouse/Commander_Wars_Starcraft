@@ -84,7 +84,7 @@ function unitId(name)
 
 load(path.join(repo, "resources/scripts/movementtables/move_crawler.js"));
 load(path.join(repo, "resources/scripts/movementtables/move_air.js"));
-for (const file of ["general/sc_production.js", "general/sc_armed_unit.js", "general/sc_weapon.js", "general/sc_terrain.js", "general/sc_energy.js",
+for (const file of ["general/sc_production.js", "general/sc_unit_artwork.js", "general/sc_armed_unit.js", "general/sc_weapon.js", "general/sc_terrain.js", "general/sc_energy.js",
     "general/sc_arbiter_transport.js", "general/sc_research.js", "general/sc_research_status.js", "general/sc_cloak.js",
     "cos/co_sc_artanis.js", "movementtables/move_sc_walker.js"])
 {
@@ -212,13 +212,16 @@ test("Units apply approved stats, weapon types, and fuel refresh without restori
     }
 });
 
-test("Aircraft retain stock classification, behavior, and placeholder animation dispatch", () =>
+test("Aircraft retain stock classification and use independent artwork", () =>
 {
-    const aircraft = [["Banshee", "BOMBER", "moveair.wav"], ["Phoenix", "FIGHTER", "moveair.wav"],
-        ["Battlecruiser", "DUSTER", "moveplane.wav"], ["Tempest", "STEALTHBOMBER", "moveair.wav"],
-        ["Viking (Fighter)", "FIGHTER", "moveair.wav"], ["Observer", "BLACK_BOMB", "moveair.wav"],
-        ["Arbiter", "WATERPLANE", "moveair.wav"]];
-    for (const [name, placeholder, sound] of aircraft)
+    const aircraft = [["Banshee", "BOMBER", "k_heli", "K_HELI", "moveair.wav"],
+        ["Phoenix", "FIGHTER", "stealthbomber", "STEALTHBOMBER", "moveair.wav"],
+        ["Battlecruiser", "DUSTER", "bomber", "BOMBER", "moveplane.wav"],
+        ["Tempest", "STEALTHBOMBER", "battlecruiser", "STEALTHBOMBER", "moveair.wav"],
+        ["Viking (Fighter)", "FIGHTER", "fighter", "FIGHTER", "moveair.wav"],
+        ["Observer", "BLACK_BOMB", "black_bomb", "BLACK_BOMB", "moveair.wav"],
+        ["Arbiter", "WATERPLANE", "cruiser", "WATERPLANE", "moveair.wav"]];
+    for (const [name, placeholder, stem, battle, sound] of aircraft)
     {
         const id = unitId(name);
         const script = context[id];
@@ -239,13 +242,13 @@ test("Aircraft retain stock classification, behavior, and placeholder animation 
             setSound: (key) => assert.equal(key, sound),
         };
         context.GameAnimationFactory = { createWalkingAnimation: () => walk };
-        assert.equal(script.doWalkingAnimation({ getTargetUnit: () => ({}) }, {}), walk);
-        assert.deepEqual(sprites, [placeholder.toLowerCase() + "+walk+mask"]);
+        assert.equal(script.doWalkingAnimation({ getTargetUnit: () => ({ getUnitID: () => id }) }, {}), walk);
+        assert.deepEqual(sprites, [stem + "+walk+mask"]);
 
         const nativeAnimation = { loadFireAnimation() {} };
-        context["BATTLEANIMATION_" + placeholder] = nativeAnimation;
+        context["BATTLEANIMATION_" + battle] = nativeAnimation;
         load(path.join(mod, "scripts", "battleanimations", "battleanimation_" + id.toLowerCase() + ".js"));
-        assert.equal(context["BATTLEANIMATION_" + id].loadFireAnimation, nativeAnimation.loadFireAnimation);
+        assert.equal(Object.getPrototypeOf(context["BATTLEANIMATION_" + id]), nativeAnimation);
     }
 });
 
@@ -271,8 +274,8 @@ test("Each new form exposes only its own transformation and Siege uses a station
         assert.deepEqual(Array.from(context[id].actionList), ["ACTION_FIRE", transformation, "ACTION_JOIN", "ACTION_WAIT",
             ...(["SC_VIKING_ASSAULT", "SC_SIEGE_TANK_TANK"].includes(id) ? ["ACTION_LOAD"] : [])]);
     }
-    for (const [id, placeholder] of [["SC_VIKING_ASSAULT", "RECON"],
-        ["SC_SIEGE_TANK_TANK", "LIGHT_TANK"], ["SC_SIEGE_TANK_SIEGE", "ARTILLERY"]])
+    for (const [id, placeholder] of [["SC_VIKING_ASSAULT", "FLAK"],
+        ["SC_SIEGE_TANK_TANK", "HEAVY_TANK"], ["SC_SIEGE_TANK_SIEGE", "ZCOUNIT_SIEGE_CANNON"]])
     {
         const nativeAnimation = { loadFireAnimation() {} };
         context["BATTLEANIMATION_" + placeholder] = nativeAnimation;

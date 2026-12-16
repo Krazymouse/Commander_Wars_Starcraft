@@ -8,8 +8,7 @@ var SC_BANSHEE = SC_createArmedUnit({
     weapon: "WEAPON_SC_BANSHEE",
     ammo: 6,
     energy: true,
-    placeholder: BOMBER,
-    walk: SC_vehicleWalk("bomber+walk+mask", 1, "moveair.wav")
+    placeholder: BOMBER
 });
 
 SC_installCloak(SC_BANSHEE);

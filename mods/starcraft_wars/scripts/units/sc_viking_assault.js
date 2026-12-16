@@ -8,6 +8,5 @@ var SC_VIKING_ASSAULT = SC_createArmedUnit({
     weapon: "WEAPON_SC_VIKING_ASSAULT",
     ammo: 6,
     transformAction: "ACTION_SC_TAKE_OFF",
-    placeholder: RECON,
-    walk: SC_vehicleWalk("recon+walk+mask", 1, "movetire.wav")
+    placeholder: RECON
 });

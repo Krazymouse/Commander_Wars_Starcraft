@@ -7,8 +7,7 @@ var SC_BROODLING = SC_createZergUnit({
     movementPoints: 4,
     vision: 1,
     placeholder: RECON,
-    weapon: "WEAPON_SC_BROODLING",
-    walk: SC_vehicleWalk("recon+walk+mask", 1, "movetank.wav")
+    weapon: "WEAPON_SC_BROODLING"
 });
 
 var SC_startBroodlingTurn = SC_BROODLING.startOfTurn;

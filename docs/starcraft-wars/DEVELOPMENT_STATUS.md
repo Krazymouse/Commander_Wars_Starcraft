@@ -1,5 +1,19 @@
 # StarCraft Wars development status
 
+## v1.1.1 playtest sprite update
+
+The 49 unit forms now use the approved idle and directional art from the stock registry, including all five layered designs. Explicit sprite IDs fix the design even when the player changes army or Neural Parasite changes the owner. The engine still supplies the palette, HP and spent overlays, capture and cargo icons, stealth visibility, and fog. Purple energy meters use the same status hook as v1.1. [All 49 assignments and battle exceptions](StarCraft_Wars_GDD_v1.1.1.md) · [Installation and test steps](RELEASE_NOTES_v1.1.1.md)
+
+The artwork uses native asset IDs without packaging copies of the base game's sprites. The existing class and terrain hooks still select the battle backgrounds. Naval or hovercraft art on units with a different gameplay domain keeps the corresponding safe battle animation. There is no directional Watermine sheet and Force Field is stationary. The native close-up registry has fewer faction variants than the overworld registry and uses documented fallbacks.
+
+The 59 automated tests passed. They check every registered assignment and applicable layer, the fixed battle lookup, the existing unit statistics and production rules, and all 2,401 matrix entries. A pixel comparison verified 49 distinct first idle frames with the native palette.
+
+The official Linux client passed 29 artwork fixture checks. It rendered all three complete faction rosters, played four directional movements with layered and cross-domain designs, and redrew a borrowed Marine using the temporary owner’s palette. Viking, Siege Tank and Lurker redraws worked in both directions, and all five permanent Zerg morphs redrew immediately. The fixture reloaded the post-morph save and completed an animated Marine-versus-Zealot battle. A separate v1.1 save loaded with all ten sampled energy values intact. In vanilla smoke games, Andy’s 18-unit roster, 55 base Infantry damage, move-and-fire, counterattack and ammunition consumption agreed with the mod enabled and disabled.
+
+Two official Linux Direct Host clients agreed on five snapshots through a paid Baneling morph, Neural Parasite, the borrowed Queen’s return, and the next turn’s regeneration. Windows, separate-machine multiplayer and Direct Host save/rejoin were outside these runs. Close-up animation playback was sampled in one native matchup.
+
+The official client passed all 6,413 native Fire scenarios across 2,401 matchups with battle animations disabled. The audit covers prohibited targets, attacks after moving and counterattacks. The standalone ZIP was reproduced byte-for-byte and exercised from disposable profiles.
+
 ## v1.1 energy and interface
 
 Twelve unit forms use the shared 0–200 energy system. Nine static purple meters show the stored value in 25-point steps. The native unit information panel gives the exact value, maximum and regeneration. Special actions use the native Abilities submenu and retain their existing targeting and action rules. Kerrigan’s Network uses the common meter with no passive regeneration, and a full charge funds one Worm spawn. Both Khaydarin upgrades and Cloak use the approved regeneration, costs and upkeep. [Design and costs](StarCraft_Wars_GDD_v1.1.md) · [Install and test](RELEASE_NOTES_v1.1.md) · [Research](RESEARCH.md)

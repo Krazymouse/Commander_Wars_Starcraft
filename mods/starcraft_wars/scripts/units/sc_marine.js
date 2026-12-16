@@ -64,15 +64,8 @@ SC_MARINE.canMoveAndFire = function()
 
 SC_MARINE.actionList = ["ACTION_FIRE", "ACTION_CAPTURE", "ACTION_JOIN", "ACTION_LOAD", "ACTION_WAIT"];
 
-SC_MARINE.loadSprites = function(unit, map)
-{
-    INFANTRY.loadSprites(unit, map);
-};
-
-SC_MARINE.doWalkingAnimation = function(action, map)
-{
-    return INFANTRY.doWalkingAnimation(action, map);
-};
+SC_MARINE.loadSprites = SC_loadUnitArtwork;
+SC_MARINE.doWalkingAnimation = SC_walkUnitArtwork;
 
 SC_MARINE.getEditorPlacementSound = function()
 {

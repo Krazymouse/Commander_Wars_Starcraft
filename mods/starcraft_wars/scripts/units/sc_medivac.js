@@ -8,8 +8,7 @@ var SC_MEDIVAC = SC_createUnit({
     placeholder: TRANSPORTPLANE,
     energy: true,
     abilities: ["ACTION_SC_MEDIVAC_HEAL"],
-    actions: ["ACTION_UNLOAD"],
-    walk: SC_vehicleWalk("transportplane+walk+mask", 2, "moveair.wav")
+    actions: ["ACTION_UNLOAD"]
 });
 
 SC_MEDIVAC.getLoadingPlace = function() { return 2; };

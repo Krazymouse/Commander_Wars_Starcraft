@@ -6,6 +6,5 @@ var SC_ARCHON = SC_createArmedUnit({
     movementPoints: 5,
     vision: 2,
     weapon: "WEAPON_SC_ARCHON",
-    placeholder: FLAK,
-    walk: SC_vehicleWalk("flak+walk+mask", 1, "movetank.wav")
+    placeholder: FLAK
 });

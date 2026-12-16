@@ -12,6 +12,5 @@ var SC_SIEGE_TANK_SIEGE = SC_createArmedUnit({
     indirect: true,
     moveAndFire: false,
     transformAction: "ACTION_SC_UNSIEGE",
-    placeholder: ARTILLERY,
-    walk: SC_vehicleWalk("artillery+walk+mask", 1, "movetank.wav")
+    placeholder: ARTILLERY
 });

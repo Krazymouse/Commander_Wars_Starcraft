@@ -6,8 +6,7 @@ var SC_WARP_PRISM = SC_createUnit({
     movementPoints: 7,
     vision: 3,
     placeholder: TRANSPORTPLANE,
-    actions: ["ACTION_UNLOAD"],
-    walk: SC_vehicleWalk("transportplane+walk+mask", 2, "moveair.wav")
+    actions: ["ACTION_UNLOAD"]
 });
 
 SC_WARP_PRISM.getLoadingPlace = function() { return 2; };

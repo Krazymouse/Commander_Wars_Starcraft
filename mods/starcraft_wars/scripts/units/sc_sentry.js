@@ -8,6 +8,5 @@ var SC_SENTRY = SC_createUnit({
     placeholder: LIGHT_TANK,
     weapon: "WEAPON_SC_SENTRY",
     energy: true,
-    abilities: ["ACTION_SC_GUARDIAN_SHIELD", "ACTION_SC_FORCE_FIELD"],
-    walk: SC_vehicleWalk("light_tank+walk+mask", 1, "movetank.wav")
+    abilities: ["ACTION_SC_GUARDIAN_SHIELD", "ACTION_SC_FORCE_FIELD"]
 });

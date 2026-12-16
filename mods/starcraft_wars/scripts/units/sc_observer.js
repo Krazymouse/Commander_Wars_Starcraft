@@ -6,6 +6,5 @@ var SC_OBSERVER = SC_createUnit({
     movementPoints: 4,
     vision: 5,
     hidden: true,
-    placeholder: BLACK_BOMB,
-    walk: SC_vehicleWalk("black_bomb+walk+mask", 1, "moveair.wav")
+    placeholder: BLACK_BOMB
 });

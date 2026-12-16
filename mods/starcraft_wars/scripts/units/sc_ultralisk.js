@@ -7,6 +7,5 @@ var SC_ULTRALISK = SC_createZergUnit({
     movementPoints: 4,
     vision: 2,
     placeholder: MEGATANK,
-    weapon: "WEAPON_SC_ULTRALISK",
-    walk: SC_vehicleWalk("megatank+walk+mask", 1, "movetank.wav")
+    weapon: "WEAPON_SC_ULTRALISK"
 });

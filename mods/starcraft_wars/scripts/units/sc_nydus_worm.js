@@ -7,6 +7,5 @@ var SC_NYDUS_WORM = SC_createZergUnit({
     movementPoints: 0,
     vision: 1,
     placeholder: PIPERUNNER,
-    abilities: ["ACTION_SC_NYDUS_UNLOAD"],
-    walk: SC_vehicleWalk("piperunner+walk+mask", 1, "movetank.wav")
+    abilities: ["ACTION_SC_NYDUS_UNLOAD"]
 });

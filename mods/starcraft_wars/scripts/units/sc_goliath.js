@@ -9,8 +9,7 @@ var SC_GOLIATH = SC_createUnit({
     weapon: "WEAPON_SC_GOLIATH",
     maxRange: 2,
     weapon2: "WEAPON_SC_GOLIATH_MISSILES",
-    ammo2: 6,
-    walk: SC_vehicleWalk("flak+walk+mask", 1, "movetank.wav")
+    ammo2: 6
 });
 
 

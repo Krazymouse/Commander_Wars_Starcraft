@@ -6,6 +6,5 @@ var SC_VULTURE = SC_createArmedUnit({
     movementPoints: 6,
     vision: 5,
     weapon: "WEAPON_SC_VULTURE",
-    placeholder: HOVERCRAFT,
-    walk: SC_vehicleWalk("hovercraft+walk+mask", 2, "movehovercraft.wav")
+    placeholder: HOVERCRAFT
 });

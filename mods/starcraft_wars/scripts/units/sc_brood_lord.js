@@ -7,6 +7,5 @@ var SC_BROOD_LORD = SC_createZergUnit({
     movementPoints: 2,
     vision: 3,
     placeholder: BOMBER,
-    abilities: ["ACTION_SC_SPAWN_BROODLING"],
-    walk: SC_vehicleWalk("bomber+walk+mask", 2, "moveair.wav")
+    abilities: ["ACTION_SC_SPAWN_BROODLING"]
 });

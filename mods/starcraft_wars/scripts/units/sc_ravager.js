@@ -10,6 +10,5 @@ var SC_RAVAGER = SC_createZergUnit({
     weapon: "WEAPON_SC_RAVAGER",
     minRange: 3,
     indirect: true,
-    maxRange: 5,
-    walk: SC_vehicleWalk("rocketthrower+walk+mask", 1, "movetank.wav")
+    maxRange: 5
 });

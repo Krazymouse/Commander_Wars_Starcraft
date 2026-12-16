@@ -5,8 +5,7 @@ var SC_FORCE_FIELD = SC_createUnit({
     movementType: "MOVE_SC_STATIONARY",
     movementPoints: 0,
     vision: 0,
-    placeholder: APC,
-    walk: SC_vehicleWalk("apc+walk+mask", 1, "movetank.wav")
+    placeholder: APC
 });
 
 var SC_FORCE_FIELD_EXPIRY = "sc_force_field_expiry";

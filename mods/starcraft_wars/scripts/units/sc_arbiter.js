@@ -9,8 +9,7 @@ var SC_ARBITER = SC_createUnit({
     energy: true,
     abilities: ["ACTION_SC_RECALL", "ACTION_SC_STASIS_FIELD"],
     actions: ["ACTION_UNLOAD"],
-    placeholder: WATERPLANE,
-    walk: SC_vehicleWalk("waterplane+walk+mask", 1.5, "moveair.wav")
+    placeholder: WATERPLANE
 });
 
 SC_ARBITER.getLoadingPlace = function() { return 2; };

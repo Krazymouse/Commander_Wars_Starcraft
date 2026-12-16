@@ -7,6 +7,5 @@ var SC_MUTALISK = SC_createZergUnit({
     movementPoints: 6,
     vision: 3,
     placeholder: K_HELI,
-    weapon: "WEAPON_SC_MUTALISK",
-    walk: SC_vehicleWalk("k_heli+walk+mask", 2, "moveair.wav")
+    weapon: "WEAPON_SC_MUTALISK"
 });

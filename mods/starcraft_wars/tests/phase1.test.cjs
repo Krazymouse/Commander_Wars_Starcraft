@@ -28,8 +28,10 @@ load(path.join(repo, "resources/scripts"),
     "actions/ACTION_ACTIVATE_POWER_CO_0.js", "actions/ACTION_ACTIVATE_SUPERPOWER_CO_0.js",
     "actions/ACTION_ACTIVATE_TAGPOWER.js");
 load(path.join(mod, "scripts"),
-    "general/sc_production.js", "general/sc_research.js", "general/sc_research_status.js", "cos/co_sc_raynor.js", "units/sc_marine.js", "weapons/weapon_sc_marine.js",
+    "general/sc_production.js", "general/sc_unit_artwork.js", "general/sc_research.js", "general/sc_research_status.js", "cos/co_sc_raynor.js", "units/sc_marine.js", "weapons/weapon_sc_marine.js",
     "battleanimations/battleanimation_sc_marine.js");
+
+context.Global = context;
 
 const { CO_SC_RAYNOR: raynor, SC_MARINE: marine, WEAPON_SC_MARINE: weapon, GameEnums } = context;
 
@@ -155,7 +157,8 @@ test("Native infantry map and battle sprites are reused through the Marine ID", 
 {
     const sprites = [];
     const unit = {
-        getOwner: () => ({ getArmy: () => "OS" }),
+        getUnitID: () => "SC_MARINE",
+        getOwner: () => ({ getArmy: () => "BH" }),
         loadSpriteV2: (id) => sprites.push(id),
     };
     const walk = {
@@ -164,11 +167,13 @@ test("Native infantry map and battle sprites are reused through the Marine ID", 
     };
     context.GameAnimationFactory = { createWalkingAnimation: () => walk };
     marine.loadSprites(unit);
-    assert.deepEqual(sprites, ["infantry+os+mask", "infantry+os"]);
+    assert.deepEqual(sprites, ["infantry+os+mask"]);
     sprites.length = 0;
     assert.equal(marine.doWalkingAnimation({ getTargetUnit: () => unit }, {}), walk);
-    assert.deepEqual(sprites, ["infantry+os+walk+mask", "infantry+os+walk"]);
-    assert.equal(context.BATTLEANIMATION_SC_MARINE.loadFireAnimation,
-        context.BATTLEANIMATION_INFANTRY.loadFireAnimation);
+    assert.deepEqual(sprites, ["infantry+os+walk+mask"]);
+    const originalLookup = context.getArmyNameFromPlayerTable;
+    assert.equal(context.BATTLEANIMATION_SC_MARINE.getArmyName(unit), "os");
+    assert.equal(context.BATTLEANIMATION_INFANTRY.getArmyName(unit), "bh");
+    assert.equal(context.getArmyNameFromPlayerTable, originalLookup);
     assert.equal(typeof context.BATTLEANIMATION_SC_MARINE.loadFireAnimation, "function");
 });

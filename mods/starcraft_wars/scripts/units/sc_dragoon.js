@@ -7,6 +7,5 @@ var SC_DRAGOON = SC_createArmedUnit({
     vision: 2,
     weaponType: GameEnums.WeaponType_Both,
     weapon: "WEAPON_SC_DRAGOON",
-    placeholder: LIGHT_TANK,
-    walk: SC_vehicleWalk("light_tank+walk+mask", 1, "movetank.wav")
+    placeholder: LIGHT_TANK
 });

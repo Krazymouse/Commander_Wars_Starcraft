@@ -6,6 +6,5 @@ var SC_IMMORTAL = SC_createArmedUnit({
     movementPoints: 4,
     vision: 2,
     weapon: "WEAPON_SC_IMMORTAL",
-    placeholder: HEAVY_TANK,
-    walk: SC_vehicleWalk("heavy_tank+walk+mask", 1, "moveheavytank.wav")
+    placeholder: HEAVY_TANK
 });

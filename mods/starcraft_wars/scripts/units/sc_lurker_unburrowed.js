@@ -7,6 +7,5 @@ var SC_LURKER_UNBURROWED = SC_createZergUnit({
     movementPoints: 3,
     vision: 2,
     placeholder: ARTILLERY,
-    actions: ["ACTION_SC_BURROW"],
-    walk: SC_vehicleWalk("artillery+walk+mask", 1, "movetank.wav")
+    actions: ["ACTION_SC_BURROW"]
 });

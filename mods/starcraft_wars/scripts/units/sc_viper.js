@@ -8,6 +8,5 @@ var SC_VIPER = SC_createZergUnit({
     vision: 3,
     placeholder: STEALTHBOMBER,
     energy: true,
-    abilities: ["ACTION_SC_ABDUCT", "ACTION_SC_BLINDING_CLOUD"],
-    walk: SC_vehicleWalk("stealthbomber+walk+mask", 2, "moveair.wav")
+    abilities: ["ACTION_SC_ABDUCT", "ACTION_SC_BLINDING_CLOUD"]
 });
