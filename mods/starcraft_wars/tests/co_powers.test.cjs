@@ -45,6 +45,7 @@ function fixture(width = 8, height = 4)
     const rules = {
         getParallelCos: () => false,
         getEnableDayToDayCoAbilities: () => true,
+        getCoGlobalD2D: () => true,
         getPowerGainMode: () => enums.PowerGainMode_Money,
         getPowerGainZone: () => enums.PowerGainZone_Global,
         getPowerUsageReduction: () => 0.1,
@@ -292,4 +293,31 @@ test("Stimpack grants thirty firepower to combat infantry and stacks with Mercen
     }
     assert.equal(raynor.getOffensiveBonus(co, unit("GOLIATH", own)), 10);
     assert.equal(raynor.getOffensiveBonus(co, unit("MARINE", ally)), 0);
+});
+
+
+test("Lucky Cowboy matches Nell's global +10 luck without inheriting her CO zone or power bonuses", () =>
+{
+    const {raynor, co, map, own, ally, enemy, unit, enums} = fixture();
+    const marine = unit("MARINE", own), ship = unit("BATTLECRUISER", own);
+    const luck = u => raynor.getBonusLuck(co, u, 0, 0, map);
+    for (const mode of [enums.PowerMode_Off, enums.PowerMode_Power, enums.PowerMode_Superpower, enums.PowerMode_Tagpower])
+    {
+        co.mode = mode;
+        assert.equal(luck(marine), 10);
+        assert.equal(luck(ship), 10);
+        assert.equal(luck(unit("MARINE", ally)), 0);
+        assert.equal(luck(unit("MARINE", enemy)), 0);
+        assert.equal(luck(null), 0);
+    }
+    map.getGameRules().getEnableDayToDayCoAbilities = () => false;
+    assert.equal(luck(marine), 0);
+    map.getGameRules().getEnableDayToDayCoAbilities = () => true;
+    map.getGameRules().getCoGlobalD2D = () => false;
+    assert.equal(luck(marine), 0);
+    map.getGameRules().getCoGlobalD2D = () => true;
+    co.primary = false;
+    assert.equal(luck(marine), 0);
+    map.getGameRules().getParallelCos = () => true;
+    assert.equal(luck(marine), 10);
 });

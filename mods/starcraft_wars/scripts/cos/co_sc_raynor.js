@@ -23,7 +23,22 @@ CO_SC_RAYNOR.loadCOMusic = function(co, map)
 
 CO_SC_RAYNOR.getCODescription = function()
 {
-    return qsTr("No Day to Day powers");
+    return qsTr("Lucky Cowboy: Owned units gain +10 luck when global day-to-day abilities are enabled.");
+};
+
+// Match Nell's global day-to-day luck bonus, without importing her CO zone or powers.
+CO_SC_RAYNOR.getBonusLuck = function(co, unit, posX, posY, map)
+{
+    if (!unit || unit.getOwner() !== co.getOwner() || !CO.isActive(co))
+    {
+        return 0;
+    }
+    if (map && (!map.getGameRules().getEnableDayToDayCoAbilities() ||
+                !map.getGameRules().getCoGlobalD2D()))
+    {
+        return 0;
+    }
+    return 10;
 };
 
 CO_SC_RAYNOR.getPowerName = function()

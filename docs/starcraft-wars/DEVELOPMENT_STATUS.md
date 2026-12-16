@@ -1,5 +1,9 @@
 # StarCraft Wars development status
 
+## v1.1.13 Lucky Cowboy
+
+Raynor gains Nell's global day-to-day +10 luck for owned units, through the native getBonusLuck hook. The bonus respects global day-to-day settings and CO activation, remains +10 during Raynor's own powers, and does not import Nell's CO zone or power-specific luck. Orbital Command, Stimpack, research, unit stats, music and the v1.1.12 damage matrix remain unchanged. Added regression coverage for ownership, rules, CO activity and power modes. Full suite and native client not run.
+
 ## v1.1.12 playtest balance
 
 Approved commander, unit, research and damage changes are recorded in [release notes](RELEASE_NOTES_v1.1.12.md). The [current matrix](StarCraft_Wars_Damage_Matrix_v1.1.12.csv) changes 42 entries from v1.1.11. Historical matrices are preserved. Updated regression expectations; full suite and official client not run.
