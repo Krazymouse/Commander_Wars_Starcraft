@@ -13,8 +13,7 @@ CO_SC_RAYNOR.getName = function()
 
 CO_SC_RAYNOR.getCOArmy = function()
 {
-    // Use an existing army group in the native commander selector.
-    return "OS";
+    return arguments.length ? "OS" : SC_COMMANDER_CATEGORY;
 };
 
 CO_SC_RAYNOR.loadCOMusic = function(co, map)

@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<resources>
+    <set path="resources/images/game/" />
+    <atlas linearFilter="false">
+        <image id="scw" file="scw_category.png" />
+        <image id="icon_scw" file="scw_category_icon.png" />
+    </atlas>
+</resources>

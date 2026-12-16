@@ -1,5 +1,15 @@
 # StarCraft Wars development status
 
+## v1.1.2 commander selection
+
+The native commander picker has a **StarCraft Wars** tab for Raynor, Artanis, and Kerrigan. The game also shows the category in its named commander groups. The mod registers the `SCW` banner and icon in its own game atlas and extends `PLAYER.getArmies()` and `PLAYER.getArmyNames()`. Native commander filtering discovers the members directly.
+
+For each future StarCraft Wars commander, return `SC_COMMANDER_CATEGORY` from `getCOArmy()` when the picker calls it without arguments. Return the commander’s stock army when the engine passes a map argument. The test suite checks this category membership for every `co_sc_*.js` definition. Match army identities and team colors continue through the native paths. The native army dropdown may also list the registered category because it uses the same army registry.
+
+Install by replacing the previous `mods/starcraft_wars` directory with the folder from `StarCraft_Wars_v1.1.2.zip` in official Commander Wars Beta 40.1 Build 1. Open a commander slot and select the **StarCraft Wars** tab at the end of the banner row.
+
+All 60 automated tests passed. On the official Linux client, the picker showed all three commanders together and kept the 13 stock banners. A local match accepted a green team color for Raynor and started with Raynor and Kerrigan under their original match army IDs. A v1.1.1 save opened with its saved commanders and colors intact. Two Linux Direct Host clients agreed at match start and after the first turn handoff after Artanis was selected through the new tab. The comparison covered commander IDs, army IDs, team colors, and unit state.
+
 ## v1.1.1 playtest sprite update
 
 The 49 unit forms now use the approved idle and directional art from the stock registry, including all five layered designs. Explicit sprite IDs fix the design even when the player changes army or Neural Parasite changes the owner. The engine still supplies the palette, HP and spent overlays, capture and cargo icons, stealth visibility, and fog. Purple energy meters use the same status hook as v1.1. [All 49 assignments and battle exceptions](StarCraft_Wars_GDD_v1.1.1.md) · [Installation and test steps](RELEASE_NOTES_v1.1.1.md)

@@ -13,7 +13,7 @@ CO_SC_ARTANIS.getName = function()
 
 CO_SC_ARTANIS.getCOArmy = function()
 {
-    return "BM";
+    return arguments.length ? "BM" : SC_COMMANDER_CATEGORY;
 };
 
 CO_SC_ARTANIS.loadCOMusic = function(co, map)

@@ -8,7 +8,10 @@ CO_SC_KERRIGAN.init = function(co)
     if (co.getMap && co.getMap()) { SC_installCloudWeaponHooks(co.getMap()); }
 };
 CO_SC_KERRIGAN.getName = function() { return qsTr("Kerrigan"); };
-CO_SC_KERRIGAN.getCOArmy = function() { return "BH"; };
+CO_SC_KERRIGAN.getCOArmy = function()
+{
+    return arguments.length ? "BH" : SC_COMMANDER_CATEGORY;
+};
 CO_SC_KERRIGAN.getCODescription = function()
 {
     return qsTr("Malignant Creep: Ground units starting their turn on friendly properties gain +1 movement.");
