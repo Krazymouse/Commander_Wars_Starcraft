@@ -1,5 +1,9 @@
 # StarCraft Wars development status
 
+## v1.1.9 action menu priority
+
+Move all five Zerg morph actions, both Lurker burrow transitions, and all four Siege Tank/Viking transformations behind Wait and other ordinary actions in the shared unit constructor. The native human action menu preserves the order of available actions, so Wait is listed before any form change; Fire, Capture, Join, Load and Unload retain their relative order. No action eligibility, cost, readiness, gameplay, music or damage values change. Update existing action-list expectations and add a regression covering all eleven affected forms. Source-level review completed; official client and full test suite not run for this update.
+
 ## v1.1.8 commander music
 
 The three commanders use separate native normal and power playlists. Each commander uses one power track for both power tiers. Raynor’s normal track and Artanis’s previous theme retain their original Vorbis files. The other four tracks use stereo 48 kHz Vorbis with matched loudness and crossfaded loop points. The package requires all six Ogg files. [Theme assignments, installation and audio preparation](RELEASE_NOTES_v1.1.8.md)

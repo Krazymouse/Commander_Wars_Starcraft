@@ -229,7 +229,7 @@ test("Aircraft retain stock classification and use independent artwork", () =>
         assert.equal(script.useTerrainDefense(), false);
         assert.equal(script.useTerrainHide(), false);
         const actions = ["ACTION_FIRE", "ACTION_JOIN", "ACTION_WAIT"];
-        if (name === "Viking (Fighter)") actions.splice(1, 0, "ACTION_SC_LAND");
+        if (name === "Viking (Fighter)") actions.push("ACTION_SC_LAND");
         if (name === "Observer") actions.shift();
         if (name === "Banshee") actions.push("ACTION_SC_ABILITIES");
         if (name === "Battlecruiser") actions.splice(1, 0, "ACTION_SC_ABILITIES");
@@ -271,8 +271,8 @@ test("Each new form exposes only its own transformation and Siege uses a station
     };
     for (const [id, transformation] of Object.entries(forms))
     {
-        assert.deepEqual(Array.from(context[id].actionList), ["ACTION_FIRE", transformation, "ACTION_JOIN", "ACTION_WAIT",
-            ...(["SC_VIKING_ASSAULT", "SC_SIEGE_TANK_TANK"].includes(id) ? ["ACTION_LOAD"] : [])]);
+        assert.deepEqual(Array.from(context[id].actionList), ["ACTION_FIRE", "ACTION_JOIN", "ACTION_WAIT",
+            ...(["SC_VIKING_ASSAULT", "SC_SIEGE_TANK_TANK"].includes(id) ? ["ACTION_LOAD"] : []), transformation]);
     }
     for (const [id, placeholder] of [["SC_VIKING_ASSAULT", "FLAK"],
         ["SC_SIEGE_TANK_TANK", "HEAVY_TANK"], ["SC_SIEGE_TANK_SIEGE", "ZCOUNIT_SIEGE_CANNON"]])

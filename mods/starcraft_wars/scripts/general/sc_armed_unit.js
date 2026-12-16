@@ -78,18 +78,27 @@ function SC_createUnit(spec)
     {
         unitScript.actionList.push("ACTION_CAPTURE");
     }
-    if (spec.transformAction)
-    {
-        unitScript.actionList.push(spec.transformAction);
-    }
-
     unitScript.abilities = spec.abilities || [];
     if (unitScript.abilities.length) { unitScript.actionList.push("ACTION_SC_ABILITIES"); }
-    unitScript.actionList = unitScript.actionList.concat(spec.actions || [], ["ACTION_JOIN", "ACTION_WAIT"]);
+    // Native menus preserve action-list order. Keep irreversible morphs and
+    // reversible form changes below ordinary actions, especially Wait.
+    var formChanges = spec.transformAction ? [spec.transformAction] : [];
+    var ordinaryActions = (spec.actions || []).filter(function(action)
+    {
+        if (action.indexOf("ACTION_SC_MORPH_") === 0 ||
+            action === "ACTION_SC_BURROW" || action === "ACTION_SC_UNBURROW")
+        {
+            formChanges.push(action);
+            return false;
+        }
+        return true;
+    });
+    unitScript.actionList = unitScript.actionList.concat(ordinaryActions, ["ACTION_JOIN", "ACTION_WAIT"]);
     if (!aircraft && spec.movementPoints > 0)
     {
         unitScript.actionList.push("ACTION_LOAD");
     }
+    unitScript.actionList = unitScript.actionList.concat(formChanges);
     unitScript.loadSprites = SC_loadUnitArtwork;
     unitScript.doWalkingAnimation = SC_walkUnitArtwork;
     unitScript.getEditorPlacementSound = spec.placeholder.getEditorPlacementSound;
