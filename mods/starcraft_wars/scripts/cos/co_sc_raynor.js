@@ -26,7 +26,7 @@ CO_SC_RAYNOR.loadCOMusic = function(co, map)
 
 CO_SC_RAYNOR.getCODescription = function()
 {
-    return qsTr("Raynor recruits Terran ground units at Factories and aircraft at Airports.");
+    return qsTr("No Day to Day powers");
 };
 
 CO_SC_RAYNOR.getPowerName = function()
