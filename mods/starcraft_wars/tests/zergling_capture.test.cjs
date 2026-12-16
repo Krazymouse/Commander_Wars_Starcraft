@@ -6,34 +6,33 @@ const vm = require("node:vm");
 
 function loadZergling()
 {
-    const context = vm.createContext({ qsTr: text => text, INFANTRY: {}, SC_createZergUnit: spec => spec });
+    const nativeUnit = { getCaptureBonus: () => 0 };
+    const context = vm.createContext({ qsTr: text => text, INFANTRY: {}, SC_createZergUnit: spec => Object.assign(Object.create(nativeUnit), spec) });
     const filename = path.join(__dirname, "../scripts/units/sc_zergling.js");
     vm.runInContext(fs.readFileSync(filename, "utf8"), context, { filename });
     return context.SC_ZERGLING;
 }
 
-// Unit::getCaptureRate adds the scripted bonus to rounded HP and any CO bonuses.
+// Model the native additive capture calculation using the inherited zero modifier.
 function captureRate(script, hp, coBonus = 0)
 {
     return hp + script.getCaptureBonus({ getHpRounded: () => hp }) + coBonus;
 }
 
-test("Zergling captures at 75 percent of rounded HP, rounded down with a one-point minimum", () =>
+test("Zergling retains normal capture speed and its 500-fund cost", () =>
 {
     const zergling = loadZergling();
     assert.equal(zergling.cost, 500);
     assert.equal(zergling.capture, true);
+    assert.equal(Object.hasOwn(zergling, "getCaptureBonus"), false);
     assert.deepEqual(Array.from({ length: 10 }, (_, index) => captureRate(zergling, index + 1)),
-        [1, 1, 2, 3, 3, 4, 5, 6, 6, 7]);
-    assert.equal(captureRate(zergling, 10, 2), 9);
+        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    assert.equal(captureRate(zergling, 10, 2), 12);
 });
 
-test("a full-health Zergling needs three capture actions for a standard property", () =>
+test("a full-health Zergling captures a standard property in two actions", () =>
 {
-    const zergling = loadZergling();
-    const rate = captureRate(zergling, 10);
-    assert.equal(rate, 7);
-    assert.equal(rate * 2, 14);
-    assert.ok(rate * 3 >= 20);
-    assert.equal(Math.ceil(20 / rate), 3);
+    const rate = captureRate(loadZergling(), 10);
+    assert.equal(rate, 10);
+    assert.equal(Math.ceil(20 / rate), 2);
 });

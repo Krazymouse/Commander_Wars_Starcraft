@@ -1,5 +1,7 @@
 # StarCraft Wars v1.1.3 — Zergling capture adjustment
 
+**Historical: superseded by [v1.1.4](StarCraft_Wars_GDD_v1.1.4.md), which restores normal capture speed.**
+
 This approved balance addendum supersedes only the Zergling capture rate in prior designs. All v1.1.2 features and all other unit mechanics remain unchanged.
 
 - Zergling cost: 500 funds (unchanged).

@@ -1,5 +1,11 @@
 # StarCraft Wars development status
 
+## v1.1.4 playtest balance correction
+
+Playtesting found that Zerglings' weak offensive performance justifies their normal capture speed. Restore the pre-v1.1.3 Zergling script byte-for-byte, including its description, removing the special negative capture modifier. The native base capture rate is once again rounded HP (10 points at full health, two actions for a standard property), with any ordinary CO bonuses unchanged. Price remains 500 funds; other mechanics remain unchanged. Existing progress is not reset.
+
+Two focused Node tests passed in an isolated mock of the native capture calculation. The full regression suite, official client and multiplayer were not run for this update. Artanis's Swift Retribution was identified as too strong in playtesting; no change to it is included pending approval of a replacement design. The v1.1.3 capture penalty below is historical and superseded.
+
 ## v1.1.3 Zergling capture balance
 
 Zerglings retain their 500-fund cost and capture eligibility, but their base capture contribution is now 75% of native rounded HP, rounded down with a minimum of one point for living units. At full health the contribution is seven points per action, requiring three actions to capture a standard 20-point property (7, 14, completion). All other units retain their previous capture rates. The implementation uses the existing per-unit `getCaptureBonus` hook and preserves separately applied native CO capture modifiers. No engine changes or damage matrix changes. Existing capture progress is retained; the new rate applies to subsequent capture actions.
