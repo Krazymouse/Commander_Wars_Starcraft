@@ -49,7 +49,7 @@ const unitSpecs = [
     ["Firebat", 3000, "MOVE_MECH", 2, 2, "infantry", true, -1],
     ["Vulture", 4000, "MOVE_HOVERCRAFT", 6, 5, "hovercraft", false, -1],
     ["Zealot", 1500, "MOVE_FEET", 3, 2, "infantry", true, -1],
-    ["Dragoon", 6000, "MOVE_SC_WALKER", 4, 2, "ground", false, -1, 1, 1, "WeaponType_Both"],
+    ["Dragoon", 6000, "MOVE_SC_WALKER", 3, 2, "ground", false, -1, 1, 1, "WeaponType_Both"],
     ["Marauder", 6000, "MOVE_MECH", 3, 2, "infantry", true, 5],
     ["Immortal", 10000, "MOVE_SC_WALKER", 4, 2, "ground", false, -1],
     ["Archon", 16000, "MOVE_MECH", 5, 2, "ground", false, -1],
@@ -102,7 +102,7 @@ load(path.join(mod, "scripts", "weapons", "weapon_sc_goliath_missiles.js"));
 test("All 900 original-roster matchups agree with the current full-roster CSV", () =>
 {
     const [header, ...fullRows] = fs.readFileSync(path.join(repo,
-        "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v1.1.12.csv"), "utf8")
+        "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v1.1.14.csv"), "utf8")
         .trim().split(/\r?\n/).map((line) => line.split(","));
     const rows = fullRows.slice(0, 30).map(row => row.slice(0, 31));
     const targets = header.slice(1, 31);
@@ -299,7 +299,7 @@ test("Artanis isolates Factory and Airport production and retains a native 6+2 s
     const stars = [];
     artanis.init({ setPowerStars: (n) => stars.push(n), setSuperpowerStars: (n) => stars.push(n) });
     assert.deepEqual(stars, [6, 2]);
-    assert.equal(artanis.gainPowerstar, context.CO.gainPowerstar);
+    assert.equal(typeof artanis.gainPowerstar, "function");
     const buildList = ["INFANTRY", "FIGHTER", "LANDER", "SC_MARINE", ...unitSpecs.map(([name]) => unitId(name))];
     const building = (id) => ({
         getBuildingID: () => id,

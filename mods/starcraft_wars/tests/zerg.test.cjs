@@ -20,7 +20,7 @@ function load(context, name)
     vm.runInContext(fs.readFileSync(filename, "utf8"), context, {filename});
 }
 
-test("all 2,401 current entries match the approved v1.1.12 balance matrix", () =>
+test("all 2,401 current entries match the approved v1.1.14 balance matrix", () =>
 {
     const approved = "StarCraft_Wars_Damage_Matrix_v1.0_Kerrigan_Draft.csv";
     const release = "StarCraft_Wars_Damage_Matrix_v1.0.csv";
@@ -190,7 +190,14 @@ test("all 2,401 current entries match the approved v1.1.12 balance matrix", () =
         assert.equal(previous[row][column], String(before));
         previous[row][column] = String(after);
     }
-    const actual = matrix("StarCraft_Wars_Damage_Matrix_v1.1.12.csv");
+    assert.deepEqual(matrix("StarCraft_Wars_Damage_Matrix_v1.1.12.csv"), previous);
+    const dragoonRow = previous.findIndex((row) => row[0] === "Dragoon");
+    for (let col = 1; col < previous[0].length; ++col)
+    {
+        if (previous[0][col] !== "Force Field")
+            previous[dragoonRow][col] = String(Math.round(Number(previous[dragoonRow][col]) * 0.75 / 5) * 5);
+    }
+    const actual = matrix("StarCraft_Wars_Damage_Matrix_v1.1.14.csv");
     assert.deepEqual(actual, previous);
     const [[, ...headings], ...rows] = actual;
     const [[, ...oldHeadings], ...oldRows] = matrix("StarCraft_Wars_Damage_Matrix_v0.8.csv");
@@ -250,5 +257,5 @@ test("Kerrigan's native commander hooks isolate all ten purchases including Fact
     }
     const costs = [];
     kerrigan.init({setPowerStars: (value) => costs.push(value), setSuperpowerStars: (value) => costs.push(value)});
-    assert.deepEqual(costs, [4, 2]);
+    assert.deepEqual(costs, [2, 3]);
 });

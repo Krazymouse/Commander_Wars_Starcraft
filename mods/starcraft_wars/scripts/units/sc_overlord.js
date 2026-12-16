@@ -2,7 +2,7 @@ var SC_OVERLORD = SC_createZergUnit({
     unitId: "SC_OVERLORD",
     name: qsTr("Overlord"),
     description: qsTr("Factory aircraft. Ventral Sacs unlocks two ground cargo slots. An empty Overlord can morph into an Overseer."),
-    cost: 4000,
+    cost: 2000,
     movementType: "MOVE_AIR",
     movementPoints: 2,
     vision: 3,

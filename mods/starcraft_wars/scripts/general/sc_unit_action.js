@@ -6,6 +6,7 @@ function SC_actionUnit(action, map, unitId, executing)
     if (!unit || (Array.isArray(unitId) ? unitId.indexOf(unit.getUnitID()) < 0 : unit.getUnitID() !== unitId) || unit.getOwner() !== map.getCurrentPlayer() ||
         SC_isInStasis(unit) || !map.onMap(to.x, to.y) ||
         (unitId === "SC_ARBITER" && unit.getLoadedUnitCount() > 0 && SC_distance(from, to) !== 0) ||
+        (unit.getUnitID() === "SC_WARP_PRISM" && SC_isPrismPhased(unit) && SC_distance(from, to) !== 0) ||
         !ACTION.isEmptyFieldAndHasNotMoved(action, unit, to, from, map))
     {
         return null;

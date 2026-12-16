@@ -37,7 +37,7 @@ var SC_RESEARCH = [
         qsTr("Tempest attacks reverse the target’s terrain defense stars. Regular defense is unchanged."), ["SC_TEMPEST"], qsTr("Tempest flips terrain defence")),
     SC_upgrade("GLIAL", "CO_SC_KERRIGAN", qsTr("Glial Reconstitution"), 6000,
         qsTr("Roaches gain +1 movement."), ["SC_ROACH"], qsTr("Roach move +1")),
-    SC_upgrade("VENTRAL_SACS", "CO_SC_KERRIGAN", qsTr("Ventral Sacs"), 8000,
+    SC_upgrade("VENTRAL_SACS", "CO_SC_KERRIGAN", qsTr("Ventral Sacs"), 3000,
         qsTr("Overlords can transport two ground units."), ["SC_OVERLORD"], qsTr("Overlord holds 2")),
     SC_upgrade("PNEUMATIZED", "CO_SC_KERRIGAN", qsTr("Pneumatized Carapace"), 8000,
         qsTr("Overlords and Overseers gain +2 movement."), ["SC_OVERLORD", "SC_OVERSEER"], qsTr("Overlord/Overseer move +2")),

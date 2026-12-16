@@ -1,3 +1,6 @@
+var SC_PROTOSS_GROUND_ROSTER = ["SC_ZEALOT", "SC_ADEPT", "SC_DRAGOON", "SC_SENTRY",
+    "SC_HIGH_TEMPLAR", "SC_IMMORTAL", "SC_REAVER", "SC_ARCHON"];
+
 function SC_getProductionChanges(building, rosters)
 {
     var allowed = rosters[building.getBuildingID()] || [];

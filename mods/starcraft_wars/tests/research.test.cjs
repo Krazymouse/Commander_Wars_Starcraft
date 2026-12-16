@@ -144,7 +144,7 @@ test("all 23 registered upgrades match approved prices and commander-specific me
         [raynor, ["Concussive Shells", "Combat Drugs", "Rapid Deployment", "Ares-Class Targeting",
             "Mercenary Munitions", "Cloaking Field", "Tactical Jump"], [4, 8, 10, 10, 12, 18, 13], 75],
         [kerrigan, ["Glial Reconstitution", "Ventral Sacs", "Pneumatized Carapace", "Consumption",
-            "Metabolic Boost", "Seismic Spines", "Grooved Spines", "Muscular Augments"], [6, 8, 8, 9, 8, 10, 10, 10], 69],
+            "Metabolic Boost", "Seismic Spines", "Grooved Spines", "Muscular Augments"], [6, 3, 8, 9, 8, 10, 10, 10], 64],
     ];
     const ids = [];
     for (const [player, names, prices, total] of approved)

@@ -1,4 +1,6 @@
 var CO_SC_ARTANIS = Object.create(CO);
+CO_SC_ARTANIS.gainPowerstar = function() { SC_gainPowerstar.apply(null, arguments); };
+
 
 CO_SC_ARTANIS.init = function(co)
 {
@@ -143,8 +145,7 @@ CO_SC_ARTANIS.activateSuperpower = function(co, powerMode, map)
 CO_SC_ARTANIS.getCOUnits = function(co, building)
 {
     return SC_getProductionChanges(building, {
-        FACTORY: ["SC_ZEALOT", "SC_ADEPT", "SC_DRAGOON", "SC_SENTRY", "SC_HIGH_TEMPLAR",
-                  "SC_IMMORTAL", "SC_REAVER", "SC_ARCHON"],
+        FACTORY: SC_PROTOSS_GROUND_ROSTER,
         AIRPORT: ["SC_WARP_PRISM", "SC_PHOENIX", "SC_SCOUT", "SC_ARBITER", "SC_TEMPEST"]
     });
 };

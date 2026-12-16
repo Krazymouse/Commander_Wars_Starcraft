@@ -1,7 +1,9 @@
 var ACTION_SC_NYDUS_UNLOAD = SC_createUnitAction({
     unit: SC_NYDUS_IDS, name: qsTr("Nydus Unload"), icon: "unload",
-    description: qsTr("Deploy this structure’s cargo next to another owned Nydus structure. Both cargo and source spend their action."),
+    description: qsTr("Deploy this structure’s cargo next to another owned Nydus structure. Only the cargo spends its action."),
     zeroEnergy: true,
+    consumesAction: false,
+    stationary: true,
     global: true,
     ready: function(unit) { return unit.getLoadedUnitCount() === 1 && !SC_zergState(unit, SC_NEURAL); },
     target: function(caster, target)
@@ -12,8 +14,7 @@ var ACTION_SC_NYDUS_UNLOAD = SC_createUnitAction({
     landingCenter: function(action, point) { return point; },
     landing: function(caster, action, map, point, tile)
     {
-        return !map.getTerrain(tile.x, tile.y).getUnit() &&
-            caster.getLoadedUnit(0).getBaseMovementCosts(tile.x, tile.y, point.x, point.y) > 0;
+        return SC_nydusLanding(caster.getLoadedUnit(0), point, tile, map);
     },
     apply: function(caster, target, point, map, walking, landing)
     {

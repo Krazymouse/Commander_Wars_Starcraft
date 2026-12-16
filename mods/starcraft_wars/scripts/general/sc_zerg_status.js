@@ -292,4 +292,5 @@ function SC_installZergHooks()
         }
         return action.getTargetUnit().getLoadedUnitCount() === 0 && loadEligibility.call(ACTION_LOAD, action, map);
     });
+    SC_installNydusLoadHook();
 }

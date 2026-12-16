@@ -1,7 +1,7 @@
 var SC_NYDUS_WORM = SC_createZergUnit({
     unitId: "SC_NYDUS_WORM",
     name: qsTr("Nydus Worm"),
-    description: qsTr("Stationary transport entrance with one ground cargo slot. Deploy cargo next to another owned Nydus structure."),
+    description: qsTr("Ground units can travel immediately between owned Nydus structures. Only the passenger spends its action."),
     cost: 0,
     movementType: "MOVE_SC_STATIONARY",
     movementPoints: 0,

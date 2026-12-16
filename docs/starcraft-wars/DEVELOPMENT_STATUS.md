@@ -1,5 +1,9 @@
 # StarCraft Wars development status
 
+## v1.1.14 Logistics and CO power balance
+
+Approved economy, Dragoon, Warp Prism, Nydus and CO charge adjustments are recorded in [release notes](RELEASE_NOTES_v1.1.14.md). The [current damage matrix](StarCraft_Wars_Damage_Matrix_v1.1.14.csv) replaces only the 48 ordinary Dragoon damage entries. 66 script tests passed; asset checks and the native game client remain unverified.
+
 ## v1.1.13 Lucky Cowboy
 
 Raynor gains Nell's global day-to-day +10 luck for owned units, through the native getBonusLuck hook. The bonus respects global day-to-day settings and CO activation, remains +10 during Raynor's own powers, and does not import Nell's CO zone or power-specific luck. Orbital Command, Stimpack, research, unit stats, music and the v1.1.12 damage matrix remain unchanged. Added regression coverage for ownership, rules, CO activity and power modes. Full suite and native client not run.

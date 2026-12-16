@@ -63,13 +63,13 @@ var qaSteps = [
         qaAssert("native Harbour purchase charges funds and stacks movement with Creep",
             qaPlayer(0).getFunds() === 92000 && qaMP(qaAt(6, 16)) === 6);
         qaClick(3, 2);
-        qaInput().menuItemSelected("SC_OVERLORD", 4000);
+        qaInput().menuItemSelected("SC_OVERLORD", 2000);
     }],
     [0, function()
     {
         qaAssert("Factory builds a native Air Overlord and spends its purchase funds",
             qaAt(3, 2).getUnitID() === "SC_OVERLORD" &&
-            qaAt(3, 2).getUnitType() === GameEnums.UnitType_Air && qaPlayer(0).getFunds() === 88000);
+            qaAt(3, 2).getUnitType() === GameEnums.UnitType_Air && qaPlayer(0).getFunds() === 90000);
         var unit = qaAt(5, 7);
         qaSnapshot = unit.getUniqueID();
         unit.setHp(6.5);
@@ -80,7 +80,7 @@ var qaSteps = [
         var unit = qaAt(5, 8);
         qaAssert("move-and-morph preserves identity and HP and spends funds and readiness",
             unit && unit.getUnitID() === "SC_BANELING" && unit.getUniqueID() === qaSnapshot &&
-            unit.getHp() === 6.5 && unit.getHasMoved() && qaPlayer(0).getFunds() === 84500);
+            unit.getHp() === 6.5 && unit.getHasMoved() && qaPlayer(0).getFunds() === 86500);
         qaAt(6, 6).setHp(6);
         qaAction("ACTION_SC_TRANSFUSION", 5, 6, null, [6, 6]);
     }],
@@ -120,8 +120,8 @@ var qaSteps = [
         qaAssert("Contaminate disables native property income", SC_isContaminated(qaBuilding(10, 3)) &&
             qaBuilding(10, 3).getIncome() === 0 && SC_getEnergy(qaAt(9, 3)) === 0);
         var co = qaPlayer(0).getCO(0);
-        co.setPowerFilled(4);
-        qaAssert("Kerrigan power is ready at four stars", co.canUsePower());
+        co.setPowerFilled(2);
+        qaAssert("Kerrigan power is ready at two stars", co.canUsePower());
         co.activatePower();
     }],
     [0, function()
@@ -195,10 +195,10 @@ var qaSteps = [
     {
         qaAssert("Nydus unloads across the map and preserves cargo state",
             qaAt(5, 4).getUnitID() === "SC_ULTRALISK" && qaAt(5, 4).getHasMoved() &&
-            qaAt(1, 2).getLoadedUnitCount() === 0 && qaAt(1, 2).getHasMoved());
+            qaAt(1, 2).getLoadedUnitCount() === 0 && !qaAt(1, 2).getHasMoved());
         var co = qaPlayer(0).getCO(0);
-        co.setPowerFilled(6);
-        qaAssert("Kerrigan super power is ready at six total stars", co.canUseSuperpower());
+        co.setPowerFilled(5);
+        qaAssert("Kerrigan super power is ready at five total stars", co.canUseSuperpower());
         co.activateSuperpower(GameEnums.PowerMode_Superpower);
     }],
     [0, function()

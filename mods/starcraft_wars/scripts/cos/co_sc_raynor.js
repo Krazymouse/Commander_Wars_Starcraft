@@ -1,4 +1,6 @@
 var CO_SC_RAYNOR = Object.create(CO);
+CO_SC_RAYNOR.gainPowerstar = function() { SC_gainPowerstar.apply(null, arguments); };
+
 
 CO_SC_RAYNOR.init = function(co)
 {

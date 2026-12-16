@@ -120,16 +120,21 @@ test("each active commander queues the correct normal or power theme", () =>
     }
 });
 
-test("both powers inherit native money-based combat charge", () =>
+test("all three commanders gain 2.5x native combat charge", () =>
 {
-    const {raynor, artanis, co, map} = fixture();
-    for (const commander of [raynor, artanis])
+    const {raynor, artanis, kerrigan, co, map} = fixture();
+    for (const commander of [raynor, artanis, kerrigan])
     {
         co.filled = 0;
         commander.gainPowerstar(co, 10000, 0, 0, 5, false, false, map);
-        assert.equal(co.filled, 0.5);
+        assert.equal(co.filled, 1.25);
         commander.gainPowerstar(co, 30000, 0, 0, 5, true, false, map);
-        assert.equal(co.filled, 3.5);
+        assert.equal(co.filled, 8.75);
+        co.filled = 0;
+        co.getPowerUsed = () => 2;
+        commander.gainPowerstar(co, 10000, 0, 0, 5, true, false, map);
+        assert.ok(Math.abs(co.filled - 2.5 / 1.2) < 1e-10);
+        co.getPowerUsed = () => 0;
     }
 });
 

@@ -1,9 +1,11 @@
 var CO_SC_KERRIGAN = Object.create(CO);
+CO_SC_KERRIGAN.gainPowerstar = function() { SC_gainPowerstar.apply(null, arguments); };
+
 
 CO_SC_KERRIGAN.init = function(co)
 {
-    co.setPowerStars(4);
-    co.setSuperpowerStars(2);
+    co.setPowerStars(2);
+    co.setSuperpowerStars(3);
     SC_installZergHooks();
     if (co.getMap && co.getMap()) { SC_installCloudWeaponHooks(co.getMap()); }
 };
@@ -84,7 +86,7 @@ CO_SC_KERRIGAN.getIncomeReduction = function(co, building, income)
 CO_SC_KERRIGAN.getPowerName = function() { return qsTr("Nydus Network"); };
 CO_SC_KERRIGAN.getPowerDescription = function()
 {
-    return qsTr("Create or recharge a Nydus Network. The Network spends 200 energy to spawn one Worm. Transfer ground cargo between your Nydus structures. Gain +10 firepower and defence.");
+    return qsTr("Create or recharge a Nydus Network. The Network spends 200 energy to spawn one Worm. Ground units can enter and emerge immediately next to another owned Nydus structure. Only the passenger spends its action. Gain +10 firepower and defence.");
 };
 CO_SC_KERRIGAN.getSuperPowerName = function() { return qsTr("Immobilization Wave"); };
 CO_SC_KERRIGAN.getSuperPowerDescription = function()
