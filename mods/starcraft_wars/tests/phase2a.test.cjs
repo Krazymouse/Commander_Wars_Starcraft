@@ -70,7 +70,7 @@ const unitSpecs = [
     ["Goliath", 9000, "MOVE_SC_WALKER", 4, 2, "ground", false, -1, 1, 2],
     ["Ghost", 18000, "MOVE_FEET", 3, 3, "infantry", true, -1, 1, 4, "WeaponType_Both"],
     ["Medivac", 11000, "MOVE_AIR", 6, 3, "air", false, 0, 0, 0, "WeaponType_Indirect", false],
-    ["Adept", 3000, "MOVE_FEET", 2, 3, "infantry", true, -1],
+    ["Adept", 4000, "MOVE_FEET", 3, 3, "infantry", true, -1],
     ["Sentry", 6000, "MOVE_SC_WALKER", 4, 2, "ground", false, -1],
     ["Scout", 11000, "MOVE_AIR", 7, 3, "air", false, -1],
     ["Warp Prism", 7000, "MOVE_AIR", 7, 3, "air", false, 0, 0, 0, "WeaponType_Indirect", false],

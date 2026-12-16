@@ -20,12 +20,21 @@ function load(context, name)
     vm.runInContext(fs.readFileSync(filename, "utf8"), context, {filename});
 }
 
-test("all 2,401 v1.0 entries match the approved input and preserve the original 900 cells", () =>
+test("all 2,401 current entries match the playtest matrix, with only the approved Zergling buff", () =>
 {
     const approved = "StarCraft_Wars_Damage_Matrix_v1.0_Kerrigan_Draft.csv";
     const release = "StarCraft_Wars_Damage_Matrix_v1.0.csv";
     assert.deepEqual(fs.readFileSync(path.join(docs, release)), fs.readFileSync(path.join(docs, approved)));
-    const [[, ...headings], ...rows] = matrix(release);
+    const current = "StarCraft_Wars_Damage_Matrix_v1.1.6.csv";
+    const baseline = matrix(release);
+    const actual = matrix(current);
+    assert.equal(baseline.length, 50);
+    const row = baseline.findIndex((entry) => entry[0] === "Zergling");
+    const column = baseline[0].indexOf("Zealot");
+    assert.equal(baseline[row][column], "25");
+    baseline[row][column] = "40";
+    assert.deepEqual(actual, baseline);
+    const [[, ...headings], ...rows] = actual;
     const [[, ...oldHeadings], ...oldRows] = matrix("StarCraft_Wars_Damage_Matrix_v0.8.csv");
     assert.equal(rows.length, 49);
     assert.equal(headings.length, 49);

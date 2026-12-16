@@ -1,5 +1,9 @@
 # StarCraft Wars development status
 
+## v1.1.6 playtest economy and Zergling combat
+
+Adept cost increases from 3,000 to 4,000 funds, base movement returns from two to three, and Psionic Transfer stays at two tiles (maximum unmodified reach five). All other Adept mechanics and Swift Retribution are unchanged. Zergling base damage against Zealot increases from 25 to 40 after playtesting identified inadequate offensive effectiveness. This is the only changed damage entry; Zealot damage against Zergling remains 100, and Zergling cost and normal capture speed remain unchanged. The original v1.0 matrix and approved draft are preserved byte-for-byte; the [current matrix](StarCraft_Wars_Damage_Matrix_v1.1.6.csv) supersedes them for live balance. Automated stat and matrix checks are updated, including an exact comparison against the historical matrix with only this one cell changed. The native full-roster audit (--v10) now reads the current matrix. Tests and the native client have not been run for this patch. See [design addendum](StarCraft_Wars_GDD_v1.1.6.md).
+
 ## v1.1.5 Adept mobility balance
 
 Playtesting identified the Adept's combination of immediate deployment, four base movement and three-tile Psionic Transfer as too strong. Reduce base movement to two and Transfer range to two (Manhattan distance from the movement destination), for a maximum unmodified reach of four tiles instead of seven. Both unit and ability descriptions reflect the new range. The Adept retains automatic capture on a legal landing tile, zero-energy Transfer, its 3,000-fund price and all other mechanics. Swift Retribution is unchanged. Zerglings retain normal capture speed from v1.1.4. Updated the automated stat and Transfer expectations, including rejection at range three, and the native movement/Transfer fixture. The full regression suite and official client have not been run for this patch. See [v1.1.5 design addendum](StarCraft_Wars_GDD_v1.1.5.md).
