@@ -20,20 +20,62 @@ function load(context, name)
     vm.runInContext(fs.readFileSync(filename, "utf8"), context, {filename});
 }
 
-test("all 2,401 current entries match the playtest matrix, with only the approved Zergling buff", () =>
+test("all 2,401 current entries match the approved v1.1.7 Zergling balance matrix", () =>
 {
     const approved = "StarCraft_Wars_Damage_Matrix_v1.0_Kerrigan_Draft.csv";
     const release = "StarCraft_Wars_Damage_Matrix_v1.0.csv";
     assert.deepEqual(fs.readFileSync(path.join(docs, release)), fs.readFileSync(path.join(docs, approved)));
-    const current = "StarCraft_Wars_Damage_Matrix_v1.1.6.csv";
-    const baseline = matrix(release);
-    const actual = matrix(current);
-    assert.equal(baseline.length, 50);
-    const row = baseline.findIndex((entry) => entry[0] === "Zergling");
-    const column = baseline[0].indexOf("Zealot");
-    assert.equal(baseline[row][column], "25");
-    baseline[row][column] = "40";
-    assert.deepEqual(actual, baseline);
+    const previous = matrix("StarCraft_Wars_Damage_Matrix_v1.1.6.csv");
+    const original = matrix(release);
+    const originalRow = original.findIndex((entry) => entry[0] === "Zergling");
+    const zealotColumn = original[0].indexOf("Zealot");
+    assert.equal(original[originalRow][zealotColumn], "25");
+    original[originalRow][zealotColumn] = "40";
+    assert.deepEqual(previous, original);
+    const actual = matrix("StarCraft_Wars_Damage_Matrix_v1.1.7.csv");
+    assert.equal(previous.length, 50);
+    const row = previous.findIndex((entry) => entry[0] === "Zergling");
+    const approvedChanges = [
+        ["Marine", 40, 55],
+        ["Firebat", 20, 25],
+        ["Marauder", 20, 25],
+        ["Reaper", 50, 70],
+        ["Vulture", 30, 40],
+        ["Goliath", 15, 20],
+        ["Siege Tank (Tank)", 15, 45],
+        ["Siege Tank (Siege)", 15, 55],
+        ["Viking (Assault)", 15, 20],
+        ["Zealot", 40, 55],
+        ["Adept", 35, 50],
+        ["Sentry", 35, 50],
+        ["High Templar", 55, 75],
+        ["Dragoon", 20, 25],
+        ["Immortal", 5, 40],
+        ["Reaver", 25, 35],
+        ["Archon", 10, 15],
+        ["Zergling", 55, 75],
+        ["Baneling", 50, 70],
+        ["Roach", 15, 20],
+        ["Queen", 25, 35],
+        ["Hydralisk", 35, 50],
+        ["Ravager", 20, 25],
+        ["Lurker (Unburrowed)", 55, 75],
+        ["Lurker (Burrowed)", 55, 75],
+        ["Infestor", 45, 60],
+        ["Ultralisk", 5, 7],
+        ["Broodling", 80, 110],
+        ["Nydus Network", 5, 7],
+        ["Nydus Worm", 25, 35],
+    ];
+    assert.equal(approvedChanges.length, 30);
+    for (const [target, before, after] of approvedChanges)
+    {
+        const column = previous[0].indexOf(target);
+        assert.ok(column > 0, target);
+        assert.equal(previous[row][column], String(before), target);
+        previous[row][column] = String(after);
+    }
+    assert.deepEqual(actual, previous);
     const [[, ...headings], ...rows] = actual;
     const [[, ...oldHeadings], ...oldRows] = matrix("StarCraft_Wars_Damage_Matrix_v0.8.csv");
     assert.equal(rows.length, 49);
