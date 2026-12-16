@@ -99,7 +99,7 @@ for (const [name, , , , , , , ammo] of unitSpecs)
 load(path.join(mod, "scripts", "weapons", "weapon_sc_marine.js"));
 load(path.join(mod, "scripts", "weapons", "weapon_sc_goliath_missiles.js"));
 
-test("All 900 matrix cells match the CSV", () =>
+test("All 900 original matrix cells match the CSV with the current Goliath ground adjustment", () =>
 {
     const [header, ...rows] = fs.readFileSync(path.join(repo,
         "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v0.8.csv"), "utf8")
@@ -130,7 +130,8 @@ test("All 900 matrix cells match the CSV", () =>
             if (name === "Goliath")
             {
                 const airborne = airIds.includes(unitId(target));
-                assert.equal(weapon.getBaseDamage(targetUnit), airborne ? -1 : expected, target);
+                const cannonDamage = target === "Force Field" ? expected : Math.round(expected * 0.75);
+                assert.equal(weapon.getBaseDamage(targetUnit), airborne ? -1 : cannonDamage, target);
                 assert.equal(context.WEAPON_SC_GOLIATH_MISSILES.getBaseDamage(targetUnit),
                     airborne ? expected : -1, target);
             }

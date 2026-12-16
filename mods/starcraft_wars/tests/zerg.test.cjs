@@ -20,7 +20,7 @@ function load(context, name)
     vm.runInContext(fs.readFileSync(filename, "utf8"), context, {filename});
 }
 
-test("all 2,401 current entries match the approved Zergling and Hydralisk balance matrix", () =>
+test("all 2,401 current entries match the approved Zergling, Hydralisk and Goliath balance matrix", () =>
 {
     const approved = "StarCraft_Wars_Damage_Matrix_v1.0_Kerrigan_Draft.csv";
     const release = "StarCraft_Wars_Damage_Matrix_v1.0.csv";
@@ -89,7 +89,53 @@ test("all 2,401 current entries match the approved Zergling and Hydralisk balanc
         assert.equal(previous[hydraliskRow][column], String(before), target);
         previous[hydraliskRow][column] = String(after);
     }
-    const actual = matrix("StarCraft_Wars_Damage_Matrix_v1.1.10.csv");
+    const hydraliskBalance = matrix("StarCraft_Wars_Damage_Matrix_v1.1.10.csv");
+    assert.deepEqual(hydraliskBalance, previous);
+    const goliathRow = previous.findIndex(entry => entry[0] === "Goliath");
+    assert.ok(goliathRow > 0);
+    const goliathChanges = [
+        ["Marine", 45, 34],
+        ["Firebat", 35, 26],
+        ["Vulture", 65, 49],
+        ["Medic", 55, 41],
+        ["Marauder", 40, 30],
+        ["Viking (Assault)", 45, 34],
+        ["Siege Tank (Tank)", 30, 23],
+        ["Siege Tank (Siege)", 30, 23],
+        ["Zealot", 35, 26],
+        ["Dragoon", 50, 38],
+        ["High Templar", 60, 45],
+        ["Immortal", 15, 11],
+        ["Reaver", 60, 45],
+        ["Archon", 10, 8],
+        ["Goliath", 45, 34],
+        ["Ghost", 40, 30],
+        ["Reaper", 45, 34],
+        ["Sentry", 70, 53],
+        ["Adept", 40, 30],
+        ["Zergling", 60, 45],
+        ["Baneling", 55, 41],
+        ["Roach", 35, 26],
+        ["Queen", 50, 38],
+        ["Hydralisk", 55, 41],
+        ["Ravager", 45, 34],
+        ["Lurker (Unburrowed)", 80, 60],
+        ["Lurker (Burrowed)", 80, 60],
+        ["Infestor", 55, 41],
+        ["Ultralisk", 5, 4],
+        ["Broodling", 85, 64],
+        ["Nydus Network", 8, 6],
+        ["Nydus Worm", 65, 49],
+    ];
+    assert.equal(goliathChanges.length, 32);
+    for (const [target, before, after] of goliathChanges)
+    {
+        const column = previous[0].indexOf(target);
+        assert.ok(column > 0, target);
+        assert.equal(previous[goliathRow][column], String(before), target);
+        previous[goliathRow][column] = String(after);
+    }
+    const actual = matrix("StarCraft_Wars_Damage_Matrix_v1.1.11.csv");
     assert.deepEqual(actual, previous);
     const [[, ...headings], ...rows] = actual;
     const [[, ...oldHeadings], ...oldRows] = matrix("StarCraft_Wars_Damage_Matrix_v0.8.csv");
@@ -97,7 +143,7 @@ test("all 2,401 current entries match the approved Zergling and Hydralisk balanc
     assert.equal(headings.length, 49);
     assert.deepEqual(rows.map((row) => row[0]), headings);
     assert.deepEqual(headings.slice(0, 30), oldHeadings);
-    assert.deepEqual(rows.slice(0, 30).map((row) => row.slice(0, 31)), oldRows);
+    assert.deepEqual(hydraliskBalance.slice(1, 31).map((row) => row.slice(0, 31)), oldRows);
 
     const context = vm.createContext({WEAPON: {}, qsTr: (value) => value});
     for (const name of ["sc_research_status", "sc_weapon"]) load(context, "general/" + name + ".js");

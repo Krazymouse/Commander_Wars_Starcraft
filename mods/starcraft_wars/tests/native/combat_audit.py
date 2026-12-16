@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parents[3]
 MATRIX = SOURCE / "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v0.1.csv"
 MATRIX_V08 = SOURCE / "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v0.8.csv"
-MATRIX_V10 = SOURCE / "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v1.1.10.csv"  # Current full-roster balance
+MATRIX_V10 = SOURCE / "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v1.1.11.csv"  # Current full-roster balance
 INDIRECT = {"SC_REAVER": (2, 3), "SC_TEMPEST": (2, 4), "SC_SIEGE_TANK_SIEGE": (3, 6), "SC_RAVAGER": (3, 5)}
 AIR = {"SC_BANSHEE", "SC_VIKING_FIGHTER", "SC_BATTLECRUISER", "SC_OBSERVER", "SC_PHOENIX",
        "SC_ARBITER", "SC_TEMPEST", "SC_MEDIVAC", "SC_SCOUT", "SC_WARP_PRISM"}
@@ -86,8 +86,12 @@ def counter_scenarios():
 
 
 def scenarios_v08(v09=False, v10=False):
-    with (MATRIX_V10 if v10 else MATRIX_V08).open(encoding="utf-8-sig", newline="") as source:
+    with MATRIX_V10.open(encoding="utf-8-sig", newline="") as source:
         headings, *rows = csv.reader(source)
+    if not v10:
+        # Exercise only the original roster, using current balance values.
+        headings = headings[:31]
+        rows = [row[:31] for row in rows[:30]]
     cases = []
     matrix = {(unit_id(name), unit_id(heading)): int(value) if value.isdecimal() else -1
               for name, *values in rows for heading, value in zip(headings[1:], values, strict=True)}
