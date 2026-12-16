@@ -1,5 +1,13 @@
 # StarCraft Wars development status
 
+## v1.1.8 commander music
+
+The three commanders use separate native normal and power playlists. Each commander uses one power track for both power tiers. Raynor’s normal track and Artanis’s previous theme retain their original Vorbis files. The other four tracks use stereo 48 kHz Vorbis with matched loudness and crossfaded loop points. The package requires all six Ogg files. [Theme assignments, installation and audio preparation](RELEASE_NOTES_v1.1.8.md)
+
+The 62 automated tests passed, including the current 2,401-cell matrix and the approved Adept and Zergling balance. Each soundtrack is selected through the stock music and power hooks.
+
+On the official Linux client, all six power activations and all six active-power reloads passed. Captured audio matched the six themes, stock power activation cues and Andy’s stock normal theme. Normal music returned on later turns with Continue CO Music enabled. A separate native playback probe crossed the six configured loop points. The mixer captured silence during mute and the expected gain change on the same music passage at two volume settings. Two Linux Direct Host clients played Kerrigan’s normal theme, switched to his power theme, and played Raynor’s normal theme after the turn handoff. Their game snapshots matched at all three checkpoints.
+
 ## v1.1.7 Zergling offensive balance
 
 Implement the approved 30-entry Zergling outgoing-damage revision from playtesting, generally increasing damage by about 30–40% with rounding and larger targeted increases against Siege Tank (Tank) 15→45, Siege Tank (Siege) 15→55, and Immortal 5→40. Medic, Ghost, Force Field and all non-targetable matchups are unchanged. The Zergling mirror increases 55→75; no other incoming damage is modified. Cost (500), capture speed, movement, health and abilities are unchanged. Adept changes from v1.1.6 remain intact. The [current matrix](StarCraft_Wars_Damage_Matrix_v1.1.7.csv) preserves all 2,371 other entries relative to v1.1.6. Historical matrices remain unchanged. Automated matrix expectations and the native full-roster audit (--v10) now use v1.1.7. Source comparisons were performed; the full automated suite and native client have not been run for this patch. See [design addendum](StarCraft_Wars_GDD_v1.1.7.md).

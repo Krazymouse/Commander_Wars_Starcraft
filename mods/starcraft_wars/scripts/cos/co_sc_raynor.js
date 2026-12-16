@@ -18,10 +18,7 @@ CO_SC_RAYNOR.getCOArmy = function()
 
 CO_SC_RAYNOR.loadCOMusic = function(co, map)
 {
-    if (CO.isActive(co))
-    {
-        audio.addMusic("resources/music/cos/starcraft_wars/raynor.ogg", 1200);
-    }
+    SC_loadCommanderMusic(co, "raynor", 1200, 1500);
 };
 
 CO_SC_RAYNOR.getCODescription = function()

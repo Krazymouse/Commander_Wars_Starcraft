@@ -12,6 +12,10 @@ CO_SC_KERRIGAN.getCOArmy = function()
 {
     return arguments.length ? "BH" : SC_COMMANDER_CATEGORY;
 };
+CO_SC_KERRIGAN.loadCOMusic = function(co, map)
+{
+    SC_loadCommanderMusic(co, "kerrigan", 1500, 1500);
+};
 CO_SC_KERRIGAN.getCODescription = function()
 {
     return qsTr("Malignant Creep: Ground units starting their turn on friendly properties gain +1 movement.");

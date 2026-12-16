@@ -18,10 +18,7 @@ CO_SC_ARTANIS.getCOArmy = function()
 
 CO_SC_ARTANIS.loadCOMusic = function(co, map)
 {
-    if (CO.isActive(co))
-    {
-        audio.addMusic("resources/music/cos/starcraft_wars/artanis.ogg", 1200);
-    }
+    SC_loadCommanderMusic(co, "artanis", 1500, 1200);
 };
 
 CO_SC_ARTANIS.getCODescription = function()

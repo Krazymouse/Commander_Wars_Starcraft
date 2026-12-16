@@ -30,8 +30,8 @@ function fixture(width = 8, height = 4)
         MISSILE_ANIMATION_BUILDER: function(x, y) { Animation.call(this, "missile", [x, y]); },
     });
     const files = [path.join(source, "resources/scripts/general/co.js"),
-        ...["general/sc_co_power", "general/sc_fixed_damage", "general/sc_stasis", "general/sc_research", "general/sc_research_status",
-            "cos/co_sc_raynor", "cos/co_sc_artanis"].map((f) => path.join(mod, f + ".js"))];
+        ...["general/sc_co_power", "general/sc_co_music", "general/sc_fixed_damage", "general/sc_stasis", "general/sc_research", "general/sc_research_status",
+            "cos/co_sc_raynor", "cos/co_sc_artanis", "cos/co_sc_kerrigan"].map((f) => path.join(mod, f + ".js"))];
     for (const file of files)
     {
         vm.runInContext(fs.readFileSync(file, "utf8"), context, {filename: file});
@@ -89,22 +89,27 @@ function fixture(width = 8, height = 4)
     {
         tiles[y][x].building = {getBuildingID: () => id, getOwner: () => owner};
     }
-    return {raynor: context.CO_SC_RAYNOR, artanis: context.CO_SC_ARTANIS,
+    return {raynor: context.CO_SC_RAYNOR, artanis: context.CO_SC_ARTANIS, kerrigan: context.CO_SC_KERRIGAN,
         animations, music, enums, own, ally, enemy, map, co, place, building, unit};
 }
 
-test("each active commander queues one theme in every turn and power mode", () =>
+test("each active commander queues the correct normal or power theme", () =>
 {
-    const {raynor, artanis, co, map, enums, music} = fixture();
-    for (const [name, commander] of [["raynor", raynor], ["artanis", artanis]])
+    const {raynor, artanis, kerrigan, co, map, enums, music} = fixture();
+    for (const [name, commander, normalLoop, powerLoop] of [["raynor", raynor, 1200, 1500],
+        ["artanis", artanis, 1500, 1200], ["kerrigan", kerrigan, 1500, 1500]])
     {
-        const track = ["resources/music/cos/starcraft_wars/" + name + ".ogg", 1200];
         for (const mode of [enums.PowerMode_Off, enums.PowerMode_Power, enums.PowerMode_Superpower,
-            enums.PowerMode_Tagpower])
+            enums.PowerMode_Tagpower, enums.PowerMode_Off])
         {
             co.mode = mode;
+            const power = mode !== enums.PowerMode_Off;
+            const filename = name + (power ? "_power" : "") + ".ogg";
             commander.loadCOMusic(co, map);
-            assert.deepEqual(music.splice(0), [track]);
+            assert.deepEqual(music.splice(0), [["resources/music/cos/starcraft_wars/" + filename,
+                power ? powerLoop : normalLoop]]);
+            assert.equal(fs.readFileSync(path.join(mod, "../music/cos/starcraft_wars", filename))
+                .toString("ascii", 0, 4), "OggS");
         }
         co.primary = false;
         commander.loadCOMusic(co, map);

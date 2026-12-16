@@ -10,7 +10,8 @@ MOD = Path(__file__).resolve().parent
 ASSETS = {
     *(f"images/co/co_sc_{co}+{sheet}.png"
       for co in ("raynor", "artanis") for sheet in ("nrm", "face", "mini", "info")),
-    *(f"music/cos/starcraft_wars/{co}.ogg" for co in ("raynor", "artanis")),
+    *(f"music/cos/starcraft_wars/{co}{suffix}.ogg"
+      for co in ("raynor", "artanis", "kerrigan") for suffix in ("", "_power")),
 }
 
 
