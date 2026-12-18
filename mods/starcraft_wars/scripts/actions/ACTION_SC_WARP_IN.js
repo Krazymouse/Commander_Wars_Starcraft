@@ -1,6 +1,6 @@
 var ACTION_SC_WARP_IN = Object.create(ACTION);
 ACTION_SC_WARP_IN.getName = ACTION_SC_WARP_IN.getActionText = function() { return qsTr("Warp In"); };
-ACTION_SC_WARP_IN.getDescription = function() { return qsTr("Purchase a Protoss ground unit at full price and deploy it spent onto an adjacent passable vacant tile. Spends the Prism’s action."); };
+ACTION_SC_WARP_IN.getDescription = function() { return qsTr("Purchase a Protoss ground unit at full price and deploy it onto an adjacent passable vacant tile. The Prism spends its action. The new unit can act this turn during Swift Retribution or Orbital Strikes."); };
 ACTION_SC_WARP_IN.getIcon = function() { return "build"; };
 
 function SC_warpInPrism(action, map, executing)

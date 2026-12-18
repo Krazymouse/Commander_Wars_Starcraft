@@ -293,12 +293,12 @@ test("Tempest does not inherit the stock purchase stealth or a ranged-counter ho
     assert.equal(context.SC_TEMPEST.canCounterOnRangeAttacks, context.UNIT.canCounterOnRangeAttacks);
 });
 
-test("Artanis isolates Factory and Airport production and retains a native 6+2 star meter", () =>
+test("Artanis isolates Factory and Airport production and retains a native 4+3 star meter", () =>
 {
     const artanis = context.CO_SC_ARTANIS;
     const stars = [];
     artanis.init({ setPowerStars: (n) => stars.push(n), setSuperpowerStars: (n) => stars.push(n) });
-    assert.deepEqual(stars, [6, 2]);
+    assert.deepEqual(stars, [4, 3]);
     assert.equal(typeof artanis.gainPowerstar, "function");
     const buildList = ["INFANTRY", "FIGHTER", "LANDER", "SC_MARINE", ...unitSpecs.map(([name]) => unitId(name))];
     const building = (id) => ({

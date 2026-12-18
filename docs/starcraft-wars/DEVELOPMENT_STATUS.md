@@ -1,5 +1,17 @@
 # StarCraft Wars development status
 
+## v1.1.15 Artanis rework and research economy
+
+Artanis uses Swift Retribution at 4 stars and Orbital Strikes at 7 total stars. The native purchase callback sets readiness only for purchases made by the active Artanis player while the power is active on their turn. Factories, Airports and Warp In use the same callback. Warp In still spends the Prism’s action. Orbital Strikes reuses the existing targeting, damage and animation sequence. Both powers grant the standard +10 firepower and defense, and Guardian Shield remains unchanged.
+
+The [research table](RESEARCH.md) records the 23 final prices and the [release notes](RELEASE_NOTES_v1.1.15.md) include installation and playtest steps. The [current damage matrix](StarCraft_Wars_Damage_Matrix_v1.1.14.csv) is byte-for-byte identical to v1.1.14.
+
+The full 72-test script suite passed. The checks cover both native meter settings, purchase readiness and resource upgrades, unchanged strike targeting and damage, the standard power bonuses, all research prices and all 2,401 base damage values.
+
+The official Linux Beta 40.1 Build 1 client loaded the standalone ZIP. The local scenario verified both power thresholds, spent purchases before activation and after expiry, immediate Factory, Airport and Warp In production under both powers, the Prism’s spent action, a same-turn move and capture, upgraded starting energy, nonlethal strike damage, and save/reload during Swift Retribution.
+
+Two official Linux Direct Host clients agreed on six snapshots through a Khaydarin Amulet purchase, Orbital Strikes, a Factory and an Airport purchase, and Warp In. The peers agreed on funds, power mode, HP, readiness, the Prism’s spent action and the High Templar’s 200 starting energy. The fixture seeded identical starting funds and charge on both peers and the actions after research were driven through the host UI. The host run timed out after the Warp In checkpoint. Multiplayer turn handoff, Swift Retribution activation and save/rejoin remain unverified in this release. Windows was outside these runs.
+
 ## v1.1.14 Logistics and CO power balance
 
 Approved economy, Dragoon, Warp Prism, Nydus and CO charge adjustments are recorded in [release notes](RELEASE_NOTES_v1.1.14.md). The [current damage matrix](StarCraft_Wars_Damage_Matrix_v1.1.14.csv) replaces only the 48 ordinary Dragoon damage entries. 66 script tests passed; asset checks and the native game client remain unverified.

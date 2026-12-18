@@ -13,7 +13,7 @@ var SC_PRISM_PHASE = "sc_prism_phase";
 
 function SC_isPrismPhased(unit)
 {
-    return !!unit && unit.getUnitID() === "SC_WARP_PRISM" &&
+    return !!unit && typeof unit.getUnitID === "function" && unit.getUnitID() === "SC_WARP_PRISM" &&
         !!unit.getVariables().getVariable(SC_PRISM_PHASE);
 }
 

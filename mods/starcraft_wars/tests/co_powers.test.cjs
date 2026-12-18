@@ -204,7 +204,20 @@ test("Orbital Command with no qualifying Factory grants no funds", () =>
     assert.equal(own.funds, 5000);
 });
 
-test("Orbital Strike gets all native centers before damage and clips the cross at map edges", () =>
+test("Swift Retribution activates without launching missiles or refreshing existing units", () =>
+{
+    const {artanis, own, co, map, place, animations} = fixture();
+    const existing = place(2, 2, "ZEALOT");
+    own.getRockettarget = () => assert.fail("Swift Retribution requested an orbital target");
+    assert.equal(artanis.getPowerName(), "Swift Retribution");
+    assert.equal(artanis.getSuperPowerName(), "Orbital Strikes");
+    artanis.activatePower(co, map);
+    assert.equal(existing.acted, true);
+    assert.equal(existing.hp, 10);
+    assert.deepEqual(animations, [["dialog", 1], ["display", 1]]);
+});
+
+test("Orbital Strikes gets all native centers before damage and clips the cross at map edges", () =>
 {
     const {artanis, co, map, own, ally, enemy, place, animations} = fixture();
     const hidden = place(0, 0, "OBSERVER", enemy, {hidden: true, hp: 0.75});
@@ -220,18 +233,19 @@ test("Orbital Strike gets all native centers before damage and clips the cross a
         modes.push(mode);
         return [{x: 0, y: 0}, {x: 0, y: 0}, {x: 1, y: 1}][mode];
     };
-    artanis.activatePower(co, map);
+    artanis.activateSuperpower(co, 2, map);
     assert.deepEqual(modes, [0, 1, 2]);
     assert.deepEqual([hidden.hp, enemyAir.hp, friend.hp, allied.hp, outside.hp, jumping.hp], [0.75, 1, 1, 1, 10, 6]);
-    assert.deepEqual(animations.filter(([s]) => s === "missile").map(([, point]) => point), [[0, 0], [0, 0], [1, 1]]);
+    assert.deepEqual(animations, [["dialog", 2], ["missile", [0, 0]], ["missile", [0, 0]],
+        ["missile", [1, 1]], ["display", 2]]);
 });
 
-test("Orbital Strike ignores unavailable and out-of-map centers", () =>
+test("Orbital Strikes ignores unavailable and out-of-map centers", () =>
 {
     const {artanis, co, map, own, animations} = fixture();
     own.getRockettarget = (r, d, p, mode) => [null, {x: -1, y: -1}, {x: 8, y: 0}][mode];
-    artanis.activatePower(co, map);
-    assert.deepEqual(animations, [["dialog", 1], ["display", 1]]);
+    artanis.activateSuperpower(co, 2, map);
+    assert.deepEqual(animations, [["dialog", 2], ["display", 2]]);
 });
 
 test("power firepower and regular defense apply only to owned units while the native CO mode is active", () =>
@@ -246,13 +260,13 @@ test("power firepower and regular defense apply only to owned units while the na
         co.mode = mode;
         const standard = mode === enums.PowerMode_Off ? 0 : 10;
         assert.deepEqual(get(raynor, owned), [standard, standard]);
-        assert.deepEqual(get(artanis, owned), [standard, mode >= enums.PowerMode_Superpower ? 40 : standard]);
+        assert.deepEqual(get(artanis, owned), [standard, standard]);
         assert.deepEqual(get(artanis, allied), [0, 0]);
     }
     co.primary = false;
     assert.deepEqual(get(artanis, owned), [0, 0]);
     map.getGameRules().getParallelCos = () => true;
-    assert.deepEqual(get(artanis, owned), [10, 40]);
+    assert.deepEqual(get(artanis, owned), [10, 10]);
 });
 
 
@@ -261,7 +275,7 @@ test("Guardian Shield triggers at exact HP 4, stacks with powers, and respects o
     const {artanis, co, map, own, ally, unit, enums} = fixture();
     const u = unit("ZEALOT", own);
     const defense = v => artanis.getDeffensiveBonus(co, null, 0, 0, v);
-    for (const [mode, base] of [[enums.PowerMode_Off, 0], [enums.PowerMode_Power, 10], [enums.PowerMode_Superpower, 40], [enums.PowerMode_Tagpower, 40]])
+    for (const [mode, base] of [[enums.PowerMode_Off, 0], [enums.PowerMode_Power, 10], [enums.PowerMode_Superpower, 10], [enums.PowerMode_Tagpower, 10]])
     {
         co.mode = mode;
         for (const [hp, bonus] of [[5, 0], [4.01, 0], [4, 10], [2, 10]])
@@ -272,7 +286,7 @@ test("Guardian Shield triggers at exact HP 4, stacks with powers, and respects o
         assert.equal(defense(unit("ZEALOT", ally, {hp: 2})), 0);
     }
     map.getGameRules().getEnableDayToDayCoAbilities = () => false;
-    assert.equal(defense(u), 40);
+    assert.equal(defense(u), 10);
     co.mode = enums.PowerMode_Off;
     assert.equal(defense(u), 0);
 });

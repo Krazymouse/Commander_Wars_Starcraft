@@ -8,17 +8,18 @@ const scripts = path.join(__dirname, "../scripts");
 
 function fixture()
 {
-    const context = vm.createContext({ACTION: {}, CO: {}, GameEnums: {PowerMode_Superpower: 2, PowerMode_Tagpower: 3}, qsTr: (text) => text});
-    for (const name of ["general/sc_zerg_status", "general/sc_research", "general/sc_energy", "actions/ACTION_SC_RESEARCH", "cos/co_sc_artanis", "cos/co_sc_raynor"])
+    const context = vm.createContext({ACTION: {}, CO: {isActive: () => true}, GameEnums: {PowerMode_Off: 0, PowerMode_Power: 1, PowerMode_Superpower: 2, PowerMode_Tagpower: 3}, qsTr: (text) => text});
+    for (const name of ["general/sc_zerg_status", "general/sc_research", "general/sc_energy", "actions/ACTION_SC_RESEARCH", "cos/co_sc_artanis", "cos/co_sc_raynor", "cos/co_sc_kerrigan"])
     {
         const file = path.join(scripts, name + ".js");
         vm.runInContext(fs.readFileSync(file, "utf8"), context, {filename: file});
     }
+    const map = {current: null, getCurrentPlayer() { return this.current; }};
     function player(commander)
     {
         const data = new Map();
         const result = {
-            funds: 10000,
+            funds: 10000, mode: 0,
             slots: [],
             getPlayerID: () => 0,
             getCO(slot) { return this.slots[slot] ?? null; },
@@ -30,18 +31,18 @@ function fixture()
                 deleteVariable: (id) => data.delete(id),
             }; },
         };
-        result.slots.push({getCoID: () => commander, getOwner: () => result, getPowerMode: () => 1});
+        result.slots.push({getCoID: () => commander, getOwner: () => result, getPowerMode: () => result.mode, getMap: () => map});
         return result;
     }
     const own = player("CO_SC_ARTANIS");
     const rival = player("CO_SC_ARTANIS");
     const raynor = player("CO_SC_RAYNOR");
     const kerrigan = player("CO_SC_KERRIGAN");
-    const map = {current: own, getCurrentPlayer() { return this.current; }};
+    map.current = own;
     const building = {id: "HARBOUR", owner: own, getOwner() { return this.owner; },
         getBuildingID() { return this.id; }, getVariables: () => ({getVariable: () => null})};
     const action = {
-        target: null, step: 1, id: "SC_RESEARCH_CHARGE", cost: 5000,
+        target: null, step: 1, id: "SC_RESEARCH_CHARGE", cost: 4000,
         getTargetBuilding: () => building,
         getTargetUnit() { return this.target; },
         getInputStep() { return this.step; },
@@ -70,12 +71,12 @@ test("Harbour Research advertises the effect, affordability and completion", () 
     assert.deepEqual(Array.from(artanis.getAdditionalBuildingActions(own.getCO(0), building)), ["ACTION_SC_RESEARCH"]);
     assert.equal(artanis.getAdditionalBuildingActions(rival.getCO(0), building).length, 0);
     assert.ok(research.canBePerformed(action, map));
-    own.funds = 4999;
+    own.funds = 3999;
     assert.deepEqual(options().slice(0, 1), [[
-        "Charge (5000) · Zealot move +1",
-        "SC_RESEARCH_CHARGE", "repair", 5000, false,
+        "Charge (4000) · Zealot move +1",
+        "SC_RESEARCH_CHARGE", "repair", 4000, false,
     ]]);
-    own.funds = 5000;
+    own.funds = 4000;
     assert.equal(options()[0][4], true);
     research.perform(action, map);
     assert.match(options()[0][0], /Done/);
@@ -85,7 +86,7 @@ test("Harbour Research advertises the effect, affordability and completion", () 
 test("Research rejects wrong ownership, commander, target, cost, step, ID and duplicate", () =>
 {
     const {own, rival, raynor, map, building, action, research} = fixture();
-    for (const state of [{target: {}}, {step: 0}, {cost: 4999}, {id: "UNKNOWN"}])
+    for (const state of [{target: {}}, {step: 0}, {cost: 3999}, {id: "UNKNOWN"}])
     {
         research.perform({...action, ...state}, map);
         assert.equal(own.funds, 10000);
@@ -101,13 +102,13 @@ test("Research rejects wrong ownership, commander, target, cost, step, ID and du
     assert.deepEqual([own.funds, rival.funds, raynor.funds], [10000, 10000, 10000]);
     building.owner = own;
     map.current = own;
-    own.funds = 4999;
+    own.funds = 3999;
     research.perform(action, map);
-    assert.equal(own.funds, 4999);
+    assert.equal(own.funds, 3999);
     own.funds = 10000;
     research.perform(action, map);
     research.perform(action, map);
-    assert.equal(own.funds, 5000);
+    assert.equal(own.funds, 6000);
 });
 
 test("Charge applies once to current and future owned Zealots without refreshing them", () =>
@@ -123,16 +124,23 @@ test("Charge applies once to current and future owned Zealots without refreshing
     assert.equal(artanis.getMovementpointModifier(own.getCO(1), existing), 0);
 });
 
-test("Artanis preserves normal spent purchases through the native purchase hook", () =>
+test("immediate purchases require active Artanis ownership and do not affect other commanders", () =>
 {
-    const {own, rival, unit, artanis} = fixture();
-    const purchases = [unit(own), unit(own, "SC_OBSERVER")];
-    const foreign = unit(rival);
-    for (const entry of [...purchases, foreign])
+    const {context, own, rival, raynor, kerrigan, unit, artanis} = fixture();
+    for (const mode of [0, 1, 2])
     {
-        artanis.buildedUnit(own.getCO(0), entry);
+        own.mode = rival.mode = raynor.mode = kerrigan.mode = mode;
+        const purchases = [unit(own), unit(own, "SC_OBSERVER")];
+        const foreign = [unit(rival), unit(raynor, "SC_MARINE"), unit(kerrigan, "SC_ZERGLING")];
+        for (const entry of [...purchases, ...foreign])
+        {
+            artanis.buildedUnit(own.getCO(0), entry);
+        }
+        context.CO_SC_RAYNOR.buildedUnit?.(raynor.getCO(0), foreign[1]);
+        context.CO_SC_KERRIGAN.buildedUnit?.(kerrigan.getCO(0), foreign[2]);
+        assert.deepEqual(purchases.map((entry) => entry.moved), [mode === 0, mode === 0]);
+        assert.deepEqual(foreign.map((entry) => entry.moved), [true, true, true]);
     }
-    assert.deepEqual([...purchases, foreign].map((entry) => entry.moved), [true, true, true]);
 });
 
 test("all 23 registered upgrades match approved prices and commander-specific menus", () =>
@@ -140,11 +148,11 @@ test("all 23 registered upgrades match approved prices and commander-specific me
     const {own, raynor, kerrigan, map, building, options} = fixture();
     const approved = [
         [own, ["Charge", "Apial Sensors", "Khaydarin Amulet", "Reaver Capacity", "Anion Pulse Crystals",
-            "Singularity Charge", "Khaydarin Core", "Tectonic Destabilizers"], [5, 7, 9, 10, 13, 16, 18, 24], 102],
+            "Singularity Charge", "Khaydarin Core", "Tectonic Destabilizers"], [4, 6, 7, 8, 10, 11, 12, 14], 72],
         [raynor, ["Concussive Shells", "Combat Drugs", "Rapid Deployment", "Ares-Class Targeting",
-            "Mercenary Munitions", "Cloaking Field", "Tactical Jump"], [4, 8, 10, 10, 12, 18, 13], 75],
+            "Mercenary Munitions", "Cloaking Field", "Tactical Jump"], [3, 6, 8, 8, 10, 12, 10], 57],
         [kerrigan, ["Glial Reconstitution", "Ventral Sacs", "Pneumatized Carapace", "Consumption",
-            "Metabolic Boost", "Seismic Spines", "Grooved Spines", "Muscular Augments"], [6, 3, 8, 9, 8, 10, 10, 10], 64],
+            "Metabolic Boost", "Seismic Spines", "Grooved Spines", "Muscular Augments"], [5, 2, 6, 4, 6, 8, 7, 8], 46],
     ];
     const ids = [];
     for (const [player, names, prices, total] of approved)
@@ -185,22 +193,30 @@ test("Artanis pays for distinct upgrades in one turn and starting resources appl
         return u;
     }
     const preexisting = energyUser("SC_HIGH_TEMPLAR");
-    for (const [key, price] of [["AMULET", 9000], ["CORE", 18000], ["REAVER_CAPACITY", 10000]])
+    for (const [key, price] of [["AMULET", 7000], ["CORE", 12000], ["REAVER_CAPACITY", 8000]])
     {
         research.perform({...action, id: "SC_RESEARCH_" + key, cost: price}, map);
     }
-    assert.equal(own.funds, 13000);
+    assert.equal(own.funds, 23000);
     assert.equal(context.SC_getEnergy(preexisting), 75);
     for (const entry of [existing, carried])
     {
         assert.deepEqual([entry.max, entry.ammo, entry.moved], [3, 1, true]);
     }
-    const purchased = [energyUser("SC_HIGH_TEMPLAR"), energyUser("SC_ARBITER")];
-    purchased.forEach((entry) => artanis.buildedUnit(own.getCO(0), entry));
-    assert.deepEqual(purchased.map((entry) => [context.SC_getEnergy(entry), entry.moved]), [[200, true], [200, true]]);
-    const newReaver = {...existing, ammo: 2, max: 2};
-    artanis.buildedUnit(own.getCO(0), newReaver);
-    assert.deepEqual([newReaver.max, newReaver.ammo, newReaver.moved], [3, 3, true]);
+    for (const mode of [0, 1, 2])
+    {
+        own.mode = mode;
+        const spent = mode === 0;
+        const purchased = [energyUser("SC_HIGH_TEMPLAR"), energyUser("SC_ARBITER")];
+        purchased.forEach((entry) => artanis.buildedUnit(own.getCO(0), entry));
+        assert.deepEqual(purchased.map((entry) => [context.SC_getEnergy(entry), entry.moved]),
+            [[200, spent], [200, spent]]);
+        const newReaver = {...existing, ammo: 2, max: 2};
+        artanis.buildedUnit(own.getCO(0), newReaver);
+        assert.deepEqual([newReaver.max, newReaver.ammo, newReaver.moved], [3, 3, spent]);
+    }
+    assert.equal(preexisting.moved, true);
+    assert.equal(existing.moved, true);
 });
 
 test("research modifiers remain unit-scoped and terrain inversion preserves regular defense", () =>
@@ -255,6 +271,6 @@ test("compact Harbour labels preserve purchase options at narrow viewport widths
     kerrigan.funds = 20000;
     const entries = options();
     assert.equal(entries.length, 8);
-    assert.equal(entries[2][0], "Pneumatized Carapace (8000)");
+    assert.equal(entries[2][0], "Pneumatized Carapace (6000)");
     assert.ok(entries.every((entry) => entry[0].length <= 40 && entry[4]));
 });
