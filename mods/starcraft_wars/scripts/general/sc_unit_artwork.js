@@ -1,7 +1,7 @@
-// The sprite stem, native walking scale, existing movement sound and optional outline.
+// Sprite stem, walking scale, movement sound, optional fixed layer and optional idle frame time (ms).
 var SC_UNIT_ARTWORK = {
     // Terran
-    SC_MARINE: ["infantry+os", 1, "movewalk.wav"],
+    SC_MARINE: ["sc_art_marine", 0.5, "movewalk.wav", true, 200],
     SC_FIREBAT: ["commando", 2, "moveboots.wav"],
     SC_MARAUDER: ["mech+os", 1, "moveboots.wav"],
     SC_MEDIC: ["infantry+ac", 2, "movewalk.wav"],
@@ -57,8 +57,13 @@ var SC_UNIT_ARTWORK = {
 function SC_loadUnitArtwork(unit, map)
 {
     var artwork = SC_UNIT_ARTWORK[unit.getUnitID()];
-    unit.loadSpriteV2(artwork[0] + "+mask", GameEnums.Recoloring_Matrix);
-    if (artwork[3]) { unit.loadSpriteV2(artwork[0], GameEnums.Recoloring_None); }
+    function loadLayer(stem, mode)
+    {
+        if (artwork[4]) { unit.loadSpriteV2(stem, mode, true, artwork[4]); }
+        else { unit.loadSpriteV2(stem, mode); }
+    }
+    loadLayer(artwork[0] + "+mask", GameEnums.Recoloring_Matrix);
+    if (artwork[3]) { loadLayer(artwork[0], GameEnums.Recoloring_None); }
     if (map) { SC_restoreUnitEnergy(unit); }
 }
 

@@ -1,5 +1,11 @@
 # StarCraft Wars development status
 
+## v1.1.16 Marine A artwork
+
+Raynor’s Marine now uses the approved custom map and battle animations. The [release notes](RELEASE_NOTES_v1.1.16.md) include installation and playtest steps. Gameplay and the other 48 forms keep their v1.1.15 behavior.
+
+All 74 script tests passed, including the 2,401 damage entries, map layers and land and river battle movement. The official Linux Beta 40.1 Build 1 client loaded the standalone ZIP in a clean profile. Two player colors appeared at both map zoom levels. The scenario completed movement in all four directions, combat on plains, an attack from a river against elevated terrain and a lethal attack. Sampled battle-entry frames on both terrain types matched the approved sprites pixel for pixel. Windows and Direct Host were outside this run.
+
 ## v1.1.15 Artanis rework and research economy
 
 Artanis uses Swift Retribution at 4 stars and Orbital Strikes at 7 total stars. The native purchase callback sets readiness only for purchases made by the active Artanis player while the power is active on their turn. Factories, Airports and Warp In use the same callback. Warp In still spends the Prism’s action. Orbital Strikes reuses the existing targeting, damage and animation sequence. Both powers grant the standard +10 firepower and defense, and Guardian Shield remains unchanged.

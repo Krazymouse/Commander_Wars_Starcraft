@@ -153,27 +153,56 @@ test("Raynor uses a native 3+1 star meter and custom charging", () =>
     assert.equal(context.ACTION_ACTIVATE_TAGPOWER.canBePerformed(null, map), false);
 });
 
-test("Native infantry map and battle sprites are reused through the Marine ID", () =>
+test("Marine A loads its team and fixed layers without changing native infantry", () =>
 {
     const sprites = [];
     const unit = {
         getUnitID: () => "SC_MARINE",
         getOwner: () => ({ getArmy: () => "BH" }),
-        loadSpriteV2: (id) => sprites.push(id),
+        loadSpriteV2: (...args) => sprites.push(args),
     };
     const walk = {
-        loadSpriteV2: (id) => sprites.push(id),
+        loadSpriteV2: (...args) => sprites.push(args),
         setSound: (sound) => assert.equal(sound, "movewalk.wav"),
     };
     context.GameAnimationFactory = { createWalkingAnimation: () => walk };
     marine.loadSprites(unit);
-    assert.deepEqual(sprites, ["infantry+os+mask"]);
+    assert.deepEqual(sprites, [
+        ["sc_art_marine+mask", GameEnums.Recoloring_Matrix, true, 200],
+        ["sc_art_marine", GameEnums.Recoloring_None, true, 200],
+    ]);
     sprites.length = 0;
     assert.equal(marine.doWalkingAnimation({ getTargetUnit: () => unit }, {}), walk);
-    assert.deepEqual(sprites, ["infantry+os+walk+mask"]);
+    assert.deepEqual(sprites, [
+        ["sc_art_marine+walk+mask", GameEnums.Recoloring_Matrix, 0.5],
+        ["sc_art_marine+walk", GameEnums.Recoloring_None, 0.5],
+    ]);
     const originalLookup = context.getArmyNameFromPlayerTable;
     assert.equal(context.BATTLEANIMATION_SC_MARINE.getArmyName(unit), "os");
     assert.equal(context.BATTLEANIMATION_INFANTRY.getArmyName(unit), "bh");
     assert.equal(context.getArmyNameFromPlayerTable, originalLookup);
     assert.equal(typeof context.BATTLEANIMATION_SC_MARINE.loadFireAnimation, "function");
+});
+
+test("Marine battle entry keeps both layers in sync on land and in rivers", () =>
+{
+    const battle = context.BATTLEANIMATION_SC_MARINE;
+    const moves = [];
+    const sprite = {
+        setUnitFrameDelay: (delay) => assert.equal(delay, 0),
+        loadMovingSpriteV2: (...args) => moves.push(args),
+        getUnitCount: () => 1,
+        loadSound() {},
+    };
+    context.settings = { getUseCoMinis: () => false };
+    for (const [id, stem] of [["PLAINS", "sc_art_marine+walk"], ["RIVER", "sc_art_marine+river+walk"]])
+    {
+        const terrain = { getTerrainID: () => id, getBaseTerrainID: () => id };
+        battle.loadMoveInAnimation(sprite, { getTerrain: () => terrain });
+        const motion = [5, { x: -75, y: 5 }, { x: 65, y: 0 }, 600, false, 1, 1];
+        assert.deepEqual(moves.splice(0), [
+            [stem + "+mask", GameEnums.Recoloring_Matrix, ...motion],
+            [stem, GameEnums.Recoloring_None, ...motion],
+        ]);
+    }
 });

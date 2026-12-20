@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <set path="resources/images/battleanimations/" />
+  <atlas linearFilter="false">
+    <image file="sc_art_marine.png" cols="1" rows="1" />
+    <image file="sc_art_marine+mask.png" cols="1" rows="1" />
+    <image file="sc_art_marine+walk.png" cols="6" rows="1" />
+    <image file="sc_art_marine+walk+mask.png" cols="6" rows="1" />
+    <image file="sc_art_marine+stop.png" cols="2" rows="1" />
+    <image file="sc_art_marine+stop+mask.png" cols="2" rows="1" />
+    <image file="sc_art_marine+fire.png" cols="2" rows="1" />
+    <image file="sc_art_marine+fire+mask.png" cols="2" rows="1" />
+    <image file="sc_art_marine+fire+up.png" cols="2" rows="1" />
+    <image file="sc_art_marine+fire+up+mask.png" cols="2" rows="1" />
+    <image file="sc_art_marine+fire+down.png" cols="2" rows="1" />
+    <image file="sc_art_marine+fire+down+mask.png" cols="2" rows="1" />
+    <image file="sc_art_marine+dying.png" cols="1" rows="1" />
+    <image file="sc_art_marine+dying+mask.png" cols="1" rows="1" />
+    <image file="sc_art_marine+river.png" cols="1" rows="1" />
+    <image file="sc_art_marine+river+mask.png" cols="1" rows="1" />
+    <image file="sc_art_marine+river+walk.png" cols="6" rows="1" />
+    <image file="sc_art_marine+river+walk+mask.png" cols="6" rows="1" />
+    <image file="sc_art_marine+river+stop.png" cols="2" rows="1" />
+    <image file="sc_art_marine+river+stop+mask.png" cols="2" rows="1" />
+    <image file="sc_art_marine+river+fire.png" cols="2" rows="1" />
+    <image file="sc_art_marine+river+fire+mask.png" cols="2" rows="1" />
+    <image file="sc_art_marine+river+fire+up.png" cols="2" rows="1" />
+    <image file="sc_art_marine+river+fire+up+mask.png" cols="2" rows="1" />
+    <image file="sc_art_marine+river+fire+down.png" cols="2" rows="1" />
+    <image file="sc_art_marine+river+fire+down+mask.png" cols="2" rows="1" />
+  </atlas>
+</resources>

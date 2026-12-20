@@ -8,7 +8,7 @@ const mod = path.resolve(__dirname, "..");
 const repo = process.env.STARCRAFT_WARS_SOURCE || path.resolve(mod, "../..");
 const script = fs.readFileSync(path.join(mod, "scripts/general/sc_unit_artwork.js"), "utf8");
 
-test("all 49 unit forms load their approved native artwork layers", () =>
+test("all 49 unit forms load their approved map artwork layers", () =>
 {
     const registryPath = process.env.STARCRAFT_WARS_UNIT_REGISTRY || path.join(repo, "resources/images/units/res.xml");
     const registry = fs.readFileSync(registryPath, "utf8");
@@ -16,6 +16,10 @@ test("all 49 unit forms load their approved native artwork layers", () =>
     const design = fs.readFileSync(path.join(repo, "docs/starcraft-wars/StarCraft_Wars_GDD_v1.1.1.md"), "utf8");
     const approved = new Map(Array.from(design.matchAll(/^\| [^|]+ \| `(SC_[A-Z_]+)` \| `([^|]+)` \|/gm),
         ([, id, stem]) => [id, stem]));
+    // The v1.1.1 table records the stock roster. Marine A ships in the mod atlas.
+    approved.set("SC_MARINE", "sc_art_marine");
+    const local = fs.readFileSync(path.join(mod, "images/units/res.xml"), "utf8");
+    for (const [, name] of local.matchAll(/<image file="(sc_art_[^"]+)\.png"/g)) { registered.add(name); }
     const idle = [], walk = [], energy = [];
     const animation = { loadSpriteV2: (...args) => walk.push(args), setSound() {} };
     const context = vm.createContext({
@@ -38,7 +42,10 @@ test("all 49 unit forms load their approved native artwork layers", () =>
         const hasWalk = registered.has(stem + "+walk+mask");
         context.SC_loadUnitArtwork(unit, map);
         assert.ok(registered.has(stem + "+mask"), id);
-        assert.deepEqual(idle.splice(0), [[stem + "+mask", "matrix"], ...(hasOutline ? [[stem, "outline"]] : [])], id);
+        const timing = id === "SC_MARINE" ? [true, 200] : [];
+        const layers = [[stem + "+mask", "matrix", ...timing]];
+        if (hasOutline) { layers.push([stem, "outline", ...timing]); }
+        assert.deepEqual(idle.splice(0), layers, id);
         assert.deepEqual(energy.splice(0), [id]);
         assert.equal(context.SC_walkUnitArtwork({ getTargetUnit: () => unit }, map), animation);
         const scale = context.SC_UNIT_ARTWORK[id][1];
@@ -74,4 +81,37 @@ test("battle variant lookup leaves other native tables alone and restores the or
     const animation = context.SC_fixedBattleArmy(base, "gs");
     assert.throws(() => animation.loadStandingAnimation(), /test native battle failure/);
     assert.equal(context.Global.getArmyNameFromPlayerTable, original);
+});
+
+test("Marine A registers all 51 frames with matching fixed and team sheets", () =>
+{
+    function checkSheets(folder, cellSize, layouts)
+    {
+        const dir = path.join(mod, "images", folder);
+        const xml = fs.readFileSync(path.join(dir, "res.xml"), "utf8");
+        for (const [pose, cols, rows] of layouts)
+        {
+            for (const layer of ["", "+mask"])
+            {
+                const file = "sc_art_marine" + pose + layer + ".png";
+                assert.ok(xml.includes(`file="${file}" cols="${cols}" rows="${rows}"`), file);
+                const png = fs.readFileSync(path.join(dir, file));
+                assert.equal(png.toString("ascii", 1, 4), "PNG", file);
+                assert.equal(png.readUInt32BE(16), cellSize * cols, file);
+                assert.equal(png.readUInt32BE(20), cellSize * rows, file);
+                assert.equal(png[25], 6, file); // RGBA
+            }
+        }
+    }
+    checkSheets("units", 64, [["", 4, 1], ["+walk", 4, 4]]);
+    const poses = [["+dying", 1, 1]];
+    for (const terrain of ["", "+river"])
+    {
+        poses.push([terrain, 1, 1], [terrain + "+walk", 6, 1]);
+        for (const pose of ["+stop", "+fire", "+fire+up", "+fire+down"])
+        {
+            poses.push([terrain + pose, 2, 1]);
+        }
+    }
+    checkSheets("battleanimations", 32, poses);
 });
