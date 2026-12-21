@@ -14,3 +14,43 @@ var SC_GHOST = SC_createUnit({
 });
 
 SC_installCloak(SC_GHOST);
+
+// Store the destination on each animation so simultaneous upkeep reveals
+// restore the right unit. The existing stealth rules control visibility.
+SC_GHOST.showCloak = function(unit, map, walking)
+{
+    var viewer = map.getCurrentViewPlayer();
+    if (!viewer || unit.isStealthed(viewer)) { return; }
+    var effect = GameAnimationFactory.createAnimation(map, unit.getX(), unit.getY(), 115);
+    if (!effect) { return; }
+    effect.writeDataInt32(unit.getX());
+    effect.writeDataInt32(unit.getY());
+    effect.addTweenWait(8 * 115);
+    effect.setStartOfAnimationCall("SC_GHOST", "beginCloak");
+    effect.setEndOfAnimationCall("SC_GHOST", "endCloak");
+    if (walking) { walking.queueAnimation(effect); }
+};
+
+SC_GHOST.cloakActor = function(effect, map)
+{
+    effect.seekBuffer();
+    var unit = map.getTerrain(effect.readDataInt32(), effect.readDataInt32()).getUnit();
+    return unit && unit.getUnitID() === "SC_GHOST" ? unit : null;
+};
+
+SC_GHOST.beginCloak = function(effect, map)
+{
+    var unit = SC_GHOST.cloakActor(effect, map);
+    var viewer = map.getCurrentViewPlayer();
+    if (!unit || !viewer || unit.isStealthed(viewer)) { return; }
+    var stem = SC_isGhostCloaked(unit) ? "sc_art_ghost+cloak" : "sc_art_ghost+reveal";
+    unit.resetSprites();
+    unit.loadSpriteV2(stem + "+mask", GameEnums.Recoloring_Matrix, true, 115);
+    unit.loadSpriteV2(stem, GameEnums.Recoloring_None, true, 115);
+};
+
+SC_GHOST.endCloak = function(effect, map)
+{
+    var unit = SC_GHOST.cloakActor(effect, map);
+    if (unit) { unit.updateSprites(false); }
+};

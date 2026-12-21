@@ -11,7 +11,7 @@ function SC_updateGhostVisibility(unit)
     unit.setHidden(SC_isGhostCloaked(unit) && unit.getCapturePoints() === 0);
 }
 
-function SC_setGhostCloak(unit, active)
+function SC_setGhostCloak(unit, active, map, walking)
 {
     var variables = unit.getVariables();
     if (active)
@@ -23,6 +23,10 @@ function SC_setGhostCloak(unit, active)
         variables.deleteVariable(SC_GHOST_CLOAK);
     }
     SC_updateGhostVisibility(unit);
+    if (map && unit.getUnitID() === "SC_GHOST")
+    {
+        SC_GHOST.showCloak(unit, map, walking);
+    }
 }
 
 function SC_installCloak(script)
@@ -59,7 +63,7 @@ function SC_tickCloak(unit, map)
         }
         else
         {
-            SC_setGhostCloak(unit, false);
+            SC_setGhostCloak(unit, false, map);
         }
     }
     SC_updateGhostVisibility(unit);

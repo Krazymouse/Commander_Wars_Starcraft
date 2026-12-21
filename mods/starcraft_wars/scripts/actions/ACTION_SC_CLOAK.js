@@ -5,5 +5,5 @@ var ACTION_SC_CLOAK = SC_createUnitAction({
     icon: "stealth",
     energy: 50,
     ready: function(unit) { return SC_unitResearch(unit, "CLOAKING") && !SC_isGhostCloaked(unit); },
-    apply: function(unit) { SC_setGhostCloak(unit, true); }
+    apply: function(unit, target, point, map, walking) { SC_setGhostCloak(unit, true, map, walking); }
 });

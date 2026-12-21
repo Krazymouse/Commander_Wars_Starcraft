@@ -122,5 +122,37 @@
     <image file="sc_art_reaper+river+hit+mask.png" cols="5" rows="1" />
     <image file="sc_art_reaper+river+dying.png" cols="6" rows="1" />
     <image file="sc_art_reaper+river+dying+mask.png" cols="6" rows="1" />
+    <image file="sc_art_ghost.png" cols="4" rows="1" />
+    <image file="sc_art_ghost+mask.png" cols="4" rows="1" />
+    <image file="sc_art_ghost+walk.png" cols="6" rows="1" />
+    <image file="sc_art_ghost+walk+mask.png" cols="6" rows="1" />
+    <image file="sc_art_ghost+stop.png" cols="4" rows="1" />
+    <image file="sc_art_ghost+stop+mask.png" cols="4" rows="1" />
+    <image file="sc_art_ghost+fire.png" cols="8" rows="1" />
+    <image file="sc_art_ghost+fire+mask.png" cols="8" rows="1" />
+    <image file="sc_art_ghost+fire+up.png" cols="8" rows="1" />
+    <image file="sc_art_ghost+fire+up+mask.png" cols="8" rows="1" />
+    <image file="sc_art_ghost+fire+down.png" cols="8" rows="1" />
+    <image file="sc_art_ghost+fire+down+mask.png" cols="8" rows="1" />
+    <image file="sc_art_ghost+hit.png" cols="5" rows="1" />
+    <image file="sc_art_ghost+hit+mask.png" cols="5" rows="1" />
+    <image file="sc_art_ghost+dying.png" cols="6" rows="1" />
+    <image file="sc_art_ghost+dying+mask.png" cols="6" rows="1" />
+    <image file="sc_art_ghost+river.png" cols="4" rows="1" />
+    <image file="sc_art_ghost+river+mask.png" cols="4" rows="1" />
+    <image file="sc_art_ghost+river+walk.png" cols="6" rows="1" />
+    <image file="sc_art_ghost+river+walk+mask.png" cols="6" rows="1" />
+    <image file="sc_art_ghost+river+stop.png" cols="4" rows="1" />
+    <image file="sc_art_ghost+river+stop+mask.png" cols="4" rows="1" />
+    <image file="sc_art_ghost+river+fire.png" cols="8" rows="1" />
+    <image file="sc_art_ghost+river+fire+mask.png" cols="8" rows="1" />
+    <image file="sc_art_ghost+river+fire+up.png" cols="8" rows="1" />
+    <image file="sc_art_ghost+river+fire+up+mask.png" cols="8" rows="1" />
+    <image file="sc_art_ghost+river+fire+down.png" cols="8" rows="1" />
+    <image file="sc_art_ghost+river+fire+down+mask.png" cols="8" rows="1" />
+    <image file="sc_art_ghost+river+hit.png" cols="5" rows="1" />
+    <image file="sc_art_ghost+river+hit+mask.png" cols="5" rows="1" />
+    <image file="sc_art_ghost+river+dying.png" cols="6" rows="1" />
+    <image file="sc_art_ghost+river+dying+mask.png" cols="6" rows="1" />
   </atlas>
 </resources>

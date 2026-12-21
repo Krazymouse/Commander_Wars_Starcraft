@@ -5,5 +5,5 @@ var ACTION_SC_DECLOAK = SC_createUnitAction({
     zeroEnergy: true,
     icon: "stealth",
     ready: function(unit) { return SC_isGhostCloaked(unit); },
-    apply: function(unit) { SC_setGhostCloak(unit, false); }
+    apply: function(unit, target, point, map, walking) { SC_setGhostCloak(unit, false, map, walking); }
 });

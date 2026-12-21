@@ -39,5 +39,13 @@
         <image file="sc_art_reaper+mask.png" cols="8" rows="1" />
         <image file="sc_art_reaper+walk.png" cols="4" rows="4" />
         <image file="sc_art_reaper+walk+mask.png" cols="4" rows="4" />
+        <image file="sc_art_ghost.png" cols="4" rows="1" />
+        <image file="sc_art_ghost+mask.png" cols="4" rows="1" />
+        <image file="sc_art_ghost+cloak.png" cols="8" rows="1" />
+        <image file="sc_art_ghost+cloak+mask.png" cols="8" rows="1" />
+        <image file="sc_art_ghost+reveal.png" cols="8" rows="1" />
+        <image file="sc_art_ghost+reveal+mask.png" cols="8" rows="1" />
+        <image file="sc_art_ghost+walk.png" cols="4" rows="4" />
+        <image file="sc_art_ghost+walk+mask.png" cols="4" rows="4" />
     </atlas>
 </resources>

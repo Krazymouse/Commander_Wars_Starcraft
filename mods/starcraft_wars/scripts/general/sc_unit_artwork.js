@@ -5,7 +5,7 @@ var SC_UNIT_ARTWORK = {
     SC_FIREBAT: ["commando", 2, "moveboots.wav"],
     SC_MARAUDER: ["sc_art_marauder", 0.5, "moveboots.wav", true, 200],
     SC_MEDIC: ["sc_art_medic", 0.5, "movewalk.wav", true, 200],
-    SC_GHOST: ["sniper+os", 2, "movewalk.wav"],
+    SC_GHOST: ["sc_art_ghost", 0.5, "movewalk.wav", true, 200],
     SC_REAPER: ["sc_art_reaper", 0.5, null, true, 130],
     SC_VULTURE: ["sc_art_vulture", 0.5, "movehovercraft.wav", true, 145],
     SC_GOLIATH: ["light_tank", 1, "movetank.wav"],

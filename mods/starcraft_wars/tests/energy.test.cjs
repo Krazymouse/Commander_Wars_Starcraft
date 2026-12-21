@@ -139,6 +139,8 @@ test("all menu cost labels are derived from the approved ability costs", () =>
 test("Cloak upkeep follows regeneration exactly and leaves a successfully paid empty unit cloaked", () =>
 {
     const {context, map, unit} = fixture();
+    const reveals = [];
+    context.SC_GHOST = { showCloak: caster => reveals.push(caster.getUnitID()) };
     for (const id of ["GHOST", "BANSHEE"])
     {
         const caster = unit(id);
@@ -154,6 +156,7 @@ test("Cloak upkeep follows regeneration exactly and leaves a successfully paid e
         }
         assert.equal(caster.hidden, false);
     }
+    assert.deepEqual(reveals, ["SC_GHOST"]);
 });
 
 test("the native submenu preserves two target steps and rejects unaffordable or unrelated payloads", () =>

@@ -700,3 +700,50 @@ test("Rapid Deployment applies to multiple owned Medivacs and preserves active S
     }
     assert.deepEqual([frozen.moved, first.moved, second.moved], [true, true, true]);
 });
+
+test("Ghost cloak transitions respect visibility and restore each actor independently", () =>
+{
+    const { context, a, b, map, add } = fixture();
+    const actions = [];
+    const effects = [];
+    const ghost = add("SC_GHOST", 1, 1);
+    const second = add("SC_GHOST", 2, 1);
+    for (const unit of [ghost, second])
+    {
+        unit.resetSprites = () => actions.push("reset");
+        unit.loadSpriteV2 = name => actions.push(name);
+        unit.updateSprites = () => actions.push(unit.getX());
+    }
+    context.GameAnimationFactory = {
+        createAnimation() {
+            const data = [];
+            let index = 0;
+            const effect = {
+                writeDataInt32: v => data.push(v), seekBuffer: () => { index = 0; }, readDataInt32: () => data[index++],
+                addTweenWait: ms => assert.equal(ms, 920),
+                setStartOfAnimationCall: (id, fn) => { effect.start = () => context[id][fn](effect, map); },
+                setEndOfAnimationCall: (id, fn) => { effect.end = () => context[id][fn](effect, map); },
+            };
+            effects.push(effect);
+            return effect;
+        },
+    };
+    map.getCurrentViewPlayer = () => b;
+    context.SC_setGhostCloak(ghost, true, map);
+    assert.equal(effects.length, 0);
+    map.getCurrentViewPlayer = () => a;
+    let queued;
+    context.SC_setGhostCloak(second, true, map, { queueAnimation: e => { queued = e; } });
+    assert.equal(queued, effects[0]);
+    queued.start();
+    assert.deepEqual(actions.splice(0), ["reset", "sc_art_ghost+cloak+mask", "sc_art_ghost+cloak"]);
+    queued.end();
+    assert.deepEqual(actions.splice(0), [2]);
+    for (const unit of [ghost, second]) { context.SC_setGhostCloak(unit, false, map); }
+    effects[1].start();
+    assert.deepEqual(actions.splice(0), ["reset", "sc_art_ghost+reveal+mask", "sc_art_ghost+reveal"]);
+    effects[2].start();
+    effects[2].end();
+    effects[1].end();
+    assert.deepEqual(actions.slice(-2), [2, 1]);
+});

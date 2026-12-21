@@ -19,6 +19,7 @@ test("all 49 unit forms load their approved map artwork layers", () =>
     // The v1.1.1 table records the stock roster. Custom sprites ship in the mod atlas.
     approved.set("SC_MARINE", "sc_art_marine");
     approved.set("SC_MARAUDER", "sc_art_marauder");
+    approved.set("SC_GHOST", "sc_art_ghost");
     approved.set("SC_MEDIC", "sc_art_medic");
     approved.set("SC_REAPER", "sc_art_reaper");
     approved.set("SC_VULTURE", "sc_art_vulture");
@@ -46,7 +47,7 @@ test("all 49 unit forms load their approved map artwork layers", () =>
         const hasWalk = registered.has(stem + "+walk+mask");
         context.SC_loadUnitArtwork(unit, map);
         assert.ok(registered.has(stem + "+mask"), id);
-        const timing = id === "SC_REAPER" ? [true, 130] : id === "SC_VULTURE" ? [true, 145] : ["SC_MARINE", "SC_MARAUDER", "SC_MEDIC"].includes(id) ? [true, 200] : [];
+        const timing = id === "SC_REAPER" ? [true, 130] : id === "SC_VULTURE" ? [true, 145] : ["SC_MARINE", "SC_MARAUDER", "SC_MEDIC", "SC_GHOST"].includes(id) ? [true, 200] : [];
         const layers = [[stem + "+mask", "matrix", ...timing]];
         if (hasOutline) { layers.push([stem, "outline", ...timing]); }
         assert.deepEqual(idle.splice(0), layers, id);
@@ -93,7 +94,7 @@ test("battle variant lookup leaves other native tables alone and restores the or
     assert.equal(context.Global.getArmyNameFromPlayerTable, original);
 });
 
-function checkSheets(stem, folder, cellSize, layouts, width = cellSize)
+function checkSheets(stem, folder, cellSize, layouts, width = cellSize, walkWidth = cellSize)
 {
     const dir = path.join(mod, "images", folder);
     const xml = fs.readFileSync(path.join(dir, "res.xml"), "utf8");
@@ -105,7 +106,7 @@ function checkSheets(stem, folder, cellSize, layouts, width = cellSize)
             assert.ok(xml.includes(`file="${file}" cols="${cols}" rows="${rows}"`), file);
             const png = fs.readFileSync(path.join(dir, file));
             assert.equal(png.toString("ascii", 1, 4), "PNG", file);
-            assert.equal(png.readUInt32BE(16), (pose.endsWith("+walk") ? cellSize : width) * cols, file);
+            assert.equal(png.readUInt32BE(16), (pose.endsWith("+walk") ? walkWidth : width) * cols, file);
             assert.equal(png.readUInt32BE(20), cellSize * rows, file);
             assert.equal(png[25], 6, file); // RGBA
         }
@@ -259,17 +260,33 @@ test("Reaper registers all 122 flight and battle frames with matching masks", ()
     }
 });
 
-test("Reaper selects both flight, fire and damage layers on land and rivers", () =>
+test("Ghost registers all 134 frames including cloak and reveal", () =>
+{
+    checkSheets("sc_art_ghost", "units", 64, [
+        ["", 4, 1], ["+walk", 4, 4], ["+cloak", 8, 1], ["+reveal", 8, 1],
+    ]);
+    for (const terrain of ["", "+river"])
+    {
+        checkSheets("sc_art_ghost" + terrain, "battleanimations", 32, [
+            ["", 4, 1], ["+walk", 6, 1], ["+stop", 4, 1], ["+hit", 5, 1], ["+dying", 6, 1],
+            ["+fire", 8, 1], ["+fire+up", 8, 1], ["+fire+down", 8, 1],
+        ], 42, 42);
+    }
+});
+
+function checkBattleLayers(id)
 {
     const context = vm.createContext({
         Qt: { point: (x, y) => ({ x, y }) },
         GameEnums: { Recoloring_Matrix: "matrix", Recoloring_None: "fixed" },
-        BATTLEANIMATION_ZCOUNIT_RANGER: {},
+        BATTLEANIMATION_ZCOUNIT_RANGER: {}, BATTLEANIMATION_SNIPER: {},
         BATTLEANIMATION_INFANTRY: { getRiverString: unit => unit.terrain },
         BATTLEANIMATION: { getRelativePosition: (unit, target) => target.height, loadSpotterOrCoMini() {} },
     });
-    vm.runInContext(fs.readFileSync(path.join(mod, "scripts/battleanimations/battleanimation_sc_reaper.js"), "utf8"), context);
-    const animation = context.BATTLEANIMATION_SC_REAPER;
+    vm.runInContext(script, context);
+    const file = path.join(mod, "scripts/battleanimations", "battleanimation_sc_" + id + ".js");
+    vm.runInContext(fs.readFileSync(file, "utf8"), context);
+    const animation = context["BATTLEANIMATION_SC_" + id.toUpperCase()];
     for (const terrain of ["", "+river"])
     {
         const calls = [];
@@ -280,7 +297,7 @@ test("Reaper selects both flight, fire and damage layers on land and rivers", ()
         };
         function check(pose)
         {
-            const name = "sc_art_reaper" + terrain + pose;
+            const name = "sc_art_" + id + terrain + pose;
             assert.deepEqual(calls.splice(0), [[name + "+mask", "matrix"], [name, "fixed"]]);
         }
         const unit = { terrain };
@@ -302,4 +319,7 @@ test("Reaper selects both flight, fire and damage layers on land and rivers", ()
             check(hp ? "+hit" : "+dying");
         }
     }
-});
+}
+
+test("Reaper selects both flight, fire and damage layers on land and rivers", () => checkBattleLayers("reaper"));
+test("Ghost selects both movement, fire and damage layers on land and rivers", () => checkBattleLayers("ghost"));
