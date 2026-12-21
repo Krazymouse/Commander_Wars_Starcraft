@@ -10,8 +10,9 @@ var ACTION_SC_RESUPPLY = SC_createUnitAction({
         return SC_isFriendly(caster, target) &&
             target.getUnitID() !== "SC_REAVER" && SC_hasConventionalAmmo(target);
     },
-    apply: function(caster, target)
+    apply: function(caster, target, point, map, walking)
     {
+        SC_MEDIC.showAid(caster, target, map, walking, "resupply");
         if (target.getWeapon1ID() && target.getMaxAmmo1() > 0)
         {
             target.setAmmo1(target.getMaxAmmo1());

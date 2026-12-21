@@ -46,6 +46,7 @@ function fixture()
     const at = (x, y) => units.find((u) => u.position?.x === x && u.position?.y === y) ?? null;
     const mapVariables = variables();
     const map = {
+        getCurrentViewPlayer: () => null,
         getCurrentPlayer: () => order[active],
         getCurrentDay: () => day,
         getGameRules: () => ({ getUnitLimit: () => limit }),
@@ -95,7 +96,7 @@ function fixture()
     {
         load(path.join(mod, "scripts/general", name + ".js"));
     }
-    for (const name of ["ghost", "banshee", "battlecruiser", "marauder", "force_field", "medivac", "warp_prism"])
+    for (const name of ["ghost", "banshee", "battlecruiser", "marauder", "medic", "force_field", "medivac", "warp_prism"])
     {
         load(path.join(mod, "scripts/units", "sc_" + name + ".js"));
     }

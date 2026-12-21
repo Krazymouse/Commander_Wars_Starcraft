@@ -66,5 +66,29 @@
     <image file="sc_art_vulture+hit+mask.png" cols="4" rows="1" />
     <image file="sc_art_vulture+dying.png" cols="3" rows="1" />
     <image file="sc_art_vulture+dying+mask.png" cols="3" rows="1" />
+    <image file="sc_art_medic.png" cols="4" rows="1" />
+    <image file="sc_art_medic+mask.png" cols="4" rows="1" />
+    <image file="sc_art_medic+walk.png" cols="6" rows="1" />
+    <image file="sc_art_medic+walk+mask.png" cols="6" rows="1" />
+    <image file="sc_art_medic+stop.png" cols="4" rows="1" />
+    <image file="sc_art_medic+stop+mask.png" cols="4" rows="1" />
+    <image file="sc_art_medic+guard.png" cols="6" rows="1" />
+    <image file="sc_art_medic+guard+mask.png" cols="6" rows="1" />
+    <image file="sc_art_medic+hit.png" cols="5" rows="1" />
+    <image file="sc_art_medic+hit+mask.png" cols="5" rows="1" />
+    <image file="sc_art_medic+dying.png" cols="6" rows="1" />
+    <image file="sc_art_medic+dying+mask.png" cols="6" rows="1" />
+    <image file="sc_art_medic+river.png" cols="4" rows="1" />
+    <image file="sc_art_medic+river+mask.png" cols="4" rows="1" />
+    <image file="sc_art_medic+river+walk.png" cols="6" rows="1" />
+    <image file="sc_art_medic+river+walk+mask.png" cols="6" rows="1" />
+    <image file="sc_art_medic+river+stop.png" cols="4" rows="1" />
+    <image file="sc_art_medic+river+stop+mask.png" cols="4" rows="1" />
+    <image file="sc_art_medic+river+guard.png" cols="6" rows="1" />
+    <image file="sc_art_medic+river+guard+mask.png" cols="6" rows="1" />
+    <image file="sc_art_medic+river+hit.png" cols="5" rows="1" />
+    <image file="sc_art_medic+river+hit+mask.png" cols="5" rows="1" />
+    <image file="sc_art_medic+river+dying.png" cols="6" rows="1" />
+    <image file="sc_art_medic+river+dying+mask.png" cols="6" rows="1" />
   </atlas>
 </resources>

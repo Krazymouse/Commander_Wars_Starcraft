@@ -27,5 +27,13 @@
         <image file="sc_art_vulture+mask.png" cols="8" rows="1" />
         <image file="sc_art_vulture+walk.png" cols="4" rows="4" />
         <image file="sc_art_vulture+walk+mask.png" cols="4" rows="4" />
+        <image file="sc_art_medic.png" cols="4" rows="1" />
+        <image file="sc_art_medic+mask.png" cols="4" rows="1" />
+        <image file="sc_art_medic+walk.png" cols="4" rows="4" />
+        <image file="sc_art_medic+walk+mask.png" cols="4" rows="4" />
+        <image file="sc_art_medic+heal.png" cols="8" rows="1" />
+        <image file="sc_art_medic+heal+mask.png" cols="8" rows="1" />
+        <image file="sc_art_medic+resupply.png" cols="8" rows="1" />
+        <image file="sc_art_medic+resupply+mask.png" cols="8" rows="1" />
     </atlas>
 </resources>

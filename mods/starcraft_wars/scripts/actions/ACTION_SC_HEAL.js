@@ -9,8 +9,9 @@ var ACTION_SC_HEAL = SC_createUnitAction({
     {
         return SC_canHealInfantry(caster, target);
     },
-    apply: function(caster, target)
+    apply: function(caster, target, point, map, walking)
     {
+        SC_MEDIC.showAid(caster, target, map, walking, "heal");
         target.setHp(Math.min(10, target.getHp() + 2));
     }
 });

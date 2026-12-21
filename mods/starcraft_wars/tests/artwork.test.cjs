@@ -16,9 +16,10 @@ test("all 49 unit forms load their approved map artwork layers", () =>
     const design = fs.readFileSync(path.join(repo, "docs/starcraft-wars/StarCraft_Wars_GDD_v1.1.1.md"), "utf8");
     const approved = new Map(Array.from(design.matchAll(/^\| [^|]+ \| `(SC_[A-Z_]+)` \| `([^|]+)` \|/gm),
         ([, id, stem]) => [id, stem]));
-    // The v1.1.1 table records the stock roster. Marine A and Marauder ship in the mod atlas.
+    // The v1.1.1 table records the stock roster. Custom sprites ship in the mod atlas.
     approved.set("SC_MARINE", "sc_art_marine");
     approved.set("SC_MARAUDER", "sc_art_marauder");
+    approved.set("SC_MEDIC", "sc_art_medic");
     approved.set("SC_VULTURE", "sc_art_vulture");
     const local = fs.readFileSync(path.join(mod, "images/units/res.xml"), "utf8");
     for (const [, name] of local.matchAll(/<image file="(sc_art_[^"]+)\.png"/g)) { registered.add(name); }
@@ -44,7 +45,7 @@ test("all 49 unit forms load their approved map artwork layers", () =>
         const hasWalk = registered.has(stem + "+walk+mask");
         context.SC_loadUnitArtwork(unit, map);
         assert.ok(registered.has(stem + "+mask"), id);
-        const timing = id === "SC_VULTURE" ? [true, 145] : ["SC_MARINE", "SC_MARAUDER"].includes(id) ? [true, 200] : [];
+        const timing = id === "SC_VULTURE" ? [true, 145] : ["SC_MARINE", "SC_MARAUDER", "SC_MEDIC"].includes(id) ? [true, 200] : [];
         const layers = [[stem + "+mask", "matrix", ...timing]];
         if (hasOutline) { layers.push([stem, "outline", ...timing]); }
         assert.deepEqual(idle.splice(0), layers, id);
@@ -167,5 +168,74 @@ test("Marauder fire selects matching terrain and elevation on both layers", () =
             const stem = "sc_art_marauder" + suffix + "+fire" + angle;
             assert.deepEqual(layers.splice(0), [[stem + "+mask", "matrix"], [stem, "fixed"]]);
         }
+    }
+});
+
+test("Medic registers 98 actor frames and 16 recipient effect frames", () =>
+{
+    checkSheets("sc_art_medic", "units", 64, [
+        ["", 4, 1], ["+walk", 4, 4], ["+heal", 8, 1], ["+resupply", 8, 1],
+    ]);
+    for (const terrain of ["", "+river"])
+    {
+        checkSheets("sc_art_medic" + terrain, "battleanimations", 32, [
+            ["", 4, 1], ["+walk", 6, 1], ["+stop", 4, 1],
+            ["+guard", 6, 1], ["+hit", 5, 1], ["+dying", 6, 1],
+        ]);
+    }
+    const dir = path.join(mod, "images/animations");
+    const xml = fs.readFileSync(path.join(dir, "res.xml"), "utf8");
+    for (const file of ["sc_medic_heal.png", "sc_medic_resupply.png"])
+    {
+        assert.ok(xml.includes(`file="${file}" cols="8" rows="1"`), file);
+        const png = fs.readFileSync(path.join(dir, file));
+        assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20), png[25]], [256, 32, 6]);
+    }
+});
+
+test("Medic support respects visibility, queues after movement and restores idle sprites", () =>
+{
+    const map = { getCurrentViewPlayer: () => ({}) };
+    const target = { getX: () => 3, getY: () => 4, isStealthed: () => false };
+    const events = [];
+    const effect = {
+        addSprite: (id) => events.push(id),
+        setEndOfAnimationCall: (unit, method) => { effect.finish = () => context[unit][method](); },
+    };
+    const context = vm.createContext({
+        qsTr: (text) => text, INFANTRY: {}, SC_createUnit: () => ({}),
+        GameEnums: { Recoloring_Matrix: "matrix", Recoloring_None: "fixed" },
+        GameAnimationFactory: {
+            createAnimation(m, x, y, ms)
+            {
+                assert.equal(m, map);
+                assert.deepEqual([x, y, ms], [3, 4, 115]);
+                return effect;
+            },
+        },
+    });
+    vm.runInContext(fs.readFileSync(path.join(mod, "scripts/units/sc_medic.js"), "utf8"), context);
+    const caster = {
+        isStealthed: () => false, resetSprites: () => events.push("reset"),
+        loadSpriteV2: (...args) => events.push(args),
+        updateSprites: (editor) => events.push(["restore", editor]),
+    };
+    const medic = context.SC_MEDIC;
+    const hidden = { isStealthed: () => true };
+    medic.showAid(hidden, target, map, null, "heal");
+    medic.showAid(caster, hidden, map, null, "resupply");
+    assert.deepEqual(events, []);
+    const walking = { queueAnimation: (anim) => events.push(anim) };
+    for (const [key, move] of [["heal", null], ["resupply", walking]])
+    {
+        medic.showAid(caster, target, map, move, key);
+        const stem = "sc_art_medic+" + key;
+        assert.deepEqual(events.splice(0), [
+            "sc_medic_" + key, "reset", [stem + "+mask", "matrix", true, 115],
+            [stem, "fixed", true, 115], ...(move ? [effect] : []),
+        ]);
+        effect.finish();
+        assert.deepEqual(events.splice(0), [["restore", false]]);
+        assert.equal(medic.aidActor, null);
     }
 });
