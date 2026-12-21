@@ -18,6 +18,7 @@ test("all 49 unit forms load their approved map artwork layers", () =>
         ([, id, stem]) => [id, stem]));
     // The v1.1.1 table records the stock roster. Custom sprites ship in the mod atlas.
     approved.set("SC_MARINE", "sc_art_marine");
+    approved.set("SC_FIREBAT", "sc_art_firebat");
     approved.set("SC_MARAUDER", "sc_art_marauder");
     approved.set("SC_GHOST", "sc_art_ghost");
     approved.set("SC_MEDIC", "sc_art_medic");
@@ -49,7 +50,7 @@ test("all 49 unit forms load their approved map artwork layers", () =>
         const hasWalk = registered.has(stem + "+walk+mask");
         context.SC_loadUnitArtwork(unit, map);
         assert.ok(registered.has(stem + "+mask"), id);
-        const timing = id === "SC_REAPER" ? [true, 130] : id === "SC_VULTURE" ? [true, 145] : ["SC_MARINE", "SC_MARAUDER", "SC_MEDIC", "SC_GHOST", "SC_VIKING_ASSAULT", "SC_VIKING_FIGHTER"].includes(id) ? [true, 200] : [];
+        const timing = id === "SC_REAPER" ? [true, 130] : id === "SC_VULTURE" ? [true, 145] : ["SC_MARINE", "SC_FIREBAT", "SC_MARAUDER", "SC_MEDIC", "SC_GHOST", "SC_VIKING_ASSAULT", "SC_VIKING_FIGHTER"].includes(id) ? [true, 200] : [];
         const layers = [[stem + "+mask", "matrix", ...timing]];
         if (hasOutline) { layers.push([stem, "outline", ...timing]); }
         assert.deepEqual(idle.splice(0), layers, id);
@@ -276,12 +277,26 @@ test("Ghost registers all 134 frames including cloak and reveal", () =>
     }
 });
 
+test("Firebat registers 146 map and battle frames with room for both flame jets", () =>
+{
+    checkSheets("sc_art_firebat", "units", 64, [
+        ["", 4, 1], ["+walk", 4, 4],
+    ]);
+    for (const terrain of ["", "+river"])
+    {
+        checkSheets("sc_art_firebat" + terrain, "battleanimations", 32, [
+            ["", 4, 1], ["+walk", 6, 1], ["+stop", 4, 1], ["+hit", 5, 1], ["+dying", 8, 1],
+            ["+fire", 12, 1], ["+fire+up", 12, 1], ["+fire+down", 12, 1],
+        ], 64, 64);
+    }
+});
+
 function checkBattleLayers(id)
 {
     const context = vm.createContext({
         Qt: { point: (x, y) => ({ x, y }) },
         GameEnums: { Recoloring_Matrix: "matrix", Recoloring_None: "fixed" },
-        BATTLEANIMATION_ZCOUNIT_RANGER: {}, BATTLEANIMATION_SNIPER: {},
+        BATTLEANIMATION_ZCOUNIT_RANGER: {}, BATTLEANIMATION_SNIPER: {}, BATTLEANIMATION_ZCOUNIT_COMMANDO: {},
         BATTLEANIMATION_FLAK: {}, BATTLEANIMATION_FIGHTER: {},
         BATTLEANIMATION_INFANTRY: { getRiverString: unit => unit.terrain },
         BATTLEANIMATION: { getRelativePosition: (unit, target) => target.height, loadSpotterOrCoMini() {} },
@@ -325,6 +340,7 @@ function checkBattleLayers(id)
 }
 
 test("Reaper selects both flight, fire and damage layers on land and rivers", () => checkBattleLayers("reaper"));
+test("Firebat selects both movement, fire and damage layers on land and rivers", () => checkBattleLayers("firebat"));
 test("Ghost selects both movement, fire and damage layers on land and rivers", () => checkBattleLayers("ghost"));
 
 test("Viking registers 229 map, transformation and battle frames for both forms", () =>

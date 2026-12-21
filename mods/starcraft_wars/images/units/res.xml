@@ -59,5 +59,9 @@
         <image file="sc_art_viking_fighter+mask.png" cols="6" rows="1" />
         <image file="sc_art_viking_fighter+walk.png" cols="4" rows="4" />
         <image file="sc_art_viking_fighter+walk+mask.png" cols="4" rows="4" />
+        <image file="sc_art_firebat.png" cols="4" rows="1" />
+        <image file="sc_art_firebat+mask.png" cols="4" rows="1" />
+        <image file="sc_art_firebat+walk.png" cols="4" rows="4" />
+        <image file="sc_art_firebat+walk+mask.png" cols="4" rows="4" />
     </atlas>
 </resources>

@@ -202,5 +202,37 @@
     <image file="sc_art_viking_fighter+hit+mask.png" cols="5" rows="1" />
     <image file="sc_art_viking_fighter+dying.png" cols="8" rows="1" />
     <image file="sc_art_viking_fighter+dying+mask.png" cols="8" rows="1" />
+    <image file="sc_art_firebat.png" cols="4" rows="1" />
+    <image file="sc_art_firebat+mask.png" cols="4" rows="1" />
+    <image file="sc_art_firebat+walk.png" cols="6" rows="1" />
+    <image file="sc_art_firebat+walk+mask.png" cols="6" rows="1" />
+    <image file="sc_art_firebat+stop.png" cols="4" rows="1" />
+    <image file="sc_art_firebat+stop+mask.png" cols="4" rows="1" />
+    <image file="sc_art_firebat+fire.png" cols="12" rows="1" />
+    <image file="sc_art_firebat+fire+mask.png" cols="12" rows="1" />
+    <image file="sc_art_firebat+fire+up.png" cols="12" rows="1" />
+    <image file="sc_art_firebat+fire+up+mask.png" cols="12" rows="1" />
+    <image file="sc_art_firebat+fire+down.png" cols="12" rows="1" />
+    <image file="sc_art_firebat+fire+down+mask.png" cols="12" rows="1" />
+    <image file="sc_art_firebat+hit.png" cols="5" rows="1" />
+    <image file="sc_art_firebat+hit+mask.png" cols="5" rows="1" />
+    <image file="sc_art_firebat+dying.png" cols="8" rows="1" />
+    <image file="sc_art_firebat+dying+mask.png" cols="8" rows="1" />
+    <image file="sc_art_firebat+river.png" cols="4" rows="1" />
+    <image file="sc_art_firebat+river+mask.png" cols="4" rows="1" />
+    <image file="sc_art_firebat+river+walk.png" cols="6" rows="1" />
+    <image file="sc_art_firebat+river+walk+mask.png" cols="6" rows="1" />
+    <image file="sc_art_firebat+river+stop.png" cols="4" rows="1" />
+    <image file="sc_art_firebat+river+stop+mask.png" cols="4" rows="1" />
+    <image file="sc_art_firebat+river+fire.png" cols="12" rows="1" />
+    <image file="sc_art_firebat+river+fire+mask.png" cols="12" rows="1" />
+    <image file="sc_art_firebat+river+fire+up.png" cols="12" rows="1" />
+    <image file="sc_art_firebat+river+fire+up+mask.png" cols="12" rows="1" />
+    <image file="sc_art_firebat+river+fire+down.png" cols="12" rows="1" />
+    <image file="sc_art_firebat+river+fire+down+mask.png" cols="12" rows="1" />
+    <image file="sc_art_firebat+river+hit.png" cols="5" rows="1" />
+    <image file="sc_art_firebat+river+hit+mask.png" cols="5" rows="1" />
+    <image file="sc_art_firebat+river+dying.png" cols="8" rows="1" />
+    <image file="sc_art_firebat+river+dying+mask.png" cols="8" rows="1" />
   </atlas>
 </resources>
