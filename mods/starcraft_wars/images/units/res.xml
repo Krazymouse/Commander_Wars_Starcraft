@@ -35,5 +35,9 @@
         <image file="sc_art_medic+heal+mask.png" cols="8" rows="1" />
         <image file="sc_art_medic+resupply.png" cols="8" rows="1" />
         <image file="sc_art_medic+resupply+mask.png" cols="8" rows="1" />
+        <image file="sc_art_reaper.png" cols="8" rows="1" />
+        <image file="sc_art_reaper+mask.png" cols="8" rows="1" />
+        <image file="sc_art_reaper+walk.png" cols="4" rows="4" />
+        <image file="sc_art_reaper+walk+mask.png" cols="4" rows="4" />
     </atlas>
 </resources>

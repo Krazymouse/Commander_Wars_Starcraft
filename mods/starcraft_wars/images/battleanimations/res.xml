@@ -90,5 +90,37 @@
     <image file="sc_art_medic+river+hit+mask.png" cols="5" rows="1" />
     <image file="sc_art_medic+river+dying.png" cols="6" rows="1" />
     <image file="sc_art_medic+river+dying+mask.png" cols="6" rows="1" />
+    <image file="sc_art_reaper.png" cols="4" rows="1" />
+    <image file="sc_art_reaper+mask.png" cols="4" rows="1" />
+    <image file="sc_art_reaper+walk.png" cols="6" rows="1" />
+    <image file="sc_art_reaper+walk+mask.png" cols="6" rows="1" />
+    <image file="sc_art_reaper+stop.png" cols="4" rows="1" />
+    <image file="sc_art_reaper+stop+mask.png" cols="4" rows="1" />
+    <image file="sc_art_reaper+fire.png" cols="8" rows="1" />
+    <image file="sc_art_reaper+fire+mask.png" cols="8" rows="1" />
+    <image file="sc_art_reaper+fire+up.png" cols="8" rows="1" />
+    <image file="sc_art_reaper+fire+up+mask.png" cols="8" rows="1" />
+    <image file="sc_art_reaper+fire+down.png" cols="8" rows="1" />
+    <image file="sc_art_reaper+fire+down+mask.png" cols="8" rows="1" />
+    <image file="sc_art_reaper+hit.png" cols="5" rows="1" />
+    <image file="sc_art_reaper+hit+mask.png" cols="5" rows="1" />
+    <image file="sc_art_reaper+dying.png" cols="6" rows="1" />
+    <image file="sc_art_reaper+dying+mask.png" cols="6" rows="1" />
+    <image file="sc_art_reaper+river.png" cols="4" rows="1" />
+    <image file="sc_art_reaper+river+mask.png" cols="4" rows="1" />
+    <image file="sc_art_reaper+river+walk.png" cols="6" rows="1" />
+    <image file="sc_art_reaper+river+walk+mask.png" cols="6" rows="1" />
+    <image file="sc_art_reaper+river+stop.png" cols="4" rows="1" />
+    <image file="sc_art_reaper+river+stop+mask.png" cols="4" rows="1" />
+    <image file="sc_art_reaper+river+fire.png" cols="8" rows="1" />
+    <image file="sc_art_reaper+river+fire+mask.png" cols="8" rows="1" />
+    <image file="sc_art_reaper+river+fire+up.png" cols="8" rows="1" />
+    <image file="sc_art_reaper+river+fire+up+mask.png" cols="8" rows="1" />
+    <image file="sc_art_reaper+river+fire+down.png" cols="8" rows="1" />
+    <image file="sc_art_reaper+river+fire+down+mask.png" cols="8" rows="1" />
+    <image file="sc_art_reaper+river+hit.png" cols="5" rows="1" />
+    <image file="sc_art_reaper+river+hit+mask.png" cols="5" rows="1" />
+    <image file="sc_art_reaper+river+dying.png" cols="6" rows="1" />
+    <image file="sc_art_reaper+river+dying+mask.png" cols="6" rows="1" />
   </atlas>
 </resources>

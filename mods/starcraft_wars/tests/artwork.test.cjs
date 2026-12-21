@@ -20,11 +20,12 @@ test("all 49 unit forms load their approved map artwork layers", () =>
     approved.set("SC_MARINE", "sc_art_marine");
     approved.set("SC_MARAUDER", "sc_art_marauder");
     approved.set("SC_MEDIC", "sc_art_medic");
+    approved.set("SC_REAPER", "sc_art_reaper");
     approved.set("SC_VULTURE", "sc_art_vulture");
     const local = fs.readFileSync(path.join(mod, "images/units/res.xml"), "utf8");
     for (const [, name] of local.matchAll(/<image file="(sc_art_[^"]+)\.png"/g)) { registered.add(name); }
-    const idle = [], walk = [], energy = [];
-    const animation = { loadSpriteV2: (...args) => walk.push(args), setSound() {} };
+    const idle = [], walk = [], energy = [], sounds = [];
+    const animation = { loadSpriteV2: (...args) => walk.push(args), setSound: (name) => sounds.push(name) };
     const context = vm.createContext({
         GameEnums: { Recoloring_Matrix: "matrix", Recoloring_None: "outline" },
         GameAnimationFactory: { createWalkingAnimation: () => animation },
@@ -45,7 +46,7 @@ test("all 49 unit forms load their approved map artwork layers", () =>
         const hasWalk = registered.has(stem + "+walk+mask");
         context.SC_loadUnitArtwork(unit, map);
         assert.ok(registered.has(stem + "+mask"), id);
-        const timing = id === "SC_VULTURE" ? [true, 145] : ["SC_MARINE", "SC_MARAUDER", "SC_MEDIC"].includes(id) ? [true, 200] : [];
+        const timing = id === "SC_REAPER" ? [true, 130] : id === "SC_VULTURE" ? [true, 145] : ["SC_MARINE", "SC_MARAUDER", "SC_MEDIC"].includes(id) ? [true, 200] : [];
         const layers = [[stem + "+mask", "matrix", ...timing]];
         if (hasOutline) { layers.push([stem, "outline", ...timing]); }
         assert.deepEqual(idle.splice(0), layers, id);
@@ -59,6 +60,12 @@ test("all 49 unit forms load their approved map artwork layers", () =>
             expected.push([stem + "+walk", "outline", scale]);
         }
         assert.deepEqual(walk.splice(0), expected, id);
+        if (id === "SC_REAPER")
+        {
+            assert.equal(scale, 0.5);
+            assert.deepEqual(sounds, []);
+        }
+        sounds.length = 0;
         assert.equal(hasWalk, id !== "SC_FORCE_FIELD");
     }
 });
@@ -237,5 +244,62 @@ test("Medic support respects visibility, queues after movement and restores idle
         effect.finish();
         assert.deepEqual(events.splice(0), [["restore", false]]);
         assert.equal(medic.aidActor, null);
+    }
+});
+
+test("Reaper registers all 122 flight and battle frames with matching masks", () =>
+{
+    checkSheets("sc_art_reaper", "units", 64, [["", 8, 1], ["+walk", 4, 4]]);
+    for (const terrain of ["", "+river"])
+    {
+        checkSheets("sc_art_reaper" + terrain, "battleanimations", 32, [
+            ["", 4, 1], ["+walk", 6, 1], ["+stop", 4, 1], ["+hit", 5, 1], ["+dying", 6, 1],
+            ["+fire", 8, 1], ["+fire+up", 8, 1], ["+fire+down", 8, 1],
+        ]);
+    }
+});
+
+test("Reaper selects both flight, fire and damage layers on land and rivers", () =>
+{
+    const context = vm.createContext({
+        Qt: { point: (x, y) => ({ x, y }) },
+        GameEnums: { Recoloring_Matrix: "matrix", Recoloring_None: "fixed" },
+        BATTLEANIMATION_ZCOUNIT_RANGER: {},
+        BATTLEANIMATION_INFANTRY: { getRiverString: unit => unit.terrain },
+        BATTLEANIMATION: { getRelativePosition: (unit, target) => target.height, loadSpotterOrCoMini() {} },
+    });
+    vm.runInContext(fs.readFileSync(path.join(mod, "scripts/battleanimations/battleanimation_sc_reaper.js"), "utf8"), context);
+    const animation = context.BATTLEANIMATION_SC_REAPER;
+    for (const terrain of ["", "+river"])
+    {
+        const calls = [];
+        const load = (name, mode) => calls.push([name, mode]);
+        const sprite = {
+            loadSpriteV2: load, loadMovingSpriteV2: load, setUnitFrameDelay() {},
+            loadSound() {}, loadDyingFadeOutAnimation() {}, getDyingEndHp: () => sprite.hp,
+        };
+        function check(pose)
+        {
+            const name = "sc_art_reaper" + terrain + pose;
+            assert.deepEqual(calls.splice(0), [[name + "+mask", "matrix"], [name, "fixed"]]);
+        }
+        const unit = { terrain };
+        animation.loadStandingAnimation(sprite, unit);
+        check("");
+        animation.loadMoveInAnimation(sprite, unit);
+        check("+walk");
+        animation.loadStopAnimation(sprite, unit);
+        check("+stop");
+        for (const [height, suffix] of [[0, ""], [1, "+up"], [-1, "+down"]])
+        {
+            animation.loadFireAnimation(sprite, unit, { height });
+            check("+fire" + suffix);
+        }
+        for (const hp of [4, 0])
+        {
+            sprite.hp = hp;
+            animation.loadDyingAnimation(sprite, unit);
+            check(hp ? "+hit" : "+dying");
+        }
     }
 });

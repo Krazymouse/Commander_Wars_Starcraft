@@ -6,7 +6,7 @@ var SC_UNIT_ARTWORK = {
     SC_MARAUDER: ["sc_art_marauder", 0.5, "moveboots.wav", true, 200],
     SC_MEDIC: ["sc_art_medic", 0.5, "movewalk.wav", true, 200],
     SC_GHOST: ["sniper+os", 2, "movewalk.wav"],
-    SC_REAPER: ["ranger", 2, "movewalk.wav"],
+    SC_REAPER: ["sc_art_reaper", 0.5, null, true, 130],
     SC_VULTURE: ["sc_art_vulture", 0.5, "movehovercraft.wav", true, 145],
     SC_GOLIATH: ["light_tank", 1, "movetank.wav"],
     SC_SIEGE_TANK_TANK: ["heavy_tank", 1, "movetank.wav"],
@@ -77,7 +77,7 @@ function SC_walkUnitArtwork(action, map)
         var stem = artwork[0] + "+walk";
         animation.loadSpriteV2(stem + "+mask", GameEnums.Recoloring_Matrix, artwork[1]);
         if (artwork[3]) { animation.loadSpriteV2(stem, GameEnums.Recoloring_None, artwork[1]); }
-        animation.setSound(artwork[2], -2);
+        if (artwork[2]) { animation.setSound(artwork[2], -2); }
     }
     return animation;
 }
