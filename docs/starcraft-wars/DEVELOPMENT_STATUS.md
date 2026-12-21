@@ -1,5 +1,10 @@
 # StarCraft Wars development status
 
+## v1.1.17 Reaper balance
+
+Reaper base damage against Marauders is reduced from 45% to 30%. The [current damage matrix](StarCraft_Wars_Damage_Matrix_v1.1.17.csv) changes exactly one entry; all art and other gameplay remains unchanged. See the [release notes](RELEASE_NOTES_v1.1.17.md). 71 script tests passed, including all 2,401 damage values. Asset-dependent checks and the native client were not run.
+
+
 ## v1.1.16 Marine A artwork
 
 Raynor’s Marine now uses the approved custom map and battle animations. The [release notes](RELEASE_NOTES_v1.1.16.md) include installation and playtest steps. Gameplay and the other 48 forms keep their v1.1.15 behavior.

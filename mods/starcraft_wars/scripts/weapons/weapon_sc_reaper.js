@@ -3,7 +3,7 @@ var WEAPON_SC_REAPER = SC_createWeapon(qsTr("P-45 Scythes"), {
     SC_FIREBAT: 40,
     SC_VULTURE: 65,
     SC_MEDIC: 110,
-    SC_MARAUDER: 45,
+    SC_MARAUDER: 30,
     SC_BANSHEE: -1,
     SC_VIKING_FIGHTER: -1,
     SC_VIKING_ASSAULT: 35,

@@ -102,7 +102,7 @@ load(path.join(mod, "scripts", "weapons", "weapon_sc_goliath_missiles.js"));
 test("All 900 original-roster matchups agree with the current full-roster CSV", () =>
 {
     const [header, ...fullRows] = fs.readFileSync(path.join(repo,
-        "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v1.1.14.csv"), "utf8")
+        "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v1.1.17.csv"), "utf8")
         .trim().split(/\r?\n/).map((line) => line.split(","));
     const rows = fullRows.slice(0, 30).map(row => row.slice(0, 31));
     const targets = header.slice(1, 31);
