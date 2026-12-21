@@ -17,21 +17,21 @@ var SC_UNIT_ARTWORK = {
     SC_BATTLECRUISER: ["sc_art_battlecruiser", 0.5, "moveplane.wav", true, 120],
     SC_MEDIVAC: ["sc_art_medivac", 0.5, "moveair.wav", true, 120],
     // Protoss
-    SC_ZEALOT: ["infantry+bh", 1, "movewalk.wav"],
-    SC_ADEPT: ["motorbike+bh", 2, "movewalk.wav"],
-    SC_HIGH_TEMPLAR: ["sniper+bh", 2, "moveboots.wav"],
-    SC_SENTRY: ["hot_tank", 2, "movetank.wav"],
-    SC_DRAGOON: ["mech+bh", 1, "movetank.wav"],
-    SC_IMMORTAL: ["neospider_tank", 2, "moveheavytank.wav"],
-    SC_REAVER: ["piperunner", 1, "movetank.wav"],
-    SC_ARCHON: ["crystal_tank", 2, "movetank.wav"],
+    SC_ZEALOT: ["sc_art_zealot", 0.5, "movewalk.wav", true, 150],
+    SC_ADEPT: ["sc_art_adept", 0.5, "movewalk.wav", true, 150],
+    SC_HIGH_TEMPLAR: ["sc_art_high_templar", 0.5, "movehovercraft.wav", true, 150],
+    SC_SENTRY: ["sc_art_sentry", 0.5, "movehovercraft.wav", true, 140],
+    SC_DRAGOON: ["sc_art_dragoon", 0.5, "movetank.wav", true, 150],
+    SC_IMMORTAL: ["sc_art_immortal", 0.5, "movetank.wav", true, 150],
+    SC_REAVER: ["sc_art_reaver", 0.5, "movehovercraft.wav", true, 150],
+    SC_ARCHON: ["sc_art_archon", 0.5, "movehovercraft.wav", true, 120],
     SC_OBSERVER: ["black_bomb", 1, "moveair.wav"],
-    SC_PHOENIX: ["stealthbomber", 1, "moveair.wav"],
-    SC_SCOUT: ["waterplane", 1.5, "moveair.wav"],
-    SC_ARBITER: ["cruiser", 1, "moveair.wav"],
-    SC_TEMPEST: ["battlecruiser", 1, "moveair.wav"],
+    SC_PHOENIX: ["sc_art_phoenix", 0.5, "moveair.wav", true, 120],
+    SC_SCOUT: ["sc_art_scout", 0.5, "moveair.wav", true, 120],
+    SC_ARBITER: ["sc_art_arbiter", 0.5, "moveair.wav", true, 120],
+    SC_TEMPEST: ["sc_art_tempest", 0.5, "moveair.wav", true, 120],
     SC_WARP_PRISM: ["lander", 1, "moveair.wav"],
-    SC_FORCE_FIELD: ["watermine", 0, "movetank.wav"],
+    SC_FORCE_FIELD: ["sc_art_force_field", 0, null, true, 160],
     // Zerg
     SC_ZERGLING: ["infantry+gs", 2, "movewalk.wav", true],
     SC_BANELING: ["auto_tank", 2, "moveboots.wav", true],
@@ -54,6 +54,19 @@ var SC_UNIT_ARTWORK = {
     SC_NYDUS_WORM: ["apc", 1, "movetank.wav"],
 };
 
+// The buff expiry is serialized by Guardian Shield. Resolve it on map reload too.
+function SC_mapStem(unit, map)
+{
+    var id = unit.getUnitID();
+    var stem = SC_UNIT_ARTWORK[id][0];
+    if ((id === "SC_SENTRY" || id === "SC_IMMORTAL") && map && unit.getVariables &&
+        SC_guardianDefense(unit, 0, 0, null, 0, 0, false, null, 0, map))
+    {
+        stem += id === "SC_SENTRY" ? "+guardian" : "+shield";
+    }
+    return stem;
+}
+
 function SC_loadUnitArtwork(unit, map)
 {
     var artwork = SC_UNIT_ARTWORK[unit.getUnitID()];
@@ -62,8 +75,9 @@ function SC_loadUnitArtwork(unit, map)
         if (artwork[4]) { unit.loadSpriteV2(stem, mode, true, artwork[4]); }
         else { unit.loadSpriteV2(stem, mode); }
     }
-    loadLayer(artwork[0] + "+mask", GameEnums.Recoloring_Matrix);
-    if (artwork[3]) { loadLayer(artwork[0], GameEnums.Recoloring_None); }
+    var stem = SC_mapStem(unit, map);
+    if (unit.getUnitID() !== "SC_FORCE_FIELD") { loadLayer(stem + "+mask", GameEnums.Recoloring_Matrix); }
+    if (artwork[3]) { loadLayer(stem, GameEnums.Recoloring_None); }
     if (map) { SC_restoreUnitEnergy(unit); }
 }
 
@@ -74,7 +88,7 @@ function SC_walkUnitArtwork(action, map)
     var animation = GameAnimationFactory.createWalkingAnimation(map, unit, action);
     if (artwork[1])
     {
-        var stem = artwork[0] + "+walk";
+        var stem = SC_mapStem(unit, map) + "+walk";
         animation.loadSpriteV2(stem + "+mask", GameEnums.Recoloring_Matrix, artwork[1]);
         if (artwork[3]) { animation.loadSpriteV2(stem, GameEnums.Recoloring_None, artwork[1]); }
         if (artwork[2]) { animation.setSound(artwork[2], -2); }
@@ -247,22 +261,23 @@ function SC_vehicleBattle(base, id, options)
 }
 
 // Each one-shot carries its own tile so independent actions never share a callback target.
-function SC_playVehiclePose(unit, map, key, frames, callback)
+function SC_playVehiclePose(unit, map, key, frames, callback, ms)
 {
+    ms = ms || 100;
     if (!map.getCurrentViewPlayer || typeof GameAnimationFactory === "undefined") { return null; }
     var viewer = map.getCurrentViewPlayer();
     if (!viewer || unit.isStealthed(viewer)) { return null; }
-    var effect = GameAnimationFactory.createAnimation(map, unit.getX(), unit.getY(), 100);
+    var effect = GameAnimationFactory.createAnimation(map, unit.getX(), unit.getY(), ms);
     if (!effect) { return null; }
     var id = unit.getUnitID();
     var name = SC_UNIT_ARTWORK[id][0] + key;
     effect.writeDataInt32(unit.getX());
     effect.writeDataInt32(unit.getY());
-    effect.addTweenWait(frames * 100);
+    effect.addTweenWait(frames * ms);
     effect.setEndOfAnimationCall(id, callback);
     unit.resetSprites();
-    unit.loadSpriteV2(name + "+mask", GameEnums.Recoloring_Matrix, true, 100);
-    unit.loadSpriteV2(name, GameEnums.Recoloring_None, true, 100);
+    unit.loadSpriteV2(name + "+mask", GameEnums.Recoloring_Matrix, true, ms);
+    unit.loadSpriteV2(name, GameEnums.Recoloring_None, true, ms);
     return effect;
 }
 
@@ -271,4 +286,118 @@ function SC_restoreVehiclePose(effect, map, id)
     effect.seekBuffer();
     var unit = map.getTerrain(effect.readDataInt32(), effect.readDataInt32()).getUnit();
     if (unit && unit.getUnitID() === id) { unit.updateSprites(false); }
+}
+
+// Protoss battle sheets have their effects baked into the fixed layer.
+// Use the native casualty selector for squads so survivors keep their armor.
+function SC_protossBattle(base, id, art)
+{
+    var animation = SC_fixedBattleArmy(base, "os");
+    var stem = SC_UNIT_ARTWORK[id][0];
+    var count = art.single ? 1 : 5;
+    var x = art.single ? 0 : -10;
+    var y = art.height || 5;
+    var fireMs = art.frames === 18 ? 85 : 100;
+    function layers(s, u, draw)
+    {
+        var name = stem + (art.river ? BATTLEANIMATION_INFANTRY.getRiverString(u) : "");
+        s.setUnitFrameDelay(0);
+        draw(name, "+mask", GameEnums.Recoloring_Matrix);
+        draw(name, "", GameEnums.Recoloring_None);
+        BATTLEANIMATION.loadSpotterOrCoMini(s, u, false);
+    }
+    function pose(s, u, key, loops, ms)
+    {
+        layers(s, u, function(name, suffix, mode)
+        {
+            s.loadSpriteV2(name + key + suffix, mode, count, Qt.point(x, y), loops, 1, 0, 0, false, false, ms || 100);
+        });
+    }
+    animation.getMaxUnitCount = function() { return count; };
+    animation.hasMoveInAnimation = animation.hasDyingAnimation = function() { return true; };
+    animation.getMoveInDurationMS = function() { return 800; };
+    animation.getStopDurationMS = function() { return id === "SC_SENTRY" ? 800 : 400; };
+    animation.loadMoveInAnimation = function(s, u)
+    {
+        layers(s, u, function(name, suffix, mode)
+        {
+            s.loadMovingSpriteV2(name + "+walk" + suffix, mode, count, Qt.point(x - 65, y),
+                                 Qt.point(65, 0), 800, false, 1, 1, 0, 0, false, 100);
+        });
+    };
+    animation.loadStopAnimation = function(s, u) { pose(s, u, "+stop", 1); };
+    animation.loadStandingAnimation = function(s, u)
+    {
+        if (id !== "SC_TEMPEST") { pose(s, u, "", -1); return; }
+        // Form the orb on entering a fresh ready state. Never re-form it in
+        // the fired idle while the opponent is taking damage or responding.
+        layers(s, u, function(name, suffix, mode)
+        {
+            s.loadSpriteV2(name + "+recharge" + suffix, mode, count, Qt.point(x, y), 1, 1, 0, 0, false, true, 100);
+            s.loadSpriteV2(name + suffix, mode, count, Qt.point(x, y), -1, 1, 0, 400, false, false, 100);
+        });
+    };
+    animation.loadStandingFiredAnimation = function(s, u)
+    {
+        pose(s, u, id === "SC_TEMPEST" ? "+fired" : "", -1);
+    };
+    animation.getFireDurationMS = function() { return art.frames * fireMs; };
+    animation.getFiredDurationMS = function() { return -1; };
+    animation.loadFireAnimation = function(s, u, target)
+    {
+        if (!art.frames) { pose(s, u, "", -1); return; }
+        var direction = BATTLEANIMATION.getRelativePosition(u, target);
+        pose(s, u, direction > 0 ? "+fire+up" : direction < 0 ? "+fire+down" : "+fire", 1, fireMs);
+        s.loadSound(id === "SC_ZEALOT" ? "tank_hit.wav" : "laserFire.wav", 1, Math.floor(art.frames / 2) * fireMs);
+    };
+    animation.getImpactDurationMS = function() { return 400; };
+    animation.loadImpactUnitOverlayAnimation = function(s) { s.loadColorOverlayForLastLoadedFrame("#89dcff", 250, 1, 0); };
+    animation.loadImpactAnimation = function(s)
+    {
+        if (art.frames) { s.loadSound("impact_explosion.wav", 1, 0); }
+    };
+    function losses(s)
+    {
+        return s.getUnitCount(count, Math.ceil(s.getDyingStartHp())) > s.getUnitCount(count, Math.ceil(s.getDyingEndHp()));
+    }
+    animation.getDyingDurationMS = function(s)
+    {
+        return losses(s) ? 1200 : (id === "SC_SENTRY" || id === "SC_HIGH_TEMPLAR" ? 800 : 600);
+    };
+    animation.loadDyingAnimation = function(s, u)
+    {
+        if (!losses(s)) { pose(s, u, "+hit", 1); return; }
+        if (count === 1 || s.getDyingEndHp() <= 0) { pose(s, u, "+dying", 1); return; }
+        layers(s, u, function(name, suffix, mode)
+        {
+            s.loadDyingMovingSprite(name + suffix, name + "+dying" + suffix, mode,
+                                    Qt.point(x, y), Qt.point(0, 0), 0, 0, 0, 0, count);
+        });
+    };
+    return animation;
+}
+
+// Defer only the artwork until the native walking animation releases the unit.
+// Store coordinates on that walk so two simultaneous casts stay independent.
+function SC_castArtwork(unit, map, walking, key, frames, ms)
+{
+    if (!map.getCurrentViewPlayer || typeof GameAnimationFactory === "undefined") { return; }
+    if (walking)
+    {
+        walking.writeDataInt32(unit.getX());
+        walking.writeDataInt32(unit.getY());
+        walking.setEndOfAnimationCall(unit.getUnitID(), key);
+    }
+    else { SC_playVehiclePose(unit, map, "+" + key, frames, "restoreArtwork", ms); }
+}
+
+function SC_bindCast(script, id, key, frames, ms)
+{
+    script[key] = function(walk, map)
+    {
+        walk.seekBuffer();
+        var unit = map.getTerrain(walk.readDataInt32(), walk.readDataInt32()).getUnit();
+        if (unit && unit.getUnitID() === id) { SC_castArtwork(unit, map, null, key, frames, ms); }
+    };
+    script.restoreArtwork = function(effect, map) { SC_restoreVehiclePose(effect, map, id); };
 }

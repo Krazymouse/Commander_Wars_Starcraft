@@ -216,12 +216,12 @@ test("Units apply approved stats, weapon types, and fuel refresh without restori
 test("Aircraft retain stock classification and use independent artwork", () =>
 {
     const aircraft = [["Banshee", "BOMBER", "sc_art_banshee", "K_HELI", "moveair.wav"],
-        ["Phoenix", "FIGHTER", "stealthbomber", "STEALTHBOMBER", "moveair.wav"],
+        ["Phoenix", "FIGHTER", "sc_art_phoenix", "STEALTHBOMBER", "moveair.wav"],
         ["Battlecruiser", "DUSTER", "sc_art_battlecruiser", "BOMBER", "moveplane.wav"],
-        ["Tempest", "STEALTHBOMBER", "battlecruiser", "STEALTHBOMBER", "moveair.wav"],
+        ["Tempest", "STEALTHBOMBER", "sc_art_tempest", "STEALTHBOMBER", "moveair.wav"],
         ["Viking (Fighter)", "FIGHTER", "sc_art_viking_fighter", "FIGHTER", "moveair.wav"],
         ["Observer", "BLACK_BOMB", "black_bomb", "BLACK_BOMB", "moveair.wav"],
-        ["Arbiter", "WATERPLANE", "cruiser", "WATERPLANE", "moveair.wav"]];
+        ["Arbiter", "WATERPLANE", "sc_art_arbiter", "WATERPLANE", "moveair.wav"]];
     for (const [name, placeholder, stem, battle, sound] of aircraft)
     {
         const id = unitId(name);

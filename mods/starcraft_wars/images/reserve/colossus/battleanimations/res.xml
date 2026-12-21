@@ -1,0 +1,37 @@
+<resources>
+  <set path="resources/images/battleanimations" />
+  <atlas linearFilter="false">
+    <image file="sc_art_colossus.png" cols="8" rows="1" />
+    <image file="sc_art_colossus+mask.png" cols="8" rows="1" />
+    <image file="sc_art_colossus+walk.png" cols="8" rows="1" />
+    <image file="sc_art_colossus+walk+mask.png" cols="8" rows="1" />
+    <image file="sc_art_colossus+stop.png" cols="4" rows="1" />
+    <image file="sc_art_colossus+stop+mask.png" cols="4" rows="1" />
+    <image file="sc_art_colossus+fire.png" cols="18" rows="1" />
+    <image file="sc_art_colossus+fire+mask.png" cols="18" rows="1" />
+    <image file="sc_art_colossus+fire+up.png" cols="18" rows="1" />
+    <image file="sc_art_colossus+fire+up+mask.png" cols="18" rows="1" />
+    <image file="sc_art_colossus+fire+down.png" cols="18" rows="1" />
+    <image file="sc_art_colossus+fire+down+mask.png" cols="18" rows="1" />
+    <image file="sc_art_colossus+hit.png" cols="6" rows="1" />
+    <image file="sc_art_colossus+hit+mask.png" cols="6" rows="1" />
+    <image file="sc_art_colossus+dying.png" cols="12" rows="1" />
+    <image file="sc_art_colossus+dying+mask.png" cols="12" rows="1" />
+    <image file="sc_art_colossus+river.png" cols="8" rows="1" />
+    <image file="sc_art_colossus+river+mask.png" cols="8" rows="1" />
+    <image file="sc_art_colossus+river+walk.png" cols="8" rows="1" />
+    <image file="sc_art_colossus+river+walk+mask.png" cols="8" rows="1" />
+    <image file="sc_art_colossus+river+stop.png" cols="4" rows="1" />
+    <image file="sc_art_colossus+river+stop+mask.png" cols="4" rows="1" />
+    <image file="sc_art_colossus+river+fire.png" cols="18" rows="1" />
+    <image file="sc_art_colossus+river+fire+mask.png" cols="18" rows="1" />
+    <image file="sc_art_colossus+river+fire+up.png" cols="18" rows="1" />
+    <image file="sc_art_colossus+river+fire+up+mask.png" cols="18" rows="1" />
+    <image file="sc_art_colossus+river+fire+down.png" cols="18" rows="1" />
+    <image file="sc_art_colossus+river+fire+down+mask.png" cols="18" rows="1" />
+    <image file="sc_art_colossus+river+hit.png" cols="6" rows="1" />
+    <image file="sc_art_colossus+river+hit+mask.png" cols="6" rows="1" />
+    <image file="sc_art_colossus+river+dying.png" cols="12" rows="1" />
+    <image file="sc_art_colossus+river+dying+mask.png" cols="12" rows="1" />
+  </atlas>
+</resources>

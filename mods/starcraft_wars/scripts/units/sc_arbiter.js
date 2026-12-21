@@ -31,3 +31,6 @@ SC_ARBITER.startOfTurn = function(unit, map)
     SC_startArbiterTurn(unit, map);
     SC_updateArbiterMovement(unit);
 };
+
+SC_bindCast(SC_ARBITER, "SC_ARBITER", "recall", 16, 100);
+SC_bindCast(SC_ARBITER, "SC_ARBITER", "stasis_field", 16, 100);

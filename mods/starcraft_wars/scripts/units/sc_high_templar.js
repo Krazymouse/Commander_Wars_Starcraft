@@ -10,3 +10,5 @@ var SC_HIGH_TEMPLAR = SC_createUnit({
     abilities: ["ACTION_SC_PSIONIC_STORM"],
     placeholder: MECH
 });
+
+SC_bindCast(SC_HIGH_TEMPLAR, "SC_HIGH_TEMPLAR", "cast", 16, 80);

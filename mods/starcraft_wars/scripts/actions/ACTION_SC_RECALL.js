@@ -13,11 +13,12 @@ var ACTION_SC_RECALL = SC_createUnitAction({
             !SC_zergState(target, SC_NEURAL) && !SC_containsArbiter(target) && !SC_isOrdinaryTransport(target) &&
             target.getUnitID() !== "SC_FORCE_FIELD" && SC_NYDUS_IDS.indexOf(target.getUnitID()) === -1 && !SC_isInStasis(target);
     },
-    apply: function(caster, target)
+    apply: function(caster, target, point, map, walking)
     {
         SC_restoreUnitEnergy(target);
         caster.loadUnit(target);
         SC_updateArbiterMovement(caster);
         target.setHasMoved(true);
+        SC_castArtwork(caster, map, walking, "recall", 16, 100);
     }
 });

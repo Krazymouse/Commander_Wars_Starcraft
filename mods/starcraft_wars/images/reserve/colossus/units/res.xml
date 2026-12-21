@@ -1,0 +1,9 @@
+<resources>
+  <set path="resources/images/units" />
+  <atlas linearFilter="false">
+    <image file="sc_art_colossus.png" cols="8" rows="1" />
+    <image file="sc_art_colossus+mask.png" cols="8" rows="1" />
+    <image file="sc_art_colossus+walk.png" cols="4" rows="4" />
+    <image file="sc_art_colossus+walk+mask.png" cols="4" rows="4" />
+  </atlas>
+</resources>

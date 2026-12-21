@@ -96,7 +96,7 @@ function fixture()
     {
         load(path.join(mod, "scripts/general", name + ".js"));
     }
-    for (const name of ["ghost", "banshee", "battlecruiser", "marauder", "medic", "force_field", "medivac", "warp_prism"])
+    for (const name of ["adept", "ghost", "banshee", "battlecruiser", "marauder", "medic", "force_field", "medivac", "warp_prism"])
     {
         load(path.join(mod, "scripts/units", "sc_" + name + ".js"));
     }

@@ -16,7 +16,7 @@ var ACTION_SC_TRANSFER = SC_createUnitAction({
     {
         if (!walking)
         {
-            SC_landAdept(unit, point, map);
+            SC_ADEPT.beginShade(unit, point, map);
             return;
         }
         // Native walking reattaches a unit at the end of its path if the tile is empty.
@@ -39,7 +39,7 @@ ACTION_SC_TRANSFER.performPostAnimation = function(animation, map)
     var unit = map.getTerrain(fromX, fromY).getUnit();
     if (unit && unit.getUnitID() === "SC_ADEPT" && !map.getTerrain(toX, toY).getUnit())
     {
-        SC_landAdept(unit, Qt.point(toX, toY), map);
+        SC_ADEPT.beginShade(unit, Qt.point(toX, toY), map);
     }
 };
 

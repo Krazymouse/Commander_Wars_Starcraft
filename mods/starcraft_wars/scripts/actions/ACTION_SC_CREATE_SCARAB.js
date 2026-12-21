@@ -7,9 +7,10 @@ var ACTION_SC_CREATE_SCARAB = SC_createUnitAction({
     {
         return unit.getAmmo1() < unit.getMaxAmmo1() && unit.getOwner().getFunds() >= 250;
     },
-    apply: function(unit)
+    apply: function(unit, target, point, map, walking)
     {
         unit.getOwner().addFunds(-250);
         unit.setAmmo1(unit.getAmmo1() + 1);
+        SC_castArtwork(unit, map, walking, "create_scarab", 12, 100);
     }
 });

@@ -6,8 +6,9 @@ var ACTION_SC_PSIONIC_STORM = SC_createUnitAction({
     energy: 100,
     range: 3,
     target: function() { return true; },
-    apply: function(caster, target, center, map)
+    apply: function(caster, target, center, map, walking)
     {
         SC_damageCross(map, center, 2);
+        SC_castArtwork(caster, map, walking, "cast", 16, 80);
     }
 });

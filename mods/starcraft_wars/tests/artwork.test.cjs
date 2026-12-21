@@ -30,6 +30,9 @@ test("all 49 unit forms load their approved map artwork layers", () =>
     approved.set("SC_VULTURE", "sc_art_vulture");
     approved.set("SC_VIKING_ASSAULT", "sc_art_viking_assault");
     approved.set("SC_VIKING_FIGHTER", "sc_art_viking_fighter");
+    const protoss = { zealot: 150, adept: 150, sentry: 140, high_templar: 150, dragoon: 150, immortal: 150,
+        reaver: 150, archon: 120, arbiter: 120, tempest: 120, phoenix: 120, scout: 120, force_field: 160 };
+    for (const key of Object.keys(protoss)) approved.set("SC_" + key.toUpperCase(), "sc_art_" + key);
     const local = fs.readFileSync(path.join(mod, "images/units/res.xml"), "utf8");
     for (const [, name] of local.matchAll(/<image file="(sc_art_[^"]+)\.png"/g)) { registered.add(name); }
     const idle = [], walk = [], energy = [], sounds = [];
@@ -53,9 +56,9 @@ test("all 49 unit forms load their approved map artwork layers", () =>
         const hasOutline = registered.has(stem);
         const hasWalk = registered.has(stem + "+walk+mask");
         context.SC_loadUnitArtwork(unit, map);
-        assert.ok(registered.has(stem + "+mask"), id);
-        const timing = id === "SC_REAPER" ? [true, 130] : id === "SC_VULTURE" ? [true, 145] : ["SC_BANSHEE", "SC_MEDIVAC", "SC_BATTLECRUISER"].includes(id) ? [true, 120] : ["SC_GOLIATH", "SC_MARINE", "SC_FIREBAT", "SC_MARAUDER", "SC_MEDIC", "SC_GHOST", "SC_VIKING_ASSAULT", "SC_VIKING_FIGHTER"].includes(id) ? [true, 200] : [];
-        const layers = [[stem + "+mask", "matrix", ...timing]];
+        assert.ok(registered.has(stem + (id === "SC_FORCE_FIELD" ? "" : "+mask")), id);
+        const timing = protoss[stem.slice(7)] ? [true, protoss[stem.slice(7)]] : id === "SC_REAPER" ? [true, 130] : id === "SC_VULTURE" ? [true, 145] : ["SC_BANSHEE", "SC_MEDIVAC", "SC_BATTLECRUISER"].includes(id) ? [true, 120] : ["SC_GOLIATH", "SC_MARINE", "SC_FIREBAT", "SC_MARAUDER", "SC_MEDIC", "SC_GHOST", "SC_VIKING_ASSAULT", "SC_VIKING_FIGHTER"].includes(id) ? [true, 200] : [];
+        const layers = id === "SC_FORCE_FIELD" ? [] : [[stem + "+mask", "matrix", ...timing]];
         if (hasOutline) { layers.push([stem, "outline", ...timing]); }
         assert.deepEqual(idle.splice(0), layers, id);
         assert.deepEqual(energy.splice(0), [id]);
@@ -428,5 +431,128 @@ test("vehicle battles select Goliath missiles, Banshee rockets and a single Yama
             check("Fire", "+fire", {getUnitType: () => 2, dir: 1});
             assert.equal(anim.getFireDurationMS(), 1600);
         }
+    }
+});
+
+test("Protoss map states follow the serialized Guardian Shield expiration", () =>
+{
+    const loads = [];
+    const ctx = vm.createContext({
+        GameEnums: { Recoloring_Matrix: 1, Recoloring_None: 0 },
+        GameAnimationFactory: { createWalkingAnimation: () => ({loadSpriteV2: s => loads.push(s), setSound() {}}) },
+        SC_restoreUnitEnergy() {}
+    });
+    vm.runInContext(script, ctx);
+    vm.runInContext(fs.readFileSync(path.join(mod, "scripts/general/sc_guardian_shield.js"), "utf8"), ctx);
+    const owner = { getPlayerID: () => 1 };
+    for (const [name, variant] of [["sentry", "+guardian"], ["immortal", "+shield"]])
+    {
+        const unit = {getUnitID: () => "SC_" + name.toUpperCase(), getOwner: () => owner,
+            getVariables: () => ({getVariable: () => ({readDataInt32: () => 3})}), loadSpriteV2: s => loads.push(s)};
+        for (const day of [2, 3])
+        {
+            const map = {getCurrentDay: () => day, getCurrentPlayer: () => owner};
+            ctx.SC_loadUnitArtwork(unit, map);
+            ctx.SC_walkUnitArtwork({getTargetUnit: () => unit}, map);
+            const stem = "sc_art_" + name + (day === 2 ? variant : "");
+            assert.deepEqual(loads.splice(0), [stem + "+mask", stem, stem + "+walk+mask", stem + "+walk"]);
+            checkSheets(stem, "units", 64, [["",8,1],["+walk",4,4]]);
+        }
+    }
+});
+
+test("Protoss battle callbacks select matching terrain, team layers, elevation and casualty sheets", () =>
+{
+    const ctx = vm.createContext({
+        Qt: { point: (x,y) => ({x,y}) }, GameEnums: {Recoloring_Matrix: 1, Recoloring_None: 0},
+        BATTLEANIMATION: {getRelativePosition: (_,dir) => dir, loadSpotterOrCoMini() {}},
+        BATTLEANIMATION_INFANTRY: {getRiverString: u => u.river},
+    });
+    vm.runInContext(script, ctx);
+    const registry = fs.readFileSync(path.join(mod, "images/battleanimations/res.xml"), "utf8");
+    const calls = [];
+    const draw = (file,mode,n) => calls.push([file,mode,n]);
+    const sprite = {loadSpriteV2: draw, loadMovingSpriteV2: draw, setUnitFrameDelay() {}, loadSound() {},
+        getUnitCount: (n,hp) => Math.ceil(n*hp/10), getDyingStartHp: () => 10, getDyingEndHp: () => sprite.hp};
+    for (const name of "archon zealot adept high_templar sentry dragoon immortal reaver phoenix scout tempest arbiter".split(" "))
+    {
+        const file = path.join(mod, "scripts/battleanimations/battleanimation_sc_" + name + ".js");
+        const src = fs.readFileSync(file, "utf8");
+        const base = src.match(/SC_protossBattle\((\w+)/)[1];
+        ctx[base] ||= {};
+        vm.runInContext(src, ctx);
+        const a = ctx["BATTLEANIMATION_SC_" + name.toUpperCase()];
+        const count = ["archon","immortal","reaver","tempest","arbiter"].includes(name) ? 1 : 5;
+        assert.equal(a.getMaxUnitCount(), count);
+        for (const river of ["", "+river"])
+        {
+            const stem = "sc_art_" + name + (["archon","phoenix","scout","tempest","arbiter"].includes(name) ? "" : river);
+            function check(method,key,dir=0)
+            {
+                a["load"+method+"Animation"](sprite, {river}, dir);
+                for (const [suffix,mode] of [["+mask",1],["",0]])
+                {
+                    const id = stem+key+suffix;
+                    assert.deepEqual(calls.shift(), [id,mode,count]);
+                    assert.ok(registry.includes('file="'+id+'.png"'), id);
+                    assert.ok(fs.existsSync(path.join(mod,"images/battleanimations",id+".png")));
+                }
+                assert.equal(calls.length,0);
+            }
+            if (name === "tempest")
+            {
+                a.loadStandingAnimation(sprite, {river});
+                assert.deepEqual(calls.splice(0).map(row => row[0]),
+                    [stem+"+recharge+mask", stem+"+mask", stem+"+recharge", stem]);
+            }
+            else { check("Standing",""); }
+            check("StandingFired",name==="tempest"?"+fired":"");
+            check("MoveIn","+walk");
+            check("Stop","+stop");
+            for (const dir of [-1,0,1]) check("Fire",name==="high_templar"?"":"+fire"+(dir<0?"+down":dir?"+up":""),dir);
+            sprite.hp=9;
+            check("Dying","+hit");
+            sprite.hp=0;
+            check("Dying","+dying");
+            assert.equal(a.getDyingDurationMS(sprite),1200);
+        }
+    }
+    assert.ok(!registry.includes("sc_art_colossus"));
+    assert.ok(!ctx.SC_UNIT_ARTWORK.SC_COLOSSUS);
+    assert.ok(fs.existsSync(path.join(mod,"images/reserve/colossus/battleanimations/sc_art_colossus+dying.png")));
+});
+
+test("Protoss caster art waits for movement, keeps its tile and restores idle", () =>
+{
+    const map = {getCurrentViewPlayer: () => ({}), getTerrain: (x,y) => ({getUnit: () => x === 3 && y === 6 ? unit : null})};
+    const calls = [];
+    function animation()
+    {
+        const data = [];
+        let pos = 0;
+        return {writeDataInt32: n => data.push(n), readDataInt32: () => data[pos++], seekBuffer: () => {pos = 0;},
+            addTweenWait(ms) {this.delay = ms;},
+            setEndOfAnimationCall(id, method) {this.end = () => ctx[id][method](this, map);}};
+    }
+    let effect;
+    const ctx = vm.createContext({GameEnums: {Recoloring_Matrix:1, Recoloring_None:0},
+        GameAnimationFactory:{createAnimation: () => (effect = animation())}});
+    vm.runInContext(script, ctx);
+    const unit = {getX: () => 3, getY: () => 6, getUnitID: () => unit.id, isStealthed: () => false,
+        resetSprites() {}, updateSprites: () => calls.push("idle"), loadSpriteV2: (s,m,f,t) => calls.push([s,t])};
+    for (const [key,name,n,ms] of [["cast","high_templar",16,80], ["recall","arbiter",16,100],
+                                    ["stasis_field","arbiter",16,100], ["create_scarab","reaver",12,100]])
+    {
+        unit.id = "SC_" + name.toUpperCase();
+        ctx.SC_bindCast(ctx[unit.id] = {}, unit.id, key, n, ms);
+        const walk = animation();
+        ctx.SC_castArtwork(unit,map,walk,key,n,ms);
+        assert.equal(calls.length,0);
+        walk.end();
+        assert.equal(effect.delay,n*ms);
+        effect.end();
+        const stem = "sc_art_" + name + "+" + key;
+        assert.deepEqual(calls.splice(0), [[stem+"+mask",ms],[stem,ms],"idle"]);
+        checkSheets(stem, "units", 64, [["",n,1]]);
     }
 });

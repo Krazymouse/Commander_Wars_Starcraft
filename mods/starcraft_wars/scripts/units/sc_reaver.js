@@ -13,3 +13,5 @@ var SC_REAVER = SC_createUnit({
     abilities: ["ACTION_SC_CREATE_SCARAB"],
     placeholder: ARTILLERY
 });
+
+SC_bindCast(SC_REAVER, "SC_REAVER", "create_scarab", 12, 100);

@@ -31,6 +31,12 @@ function SC_createUnit(spec)
     unitScript.startOfTurn = function(unit, map)
     {
         unit.setFuel(unit.getMaxFuel());
+        if ((unit.getUnitID() === "SC_SENTRY" || unit.getUnitID() === "SC_IMMORTAL") &&
+            unit.getOwner() === map.getCurrentPlayer() && unit.updateSprites &&
+            unit.getVariables().getVariable(SC_GUARDIAN_UNTIL))
+        {
+            unit.updateSprites(false);
+        }
         if (spec.energy && unit.getOwner() === map.getCurrentPlayer())
         {
             var regen = SC_energyRegeneration(unit);
