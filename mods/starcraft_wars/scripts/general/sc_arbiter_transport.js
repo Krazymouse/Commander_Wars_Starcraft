@@ -132,6 +132,7 @@ function SC_installArbiterUnloadHook()
         var x = ACTION_UNLOAD.postAnimationTransportUnitsPosX.slice();
         var y = ACTION_UNLOAD.postAnimationTransportUnitsPosY.slice();
         stockPostAnimation.call(this, postAnimation, map);
+        if (carrier.getUnitID() === "SC_MEDIVAC") { SC_MEDIVAC.showBay(carrier, map, "+unload"); }
         for (var i = 0; i < cargo.length; ++i)
         {
             if (map.getTerrain(x[i], y[i]).getUnit() === cargo[i])

@@ -19,6 +19,10 @@ test("all 49 unit forms load their approved map artwork layers", () =>
     // The v1.1.1 table records the stock roster. Custom sprites ship in the mod atlas.
     approved.set("SC_MARINE", "sc_art_marine");
     approved.set("SC_FIREBAT", "sc_art_firebat");
+    approved.set("SC_GOLIATH", "sc_art_goliath");
+    approved.set("SC_BANSHEE", "sc_art_banshee");
+    approved.set("SC_MEDIVAC", "sc_art_medivac");
+    approved.set("SC_BATTLECRUISER", "sc_art_battlecruiser");
     approved.set("SC_MARAUDER", "sc_art_marauder");
     approved.set("SC_GHOST", "sc_art_ghost");
     approved.set("SC_MEDIC", "sc_art_medic");
@@ -50,7 +54,7 @@ test("all 49 unit forms load their approved map artwork layers", () =>
         const hasWalk = registered.has(stem + "+walk+mask");
         context.SC_loadUnitArtwork(unit, map);
         assert.ok(registered.has(stem + "+mask"), id);
-        const timing = id === "SC_REAPER" ? [true, 130] : id === "SC_VULTURE" ? [true, 145] : ["SC_MARINE", "SC_FIREBAT", "SC_MARAUDER", "SC_MEDIC", "SC_GHOST", "SC_VIKING_ASSAULT", "SC_VIKING_FIGHTER"].includes(id) ? [true, 200] : [];
+        const timing = id === "SC_REAPER" ? [true, 130] : id === "SC_VULTURE" ? [true, 145] : ["SC_BANSHEE", "SC_MEDIVAC", "SC_BATTLECRUISER"].includes(id) ? [true, 120] : ["SC_GOLIATH", "SC_MARINE", "SC_FIREBAT", "SC_MARAUDER", "SC_MEDIC", "SC_GHOST", "SC_VIKING_ASSAULT", "SC_VIKING_FIGHTER"].includes(id) ? [true, 200] : [];
         const layers = [[stem + "+mask", "matrix", ...timing]];
         if (hasOutline) { layers.push([stem, "outline", ...timing]); }
         assert.deepEqual(idle.splice(0), layers, id);
@@ -357,4 +361,72 @@ test("Viking registers 229 map, transformation and battle frames for both forms"
     }
     checkBattleLayers("viking_assault");
     checkBattleLayers("viking_fighter");
+});
+
+test("Terran vehicle atlases pair every map and battle pose with its team mask", () =>
+{
+    for (const [name, idle, actions, ready, stop, defeat, attacks] of [
+        ["goliath", 4, {}, 4, 4, 10, {fire: 10, "fire+up": 10, "fire+down": 10, missile: 12}],
+        ["banshee", 8, {cloak: 10, reveal: 10}, 8, 4, 12, {fire: 12, "fire+up": 12, "fire+down": 12}],
+        ["medivac", 8, {load: 16, unload: 16}, 8, 6, 14, {}],
+        ["battlecruiser", 8, {jumpout: 12, jumpin: 12, shield: 12}, 8, 6, 14, {fire: 16}],
+    ])
+    {
+        const stem = "sc_art_" + name;
+        const poses = (obj) => Object.entries(obj).map(([key, n]) => ["+" + key, n, 1]);
+        checkSheets(stem, "units", 64, [["", idle, 1], ["+walk", 4, 4], ...poses(actions)]);
+        const big = name === "medivac" || name === "battlecruiser";
+        for (const suffix of name === "goliath" ? ["", "+river"] : [""])
+        {
+            checkSheets(stem + suffix, "battleanimations", big ? 104 : 32,
+                [["", ready, 1], ...poses({walk: 8, stop, ...attacks, hit: 6, dying: defeat})],
+                big ? 128 : 64, big ? 128 : 64);
+        }
+    }
+});
+
+test("vehicle battles select Goliath missiles, Banshee rockets and a single Yamato ship", () =>
+{
+    const c = vm.createContext({
+        Qt: {point: (x, y) => ({x, y})},
+        GameEnums: {Recoloring_Matrix: 1, Recoloring_None: 0, UnitType_Air: 2},
+        BATTLEANIMATION: {loadSpotterOrCoMini() {}, getRelativePosition: (_, t) => t.dir},
+        BATTLEANIMATION_INFANTRY: {getRiverString: () => "+river"},
+        BATTLEANIMATION_LIGHT_TANK: {}, BATTLEANIMATION_K_HELI: {},
+        BATTLEANIMATION_BOMBER: {}, BATTLEANIMATION_T_HELI: {},
+    });
+    vm.runInContext(script, c);
+    for (const name of ["goliath", "banshee", "medivac", "battlecruiser"])
+    {
+        vm.runInContext(fs.readFileSync(path.join(mod, "scripts/battleanimations/battleanimation_sc_" + name + ".js"), "utf8"), c);
+        const anim = c["BATTLEANIMATION_SC_" + name.toUpperCase()];
+        const count = ["medivac", "battlecruiser"].includes(name) ? 1 : 5;
+        assert.equal(anim.getMaxUnitCount(), count);
+        const stem = "sc_art_" + name + (name === "goliath" ? "+river" : "");
+        const calls = [];
+        const load = (key, mode, n) => calls.push([key, mode, n]);
+        const sprite = {loadSpriteV2: load, loadMovingSpriteV2: load, setUnitFrameDelay() {}, loadSound() {},
+            getDyingEndHp: () => 0, loadDyingFadeOutAnimation() {}};
+        function check(method, suffix, target, weapon = 0)
+        {
+            anim["load" + method + "Animation"](sprite, {}, target, weapon);
+            assert.deepEqual(calls.splice(0), [[stem + suffix + "+mask", 1, count], [stem + suffix, 0, count]]);
+        }
+        check("Standing", "");
+        check("MoveIn", "+walk");
+        check("Stop", "+stop");
+        check("Dying", "+dying");
+        for (const dir of [-1, 0, 1])
+        {
+            const target = {dir, getUnitType: () => 1};
+            const elevation = dir < 0 ? "+down" : dir > 0 ? "+up" : "";
+            check("Fire", name === "medivac" ? "" : count === 1 ? "+fire" : "+fire" + elevation, target);
+        }
+        if (name === "goliath") check("Fire", "+missile", {getUnitType: () => 2}, 1);
+        if (name === "battlecruiser")
+        {
+            check("Fire", "+fire", {getUnitType: () => 2, dir: 1});
+            assert.equal(anim.getFireDurationMS(), 1600);
+        }
+    }
 });

@@ -1,1 +1,1 @@
-var BATTLEANIMATION_SC_GOLIATH = SC_fixedBattleArmy(BATTLEANIMATION_LIGHT_TANK, "os");
+var BATTLEANIMATION_SC_GOLIATH = SC_vehicleBattle(BATTLEANIMATION_LIGHT_TANK, "SC_GOLIATH", { walker: true, weapon: "guns", defeat: 1000 });

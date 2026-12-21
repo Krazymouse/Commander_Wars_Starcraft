@@ -215,9 +215,9 @@ test("Units apply approved stats, weapon types, and fuel refresh without restori
 
 test("Aircraft retain stock classification and use independent artwork", () =>
 {
-    const aircraft = [["Banshee", "BOMBER", "k_heli", "K_HELI", "moveair.wav"],
+    const aircraft = [["Banshee", "BOMBER", "sc_art_banshee", "K_HELI", "moveair.wav"],
         ["Phoenix", "FIGHTER", "stealthbomber", "STEALTHBOMBER", "moveair.wav"],
-        ["Battlecruiser", "DUSTER", "bomber", "BOMBER", "moveplane.wav"],
+        ["Battlecruiser", "DUSTER", "sc_art_battlecruiser", "BOMBER", "moveplane.wav"],
         ["Tempest", "STEALTHBOMBER", "battlecruiser", "STEALTHBOMBER", "moveair.wav"],
         ["Viking (Fighter)", "FIGHTER", "sc_art_viking_fighter", "FIGHTER", "moveair.wav"],
         ["Observer", "BLACK_BOMB", "black_bomb", "BLACK_BOMB", "moveair.wav"],
@@ -245,7 +245,7 @@ test("Aircraft retain stock classification and use independent artwork", () =>
         context.GameAnimationFactory = { createWalkingAnimation: () => walk };
         assert.equal(script.doWalkingAnimation({ getTargetUnit: () => ({ getUnitID: () => id }) }, {}), walk);
         const expected = [stem + "+walk+mask"];
-        if (id === "SC_VIKING_FIGHTER") expected.push(stem + "+walk");
+        if (stem.startsWith("sc_art_")) expected.push(stem + "+walk");
         assert.deepEqual(sprites, expected);
 
         const nativeAnimation = { loadFireAnimation() {} };

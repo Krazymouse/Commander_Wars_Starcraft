@@ -92,7 +92,7 @@ function fixture()
         vm.runInContext(fs.readFileSync(file, "utf8"), context, { filename: file });
     }
     load(path.join(repo, "resources/scripts/general/action.js"));
-    for (const name of ["sc_energy", "sc_zerg_status", "sc_zerg_units", "sc_stasis", "sc_unit_action", "sc_targets", "sc_arbiter_transport", "sc_fixed_damage", "sc_terrain", "sc_guardian_shield", "sc_research", "sc_research_status", "sc_weapon", "sc_cloak"])
+    for (const name of ["sc_unit_artwork", "sc_energy", "sc_zerg_status", "sc_zerg_units", "sc_stasis", "sc_unit_action", "sc_targets", "sc_arbiter_transport", "sc_fixed_damage", "sc_terrain", "sc_guardian_shield", "sc_research", "sc_research_status", "sc_weapon", "sc_cloak"])
     {
         load(path.join(mod, "scripts/general", name + ".js"));
     }
@@ -746,4 +746,71 @@ test("Ghost cloak transitions respect visibility and restore each actor independ
     effects[2].end();
     effects[1].end();
     assert.deepEqual(actions.slice(-2), [2, 1]);
+});
+
+test("visible Tactical Jump restores shield, Medivac bay restores idle and Banshee reveal uses its own art", () =>
+{
+    const {context, a, map, add, point} = fixture();
+    map.getCurrentViewPlayer = () => a;
+    const effects = [], frames = [];
+    context.GameAnimationFactory = {
+        createAnimation() {
+            const data = [];
+            let cursor = 0;
+            const effect = {
+                writeDataInt32: v => data.push(v), seekBuffer: () => { cursor = 0; },
+                readDataInt32: () => data[cursor++], addTweenWait: ms => { effect.duration = ms; },
+                setStartOfAnimationCall: (id, fn) => { effect.start = () => context[id][fn](effect, map); },
+                setEndOfAnimationCall: (id, fn) => { effect.end = () => context[id][fn](effect, map); },
+            };
+            effects.push(effect);
+            return effect;
+        },
+    };
+    function actor(id, x)
+    {
+        const unit = add(id, x, 1);
+        unit.resetSprites = () => {};
+        unit.loadSpriteV2 = name => frames.push(name);
+        unit.updateSprites = () => (context[id].loadSprites || context.SC_loadUnitArtwork)(unit);
+        return unit;
+    }
+    function expectPose(key)
+    {
+        assert.deepEqual(frames.splice(0), ["sc_art_" + key + "+mask", "sc_art_" + key]);
+    }
+    const ship = actor("SC_BATTLECRUISER", 1);
+    context.SC_BATTLECRUISER.beginJump(ship, 5, 2, map);
+    expectPose("battlecruiser+jumpout");
+    effects.shift().end();
+    assert.deepEqual(ship.position, point(5, 2));
+    expectPose("battlecruiser+jumpin");
+    effects.shift().end();
+    expectPose("battlecruiser+shield");
+    context.SC_BATTLECRUISER.startOfTurn(ship, map);
+    expectPose("battlecruiser");
+
+    const carrier = actor("SC_MEDIVAC", 2);
+    context.ACTION_LOAD = {postAnimationTargetUnit: carrier, performPostAnimation() { this.postAnimationTargetUnit = null; }};
+    context.SC_MEDIVAC.installLoadHook();
+    context.ACTION_LOAD.performPostAnimation({}, map);
+    expectPose("medivac+load");
+    effects.shift().end();
+    expectPose("medivac");
+    context.SC_MEDIVAC.showBay(carrier, map, "+unload");
+    expectPose("medivac+unload");
+    effects.shift().end();
+    expectPose("medivac");
+
+    const banshee = actor("SC_BANSHEE", 3);
+    for (const active of [true, false])
+    {
+        context.SC_setGhostCloak(banshee, active, map);
+        const effect = effects.shift();
+        assert.equal(effect.duration, 1150);
+        effect.start();
+        expectPose(active ? "banshee+cloak" : "banshee+reveal");
+        effect.end();
+        expectPose("banshee");
+    }
 });

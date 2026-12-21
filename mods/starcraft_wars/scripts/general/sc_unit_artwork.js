@@ -8,14 +8,14 @@ var SC_UNIT_ARTWORK = {
     SC_GHOST: ["sc_art_ghost", 0.5, "movewalk.wav", true, 200],
     SC_REAPER: ["sc_art_reaper", 0.5, null, true, 130],
     SC_VULTURE: ["sc_art_vulture", 0.5, "movehovercraft.wav", true, 145],
-    SC_GOLIATH: ["light_tank", 1, "movetank.wav"],
+    SC_GOLIATH: ["sc_art_goliath", 0.5, "movetank.wav", true, 200],
     SC_SIEGE_TANK_TANK: ["heavy_tank", 1, "movetank.wav"],
     SC_SIEGE_TANK_SIEGE: ["siege_cannon", 2, "movetank.wav"],
     SC_VIKING_ASSAULT: ["sc_art_viking_assault", 0.5, "movetire.wav", true, 200],
     SC_VIKING_FIGHTER: ["sc_art_viking_fighter", 0.5, "moveair.wav", true, 200],
-    SC_BANSHEE: ["k_heli", 1, "moveair.wav"],
-    SC_BATTLECRUISER: ["bomber", 1, "moveplane.wav"],
-    SC_MEDIVAC: ["t_heli", 1, "moveair.wav"],
+    SC_BANSHEE: ["sc_art_banshee", 0.5, "moveair.wav", true, 120],
+    SC_BATTLECRUISER: ["sc_art_battlecruiser", 0.5, "moveplane.wav", true, 120],
+    SC_MEDIVAC: ["sc_art_medivac", 0.5, "moveair.wav", true, 120],
     // Protoss
     SC_ZEALOT: ["infantry+bh", 1, "movewalk.wav"],
     SC_ADEPT: ["motorbike+bh", 2, "movewalk.wav"],
@@ -154,4 +154,121 @@ function SC_vikingBattle(base, stem, airborne)
         s.loadDyingFadeOutAnimation(800);
     };
     return animation;
+}
+
+// The small 64x32 cells use the engine's squad layout. A 128x104 cell
+// already contains the entire aircraft, including its weapon effects.
+function SC_vehicleBattle(base, id, options)
+{
+    var animation = SC_fixedBattleArmy(base, "os");
+    var stem = SC_UNIT_ARTWORK[id][0];
+    var count = options.large ? 1 : 5;
+    var x = options.large ? 0 : -10;
+    var y = options.large ? 40 : 5;
+    function pose(sprite, unit, key, loops)
+    {
+        var river = options.walker ? BATTLEANIMATION_INFANTRY.getRiverString(unit) : "";
+        var name = stem + river + key;
+        function layer(file, mode)
+        {
+            if (key === "+walk")
+            {
+                sprite.loadMovingSpriteV2(file, mode, count, Qt.point(x - 65, y), Qt.point(65, 0), 800, false, 1, 1);
+            }
+            else { sprite.loadSpriteV2(file, mode, count, Qt.point(x, y), loops); }
+        }
+        sprite.setUnitFrameDelay(0);
+        layer(name + "+mask", GameEnums.Recoloring_Matrix);
+        layer(name, GameEnums.Recoloring_None);
+        BATTLEANIMATION.loadSpotterOrCoMini(sprite, unit, false);
+    }
+    animation.getMaxUnitCount = function() { return count; };
+    animation.hasMoveInAnimation = animation.hasDyingAnimation = function() { return true; };
+    animation.loadStandingAnimation = function(s, u) { pose(s, u, "", -1); };
+    animation.loadStandingFiredAnimation = animation.loadStandingAnimation;
+    animation.getMoveInDurationMS = function() { return 800; };
+    animation.loadMoveInAnimation = function(s, u) { pose(s, u, "+walk", 1); };
+    animation.getStopDurationMS = function() { return options.large ? 600 : 400; };
+    animation.loadStopAnimation = function(s, u) { pose(s, u, "+stop", 1); };
+    animation.getDyingDurationMS = function() { return options.defeat; };
+    animation.loadDyingAnimation = function(s, u)
+    {
+        pose(s, u, s.getDyingEndHp() <= 0 ? "+dying" : "+hit", 1);
+        s.loadDyingFadeOutAnimation(options.defeat);
+    };
+    function attack(target, weapon)
+    {
+        if (options.walker && (weapon === 1 || (target && target.getUnitType() === GameEnums.UnitType_Air)))
+        {
+            return "missile";
+        }
+        return options.weapon;
+    }
+    animation.getFireDurationMS = function(s, u, target, weapon)
+    {
+        var key = attack(target, weapon);
+        return key === "yamato" ? 1600 : key === "guns" ? 1000 : key ? 1200 : 0;
+    };
+    animation.loadFireAnimation = function(s, u, target, weapon)
+    {
+        var key = attack(target, weapon);
+        if (!key) { pose(s, u, "", -1); return; }
+        if (key === "yamato")
+        {
+            pose(s, u, "+fire", 1);
+            s.loadSound("nestlasercharge.wav", 1, 0);
+            s.loadSound("laserFire.wav", 1, 800);
+            return;
+        }
+        if (key === "missile") { pose(s, u, "+missile", 1); }
+        else
+        {
+            var dir = BATTLEANIMATION.getRelativePosition(u, target);
+            pose(s, u, dir > 0 ? "+fire+up" : dir < 0 ? "+fire+down" : "+fire", 1);
+        }
+        if (key === "guns")
+        {
+            for (var i = 1; i < 9; i += 2) { s.loadSound("mg_weapon_fire.wav", 1, i * 100, 1, true); }
+        }
+        else { s.loadSound("missile_weapon_fire.wav", 1, 100); }
+    };
+    // Replace the inherited bomber bomb drop and stock aircraft volleys.
+    animation.loadImpactUnitOverlayAnimation = function(s) { s.loadColorOverlayForLastLoadedFrame("#969696", 300, 1, 0); };
+    animation.getImpactDurationMS = function() { return 400; };
+    animation.loadImpactAnimation = function(s, u, target, weapon)
+    {
+        var key = attack(target, weapon);
+        if (!key) { return; }
+        var hit = key === "yamato" ? "cannon_hit" : key === "guns" ? "mg_hit" : "rocket_hit";
+        s.loadSprite(hit, false, s.getMaxUnitCount(), Qt.point(0, 20), 1, 1, 0, 0, true);
+        s.loadSound(key === "guns" ? "tank_hit.wav" : "impact_explosion.wav", 1, 0);
+    };
+    return animation;
+}
+
+// Each one-shot carries its own tile so independent actions never share a callback target.
+function SC_playVehiclePose(unit, map, key, frames, callback)
+{
+    if (!map.getCurrentViewPlayer || typeof GameAnimationFactory === "undefined") { return null; }
+    var viewer = map.getCurrentViewPlayer();
+    if (!viewer || unit.isStealthed(viewer)) { return null; }
+    var effect = GameAnimationFactory.createAnimation(map, unit.getX(), unit.getY(), 100);
+    if (!effect) { return null; }
+    var id = unit.getUnitID();
+    var name = SC_UNIT_ARTWORK[id][0] + key;
+    effect.writeDataInt32(unit.getX());
+    effect.writeDataInt32(unit.getY());
+    effect.addTweenWait(frames * 100);
+    effect.setEndOfAnimationCall(id, callback);
+    unit.resetSprites();
+    unit.loadSpriteV2(name + "+mask", GameEnums.Recoloring_Matrix, true, 100);
+    unit.loadSpriteV2(name, GameEnums.Recoloring_None, true, 100);
+    return effect;
+}
+
+function SC_restoreVehiclePose(effect, map, id)
+{
+    effect.seekBuffer();
+    var unit = map.getTerrain(effect.readDataInt32(), effect.readDataInt32()).getUnit();
+    if (unit && unit.getUnitID() === id) { unit.updateSprites(false); }
 }

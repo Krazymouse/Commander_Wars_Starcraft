@@ -18,7 +18,7 @@ var ACTION_SC_TACTICAL_JUMP = SC_createUnitAction({
     {
         if (!walking)
         {
-            SC_jumpTo(unit, point.x, point.y, map);
+            SC_BATTLECRUISER.beginJump(unit, point.x, point.y, map);
             return;
         }
         walking.writeDataInt32(unit.getX());
@@ -39,6 +39,6 @@ ACTION_SC_TACTICAL_JUMP.performPostAnimation = function(animation, map)
     var unit = map.getTerrain(fromX, fromY).getUnit();
     if (unit && unit.getUnitID() === "SC_BATTLECRUISER")
     {
-        SC_jumpTo(unit, toX, toY, map);
+        SC_BATTLECRUISER.beginJump(unit, toX, toY, map);
     }
 };

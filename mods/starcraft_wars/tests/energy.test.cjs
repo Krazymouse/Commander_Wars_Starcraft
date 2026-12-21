@@ -156,7 +156,7 @@ test("Cloak upkeep follows regeneration exactly and leaves a successfully paid e
         }
         assert.equal(caster.hidden, false);
     }
-    assert.deepEqual(reveals, ["SC_GHOST"]);
+    assert.deepEqual(reveals, ["SC_GHOST", "SC_BANSHEE"]);
 });
 
 test("the native submenu preserves two target steps and rejects unaffordable or unrelated payloads", () =>

@@ -63,5 +63,35 @@
         <image file="sc_art_firebat+mask.png" cols="4" rows="1" />
         <image file="sc_art_firebat+walk.png" cols="4" rows="4" />
         <image file="sc_art_firebat+walk+mask.png" cols="4" rows="4" />
+        <image file="sc_art_goliath.png" cols="4" rows="1" />
+        <image file="sc_art_goliath+mask.png" cols="4" rows="1" />
+        <image file="sc_art_goliath+walk.png" cols="4" rows="4" />
+        <image file="sc_art_goliath+walk+mask.png" cols="4" rows="4" />
+        <image file="sc_art_banshee.png" cols="8" rows="1" />
+        <image file="sc_art_banshee+mask.png" cols="8" rows="1" />
+        <image file="sc_art_banshee+walk.png" cols="4" rows="4" />
+        <image file="sc_art_banshee+walk+mask.png" cols="4" rows="4" />
+        <image file="sc_art_banshee+cloak.png" cols="10" rows="1" />
+        <image file="sc_art_banshee+cloak+mask.png" cols="10" rows="1" />
+        <image file="sc_art_banshee+reveal.png" cols="10" rows="1" />
+        <image file="sc_art_banshee+reveal+mask.png" cols="10" rows="1" />
+        <image file="sc_art_medivac.png" cols="8" rows="1" />
+        <image file="sc_art_medivac+mask.png" cols="8" rows="1" />
+        <image file="sc_art_medivac+walk.png" cols="4" rows="4" />
+        <image file="sc_art_medivac+walk+mask.png" cols="4" rows="4" />
+        <image file="sc_art_medivac+load.png" cols="16" rows="1" />
+        <image file="sc_art_medivac+load+mask.png" cols="16" rows="1" />
+        <image file="sc_art_medivac+unload.png" cols="16" rows="1" />
+        <image file="sc_art_medivac+unload+mask.png" cols="16" rows="1" />
+        <image file="sc_art_battlecruiser.png" cols="8" rows="1" />
+        <image file="sc_art_battlecruiser+mask.png" cols="8" rows="1" />
+        <image file="sc_art_battlecruiser+walk.png" cols="4" rows="4" />
+        <image file="sc_art_battlecruiser+walk+mask.png" cols="4" rows="4" />
+        <image file="sc_art_battlecruiser+jumpout.png" cols="12" rows="1" />
+        <image file="sc_art_battlecruiser+jumpout+mask.png" cols="12" rows="1" />
+        <image file="sc_art_battlecruiser+jumpin.png" cols="12" rows="1" />
+        <image file="sc_art_battlecruiser+jumpin+mask.png" cols="12" rows="1" />
+        <image file="sc_art_battlecruiser+shield.png" cols="12" rows="1" />
+        <image file="sc_art_battlecruiser+shield+mask.png" cols="12" rows="1" />
     </atlas>
 </resources>

@@ -23,7 +23,7 @@ function SC_setGhostCloak(unit, active, map, walking)
         variables.deleteVariable(SC_GHOST_CLOAK);
     }
     SC_updateGhostVisibility(unit);
-    if (map && unit.getUnitID() === "SC_GHOST")
+    if (map && (unit.getUnitID() === "SC_GHOST" || unit.getUnitID() === "SC_BANSHEE"))
     {
         SC_GHOST.showCloak(unit, map, walking);
     }

@@ -1,4 +1,4 @@
-var WEAPON_SC_BATTLECRUISER = SC_createWeapon(qsTr("Laser Batteries"), {
+var WEAPON_SC_BATTLECRUISER = SC_createWeapon(qsTr("Yamato Cannon"), {
     SC_MARINE: 115,
     SC_FIREBAT: 105,
     SC_VULTURE: 140,
