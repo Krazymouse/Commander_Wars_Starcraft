@@ -28,6 +28,32 @@
     <image file="sc_art_marine+river+fire+up+mask.png" cols="2" rows="1" />
     <image file="sc_art_marine+river+fire+down.png" cols="2" rows="1" />
     <image file="sc_art_marine+river+fire+down+mask.png" cols="2" rows="1" />
+    <image file="sc_art_marauder.png" cols="1" rows="1" />
+    <image file="sc_art_marauder+mask.png" cols="1" rows="1" />
+    <image file="sc_art_marauder+walk.png" cols="6" rows="1" />
+    <image file="sc_art_marauder+walk+mask.png" cols="6" rows="1" />
+    <image file="sc_art_marauder+stop.png" cols="2" rows="1" />
+    <image file="sc_art_marauder+stop+mask.png" cols="2" rows="1" />
+    <image file="sc_art_marauder+dying.png" cols="1" rows="1" />
+    <image file="sc_art_marauder+dying+mask.png" cols="1" rows="1" />
+    <image file="sc_art_marauder+fire.png" cols="3" rows="1" />
+    <image file="sc_art_marauder+fire+mask.png" cols="3" rows="1" />
+    <image file="sc_art_marauder+fire+up.png" cols="3" rows="1" />
+    <image file="sc_art_marauder+fire+up+mask.png" cols="3" rows="1" />
+    <image file="sc_art_marauder+fire+down.png" cols="3" rows="1" />
+    <image file="sc_art_marauder+fire+down+mask.png" cols="3" rows="1" />
+    <image file="sc_art_marauder+river.png" cols="1" rows="1" />
+    <image file="sc_art_marauder+river+mask.png" cols="1" rows="1" />
+    <image file="sc_art_marauder+river+walk.png" cols="6" rows="1" />
+    <image file="sc_art_marauder+river+walk+mask.png" cols="6" rows="1" />
+    <image file="sc_art_marauder+river+stop.png" cols="2" rows="1" />
+    <image file="sc_art_marauder+river+stop+mask.png" cols="2" rows="1" />
+    <image file="sc_art_marauder+river+fire.png" cols="3" rows="1" />
+    <image file="sc_art_marauder+river+fire+mask.png" cols="3" rows="1" />
+    <image file="sc_art_marauder+river+fire+up.png" cols="3" rows="1" />
+    <image file="sc_art_marauder+river+fire+up+mask.png" cols="3" rows="1" />
+    <image file="sc_art_marauder+river+fire+down.png" cols="3" rows="1" />
+    <image file="sc_art_marauder+river+fire+down+mask.png" cols="3" rows="1" />
     <image file="sc_art_vulture.png" cols="4" rows="1" />
     <image file="sc_art_vulture+mask.png" cols="4" rows="1" />
     <image file="sc_art_vulture+walk.png" cols="6" rows="1" />

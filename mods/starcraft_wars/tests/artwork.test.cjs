@@ -16,8 +16,9 @@ test("all 49 unit forms load their approved map artwork layers", () =>
     const design = fs.readFileSync(path.join(repo, "docs/starcraft-wars/StarCraft_Wars_GDD_v1.1.1.md"), "utf8");
     const approved = new Map(Array.from(design.matchAll(/^\| [^|]+ \| `(SC_[A-Z_]+)` \| `([^|]+)` \|/gm),
         ([, id, stem]) => [id, stem]));
-    // The v1.1.1 table records the stock roster. Marine A ships in the mod atlas.
+    // The v1.1.1 table records the stock roster. Marine A and Marauder ship in the mod atlas.
     approved.set("SC_MARINE", "sc_art_marine");
+    approved.set("SC_MARAUDER", "sc_art_marauder");
     approved.set("SC_VULTURE", "sc_art_vulture");
     const local = fs.readFileSync(path.join(mod, "images/units/res.xml"), "utf8");
     for (const [, name] of local.matchAll(/<image file="(sc_art_[^"]+)\.png"/g)) { registered.add(name); }
@@ -43,7 +44,7 @@ test("all 49 unit forms load their approved map artwork layers", () =>
         const hasWalk = registered.has(stem + "+walk+mask");
         context.SC_loadUnitArtwork(unit, map);
         assert.ok(registered.has(stem + "+mask"), id);
-        const timing = id === "SC_VULTURE" ? [true, 145] : id === "SC_MARINE" ? [true, 200] : [];
+        const timing = id === "SC_VULTURE" ? [true, 145] : ["SC_MARINE", "SC_MARAUDER"].includes(id) ? [true, 200] : [];
         const layers = [[stem + "+mask", "matrix", ...timing]];
         if (hasOutline) { layers.push([stem, "outline", ...timing]); }
         assert.deepEqual(idle.splice(0), layers, id);
@@ -84,27 +85,28 @@ test("battle variant lookup leaves other native tables alone and restores the or
     assert.equal(context.Global.getArmyNameFromPlayerTable, original);
 });
 
-test("Marine A registers all 51 frames with matching fixed and team sheets", () =>
+function checkSheets(stem, folder, cellSize, layouts, width = cellSize)
 {
-    function checkSheets(folder, cellSize, layouts)
+    const dir = path.join(mod, "images", folder);
+    const xml = fs.readFileSync(path.join(dir, "res.xml"), "utf8");
+    for (const [pose, cols, rows] of layouts)
     {
-        const dir = path.join(mod, "images", folder);
-        const xml = fs.readFileSync(path.join(dir, "res.xml"), "utf8");
-        for (const [pose, cols, rows] of layouts)
+        for (const layer of ["", "+mask"])
         {
-            for (const layer of ["", "+mask"])
-            {
-                const file = "sc_art_marine" + pose + layer + ".png";
-                assert.ok(xml.includes(`file="${file}" cols="${cols}" rows="${rows}"`), file);
-                const png = fs.readFileSync(path.join(dir, file));
-                assert.equal(png.toString("ascii", 1, 4), "PNG", file);
-                assert.equal(png.readUInt32BE(16), cellSize * cols, file);
-                assert.equal(png.readUInt32BE(20), cellSize * rows, file);
-                assert.equal(png[25], 6, file); // RGBA
-            }
+            const file = stem + pose + layer + ".png";
+            assert.ok(xml.includes(`file="${file}" cols="${cols}" rows="${rows}"`), file);
+            const png = fs.readFileSync(path.join(dir, file));
+            assert.equal(png.toString("ascii", 1, 4), "PNG", file);
+            assert.equal(png.readUInt32BE(16), (pose.endsWith("+walk") ? cellSize : width) * cols, file);
+            assert.equal(png.readUInt32BE(20), cellSize * rows, file);
+            assert.equal(png[25], 6, file); // RGBA
         }
     }
-    checkSheets("units", 64, [["", 4, 1], ["+walk", 4, 4]]);
+}
+
+test("Marine A registers all 51 frames with matching fixed and team sheets", () =>
+{
+    checkSheets("sc_art_marine", "units", 64, [["", 4, 1], ["+walk", 4, 4]]);
     const poses = [["+dying", 1, 1]];
     for (const terrain of ["", "+river"])
     {
@@ -114,5 +116,56 @@ test("Marine A registers all 51 frames with matching fixed and team sheets", () 
             poses.push([terrain + pose, 2, 1]);
         }
     }
-    checkSheets("battleanimations", 32, poses);
+    checkSheets("sc_art_marine", "battleanimations", 32, poses);
+});
+
+test("Marauder registers all 57 frames with matching fixed and team sheets", () =>
+{
+    checkSheets("sc_art_marauder", "units", 64, [["", 4, 1], ["+walk", 4, 4]]);
+    const poses = [["+dying", 1, 1]];
+    for (const terrain of ["", "+river"])
+    {
+        poses.push([terrain, 1, 1], [terrain + "+walk", 6, 1], [terrain + "+stop", 2, 1]);
+        for (const pose of ["+fire", "+fire+up", "+fire+down"])
+        {
+            poses.push([terrain + pose, 3, 1]);
+        }
+    }
+    checkSheets("sc_art_marauder", "battleanimations", 32, poses, 33);
+});
+
+test("Marauder fire selects matching terrain and elevation on both layers", () =>
+{
+    const context = vm.createContext({
+        Qt: { point: (x, y) => ({ x, y }) },
+        GameEnums: { Recoloring_Matrix: "matrix", Recoloring_None: "fixed" },
+        BATTLEANIMATION: {
+            getRelativePosition: (unit, target) => target.height,
+            loadSpotterOrCoMini() {},
+        },
+    });
+    vm.runInContext(script, context);
+    for (const file of [
+        path.join(repo, "resources/scripts/battleanimations/BATTLEANIMATION_MECH.js"),
+        path.join(mod, "scripts/battleanimations/battleanimation_sc_marauder.js"),
+    ])
+    {
+        vm.runInContext(fs.readFileSync(file, "utf8"), context);
+    }
+    const layers = [];
+    const sprite = {
+        setUnitFrameDelay: (delay) => assert.equal(delay, 25),
+        loadSpriteV2: (name, mode) => layers.push([name, mode]),
+        loadMovingSprite() {}, loadSprite() {}, loadSound() {}, getUnitCount: () => 1,
+    };
+    for (const [id, suffix] of [["PLAINS", ""], ["RIVER", "+river"]])
+    {
+        const unit = { getTerrain: () => ({ getTerrainID: () => id }) };
+        for (const [height, angle] of [[-2, "+down"], [0, ""], [2, "+up"]])
+        {
+            context.BATTLEANIMATION_SC_MARAUDER.loadFireAnimation(sprite, unit, { height });
+            const stem = "sc_art_marauder" + suffix + "+fire" + angle;
+            assert.deepEqual(layers.splice(0), [[stem + "+mask", "matrix"], [stem, "fixed"]]);
+        }
+    }
 });
