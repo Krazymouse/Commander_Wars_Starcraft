@@ -30,7 +30,7 @@ function fixture(width = 8, height = 4)
         MISSILE_ANIMATION_BUILDER: function(x, y) { Animation.call(this, "missile", [x, y]); },
     });
     const files = [path.join(source, "resources/scripts/general/co.js"),
-        ...["general/sc_co_power", "general/sc_co_music", "general/sc_fixed_damage", "general/sc_stasis", "general/sc_research", "general/sc_research_status",
+        ...["general/sc_co_power", "general/sc_co_music", "general/sc_immortal_barrier", "general/sc_fixed_damage", "general/sc_stasis", "general/sc_research", "general/sc_research_status",
             "cos/co_sc_raynor", "cos/co_sc_artanis", "cos/co_sc_kerrigan"].map((f) => path.join(mod, f + ".js"))];
     for (const file of files)
     {

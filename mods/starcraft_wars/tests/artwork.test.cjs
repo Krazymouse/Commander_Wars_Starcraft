@@ -6,7 +6,8 @@ const vm = require("node:vm");
 
 const mod = path.resolve(__dirname, "..");
 const repo = process.env.STARCRAFT_WARS_SOURCE || path.resolve(mod, "../..");
-const script = fs.readFileSync(path.join(mod, "scripts/general/sc_unit_artwork.js"), "utf8");
+const script = ["sc_immortal_barrier", "sc_guardian_shield", "sc_unit_artwork"].map(name =>
+    fs.readFileSync(path.join(mod, "scripts/general", name + ".js"), "utf8")).join("\n");
 
 test("all 49 unit forms load their approved map artwork layers", () =>
 {
@@ -49,15 +50,16 @@ test("all 49 unit forms load their approved map artwork layers", () =>
     assert.equal(new Set(approved.values()).size, 49);
     assert.equal(fs.readdirSync(path.join(mod, "scripts/units")).filter((file) => file.endsWith(".js")).length, 49);
 
-    for (const [id, stem] of approved)
+    for (const [id, base] of approved)
     {
-        const unit = { getUnitID: () => id, loadSpriteV2: (...args) => idle.push(args) };
+        const stem = id === "SC_IMMORTAL" ? base + "+shield" : base;
+        const unit = { getUnitID: () => id, getVariables: () => ({getVariable: () => null}), loadSpriteV2: (...args) => idle.push(args) };
         const map = {};
         const hasOutline = registered.has(stem);
         const hasWalk = registered.has(stem + "+walk+mask");
         context.SC_loadUnitArtwork(unit, map);
         assert.ok(registered.has(stem + (id === "SC_FORCE_FIELD" ? "" : "+mask")), id);
-        const timing = protoss[stem.slice(7)] ? [true, protoss[stem.slice(7)]] : id === "SC_REAPER" ? [true, 130] : id === "SC_VULTURE" ? [true, 145] : ["SC_BANSHEE", "SC_MEDIVAC", "SC_BATTLECRUISER"].includes(id) ? [true, 120] : ["SC_GOLIATH", "SC_MARINE", "SC_FIREBAT", "SC_MARAUDER", "SC_MEDIC", "SC_GHOST", "SC_VIKING_ASSAULT", "SC_VIKING_FIGHTER"].includes(id) ? [true, 200] : [];
+        const timing = protoss[base.slice(7)] ? [true, protoss[base.slice(7)]] : id === "SC_REAPER" ? [true, 130] : id === "SC_VULTURE" ? [true, 145] : ["SC_BANSHEE", "SC_MEDIVAC", "SC_BATTLECRUISER"].includes(id) ? [true, 120] : ["SC_GOLIATH", "SC_MARINE", "SC_FIREBAT", "SC_MARAUDER", "SC_MEDIC", "SC_GHOST", "SC_VIKING_ASSAULT", "SC_VIKING_FIGHTER"].includes(id) ? [true, 200] : [];
         const layers = id === "SC_FORCE_FIELD" ? [] : [[stem + "+mask", "matrix", ...timing]];
         if (hasOutline) { layers.push([stem, "outline", ...timing]); }
         assert.deepEqual(idle.splice(0), layers, id);
@@ -434,7 +436,7 @@ test("vehicle battles select Goliath missiles, Banshee rockets and a single Yama
     }
 });
 
-test("Protoss map states follow the serialized Guardian Shield expiration", () =>
+test("Immortal idle and walk bubbles are independent of Guardian Shield expiration", () =>
 {
     const loads = [];
     const ctx = vm.createContext({
@@ -443,18 +445,18 @@ test("Protoss map states follow the serialized Guardian Shield expiration", () =
         SC_restoreUnitEnergy() {}
     });
     vm.runInContext(script, ctx);
-    vm.runInContext(fs.readFileSync(path.join(mod, "scripts/general/sc_guardian_shield.js"), "utf8"), ctx);
     const owner = { getPlayerID: () => 1 };
     for (const [name, variant] of [["sentry", "+guardian"], ["immortal", "+shield"]])
     {
-        const unit = {getUnitID: () => "SC_" + name.toUpperCase(), getOwner: () => owner,
-            getVariables: () => ({getVariable: () => ({readDataInt32: () => 3})}), loadSpriteV2: s => loads.push(s)};
-        for (const day of [2, 3])
+        for (const [day, spent] of [[2, false], [3, false], [2, true], [3, true]])
         {
+            const unit = {getUnitID: () => "SC_" + name.toUpperCase(), getOwner: () => owner,
+                getVariables: () => ({getVariable: key => key === ctx.SC_GUARDIAN_UNTIL ?
+                {readDataInt32: () => 3} : spent ? {readDataInt32: () => 1} : null}), loadSpriteV2: s => loads.push(s)};
             const map = {getCurrentDay: () => day, getCurrentPlayer: () => owner};
             ctx.SC_loadUnitArtwork(unit, map);
             ctx.SC_walkUnitArtwork({getTargetUnit: () => unit}, map);
-            const stem = "sc_art_" + name + (day === 2 ? variant : "");
+            const stem = "sc_art_" + name + ((name === "sentry" ? day === 2 : !spent) ? variant : "");
             assert.deepEqual(loads.splice(0), [stem + "+mask", stem, stem + "+walk+mask", stem + "+walk"]);
             checkSheets(stem, "units", 64, [["",8,1],["+walk",4,4]]);
         }

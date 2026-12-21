@@ -54,15 +54,15 @@ var SC_UNIT_ARTWORK = {
     SC_NYDUS_WORM: ["apc", 1, "movetank.wav"],
 };
 
-// The buff expiry is serialized by Guardian Shield. Resolve it on map reload too.
 function SC_mapStem(unit, map)
 {
     var id = unit.getUnitID();
     var stem = SC_UNIT_ARTWORK[id][0];
-    if ((id === "SC_SENTRY" || id === "SC_IMMORTAL") && map && unit.getVariables &&
+    if (id === "SC_IMMORTAL" && SC_hasBarrier(unit)) { return stem + "+shield"; }
+    if (id === "SC_SENTRY" && map && unit.getVariables &&
         SC_guardianDefense(unit, 0, 0, null, 0, 0, false, null, 0, map))
     {
-        stem += id === "SC_SENTRY" ? "+guardian" : "+shield";
+        stem += "+guardian";
     }
     return stem;
 }

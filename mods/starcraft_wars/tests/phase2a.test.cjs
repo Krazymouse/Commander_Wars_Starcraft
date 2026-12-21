@@ -84,7 +84,7 @@ function unitId(name)
 
 load(path.join(repo, "resources/scripts/movementtables/move_crawler.js"));
 load(path.join(repo, "resources/scripts/movementtables/move_air.js"));
-for (const file of ["general/sc_production.js", "general/sc_unit_artwork.js", "general/sc_armed_unit.js", "general/sc_weapon.js", "general/sc_terrain.js", "general/sc_energy.js",
+for (const file of ["general/sc_production.js", "general/sc_unit_artwork.js", "general/sc_immortal_barrier.js", "general/sc_armed_unit.js", "general/sc_weapon.js", "general/sc_terrain.js", "general/sc_energy.js",
     "general/sc_arbiter_transport.js", "general/sc_research.js", "general/sc_research_status.js", "general/sc_cloak.js",
     "cos/co_sc_artanis.js", "movementtables/move_sc_walker.js"])
 {

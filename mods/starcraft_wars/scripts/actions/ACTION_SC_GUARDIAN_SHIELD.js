@@ -21,7 +21,7 @@ var ACTION_SC_GUARDIAN_SHIELD = SC_createUnitAction({
                     unit.addDefensiveBonus(20, 1);
                 }
                 unit.getVariables().createVariable(SC_GUARDIAN_UNTIL).writeDataInt32(map.getCurrentDay() + 1);
-                if ((unit.getUnitID() === "SC_SENTRY" || unit.getUnitID() === "SC_IMMORTAL") && unit.updateSprites)
+                if (unit.getUnitID() === "SC_SENTRY" && unit.updateSprites)
                 {
                     unit.updateSprites(false);
                 }

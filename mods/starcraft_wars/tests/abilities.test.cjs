@@ -92,7 +92,7 @@ function fixture()
         vm.runInContext(fs.readFileSync(file, "utf8"), context, { filename: file });
     }
     load(path.join(repo, "resources/scripts/general/action.js"));
-    for (const name of ["sc_unit_artwork", "sc_energy", "sc_zerg_status", "sc_zerg_units", "sc_stasis", "sc_unit_action", "sc_targets", "sc_arbiter_transport", "sc_fixed_damage", "sc_terrain", "sc_guardian_shield", "sc_research", "sc_research_status", "sc_weapon", "sc_cloak"])
+    for (const name of ["sc_unit_artwork", "sc_energy", "sc_zerg_status", "sc_zerg_units", "sc_stasis", "sc_unit_action", "sc_targets", "sc_arbiter_transport", "sc_immortal_barrier", "sc_fixed_damage", "sc_terrain", "sc_guardian_shield", "sc_research", "sc_research_status", "sc_weapon", "sc_cloak"])
     {
         load(path.join(mod, "scripts/general", name + ".js"));
     }
@@ -813,4 +813,21 @@ test("visible Tactical Jump restores shield, Medivac bay restores idle and Bansh
         effect.end();
         expectPose("banshee");
     }
+});
+
+test("Immortal absorbs one spell hit per unit across Storm and Zerg damage", () =>
+{
+    const {context, add, b, map, point, action, ability} = fixture();
+    const caster = add("SC_HIGH_TEMPLAR", 1, 1);
+    let refreshes = 0;
+    const options = {owner: b, updateSprites() { refreshes++; }};
+    const first = add("SC_IMMORTAL", 3, 1, options);
+    const second = add("SC_IMMORTAL", 4, 1, options);
+    context.SC_zergDamage(first);
+    assert.equal(first.hp, 10);
+    assert.equal(context.SC_hasBarrier(second), true);
+    ability("PSIONIC_STORM").perform(action(caster, point(2, 1), first.position), map);
+    assert.deepEqual([first.hp, second.hp, refreshes], [8, 10, 2]);
+    context.SC_zergDamage(second);
+    assert.equal(second.hp, 9);
 });

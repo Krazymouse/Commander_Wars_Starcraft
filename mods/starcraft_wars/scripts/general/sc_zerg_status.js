@@ -53,7 +53,7 @@ function SC_zergEachTile(map, visit)
 
 function SC_zergDamage(unit)
 {
-    if (!SC_isJumpingIn(unit) && unit.getHp() > 1) { unit.setHp(Math.max(1, unit.getHp() - 1)); }
+    if (!SC_isJumpingIn(unit) && !SC_blockHit(unit) && unit.getHp() > 1) { unit.setHp(Math.max(1, unit.getHp() - 1)); }
 }
 
 function SC_isContaminated(building)
