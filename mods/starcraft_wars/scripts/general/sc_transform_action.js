@@ -34,7 +34,7 @@ function SC_createTransformAction(spec)
         {
             return;
         }
-        SC_moveForAction(unit, action, map);
+        var walking = SC_moveForAction(unit, action, map);
         var hp = unit.getHp();
         var ammo = unit.getAmmo1();
         var fuel = unit.getFuel();
@@ -44,6 +44,10 @@ function SC_createTransformAction(spec)
         unit.setFuel(fuel);
         SC_refreshZergIcons(unit, map);
         unit.setHasMoved(true);
+        if (spec.transition)
+        {
+            SC_VIKING_ASSAULT.showTransition(unit, map, walking, spec.transition);
+        }
     };
     return script;
 }

@@ -219,7 +219,7 @@ test("Aircraft retain stock classification and use independent artwork", () =>
         ["Phoenix", "FIGHTER", "stealthbomber", "STEALTHBOMBER", "moveair.wav"],
         ["Battlecruiser", "DUSTER", "bomber", "BOMBER", "moveplane.wav"],
         ["Tempest", "STEALTHBOMBER", "battlecruiser", "STEALTHBOMBER", "moveair.wav"],
-        ["Viking (Fighter)", "FIGHTER", "fighter", "FIGHTER", "moveair.wav"],
+        ["Viking (Fighter)", "FIGHTER", "sc_art_viking_fighter", "FIGHTER", "moveair.wav"],
         ["Observer", "BLACK_BOMB", "black_bomb", "BLACK_BOMB", "moveair.wav"],
         ["Arbiter", "WATERPLANE", "cruiser", "WATERPLANE", "moveair.wav"]];
     for (const [name, placeholder, stem, battle, sound] of aircraft)
@@ -244,7 +244,9 @@ test("Aircraft retain stock classification and use independent artwork", () =>
         };
         context.GameAnimationFactory = { createWalkingAnimation: () => walk };
         assert.equal(script.doWalkingAnimation({ getTargetUnit: () => ({ getUnitID: () => id }) }, {}), walk);
-        assert.deepEqual(sprites, [stem + "+walk+mask"]);
+        const expected = [stem + "+walk+mask"];
+        if (id === "SC_VIKING_FIGHTER") expected.push(stem + "+walk");
+        assert.deepEqual(sprites, expected);
 
         const nativeAnimation = { loadFireAnimation() {} };
         context["BATTLEANIMATION_" + battle] = nativeAnimation;

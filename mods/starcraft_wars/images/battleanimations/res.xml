@@ -154,5 +154,53 @@
     <image file="sc_art_ghost+river+hit+mask.png" cols="5" rows="1" />
     <image file="sc_art_ghost+river+dying.png" cols="6" rows="1" />
     <image file="sc_art_ghost+river+dying+mask.png" cols="6" rows="1" />
+    <image file="sc_art_viking_assault.png" cols="4" rows="1" />
+    <image file="sc_art_viking_assault+mask.png" cols="4" rows="1" />
+    <image file="sc_art_viking_assault+walk.png" cols="6" rows="1" />
+    <image file="sc_art_viking_assault+walk+mask.png" cols="6" rows="1" />
+    <image file="sc_art_viking_assault+stop.png" cols="4" rows="1" />
+    <image file="sc_art_viking_assault+stop+mask.png" cols="4" rows="1" />
+    <image file="sc_art_viking_assault+fire.png" cols="8" rows="1" />
+    <image file="sc_art_viking_assault+fire+mask.png" cols="8" rows="1" />
+    <image file="sc_art_viking_assault+fire+up.png" cols="8" rows="1" />
+    <image file="sc_art_viking_assault+fire+up+mask.png" cols="8" rows="1" />
+    <image file="sc_art_viking_assault+fire+down.png" cols="8" rows="1" />
+    <image file="sc_art_viking_assault+fire+down+mask.png" cols="8" rows="1" />
+    <image file="sc_art_viking_assault+hit.png" cols="5" rows="1" />
+    <image file="sc_art_viking_assault+hit+mask.png" cols="5" rows="1" />
+    <image file="sc_art_viking_assault+dying.png" cols="8" rows="1" />
+    <image file="sc_art_viking_assault+dying+mask.png" cols="8" rows="1" />
+    <image file="sc_art_viking_assault+river.png" cols="4" rows="1" />
+    <image file="sc_art_viking_assault+river+mask.png" cols="4" rows="1" />
+    <image file="sc_art_viking_assault+river+walk.png" cols="6" rows="1" />
+    <image file="sc_art_viking_assault+river+walk+mask.png" cols="6" rows="1" />
+    <image file="sc_art_viking_assault+river+stop.png" cols="4" rows="1" />
+    <image file="sc_art_viking_assault+river+stop+mask.png" cols="4" rows="1" />
+    <image file="sc_art_viking_assault+river+fire.png" cols="8" rows="1" />
+    <image file="sc_art_viking_assault+river+fire+mask.png" cols="8" rows="1" />
+    <image file="sc_art_viking_assault+river+fire+up.png" cols="8" rows="1" />
+    <image file="sc_art_viking_assault+river+fire+up+mask.png" cols="8" rows="1" />
+    <image file="sc_art_viking_assault+river+fire+down.png" cols="8" rows="1" />
+    <image file="sc_art_viking_assault+river+fire+down+mask.png" cols="8" rows="1" />
+    <image file="sc_art_viking_assault+river+hit.png" cols="5" rows="1" />
+    <image file="sc_art_viking_assault+river+hit+mask.png" cols="5" rows="1" />
+    <image file="sc_art_viking_assault+river+dying.png" cols="8" rows="1" />
+    <image file="sc_art_viking_assault+river+dying+mask.png" cols="8" rows="1" />
+    <image file="sc_art_viking_fighter.png" cols="4" rows="1" />
+    <image file="sc_art_viking_fighter+mask.png" cols="4" rows="1" />
+    <image file="sc_art_viking_fighter+walk.png" cols="6" rows="1" />
+    <image file="sc_art_viking_fighter+walk+mask.png" cols="6" rows="1" />
+    <image file="sc_art_viking_fighter+stop.png" cols="4" rows="1" />
+    <image file="sc_art_viking_fighter+stop+mask.png" cols="4" rows="1" />
+    <image file="sc_art_viking_fighter+fire.png" cols="8" rows="1" />
+    <image file="sc_art_viking_fighter+fire+mask.png" cols="8" rows="1" />
+    <image file="sc_art_viking_fighter+fire+up.png" cols="8" rows="1" />
+    <image file="sc_art_viking_fighter+fire+up+mask.png" cols="8" rows="1" />
+    <image file="sc_art_viking_fighter+fire+down.png" cols="8" rows="1" />
+    <image file="sc_art_viking_fighter+fire+down+mask.png" cols="8" rows="1" />
+    <image file="sc_art_viking_fighter+hit.png" cols="5" rows="1" />
+    <image file="sc_art_viking_fighter+hit+mask.png" cols="5" rows="1" />
+    <image file="sc_art_viking_fighter+dying.png" cols="8" rows="1" />
+    <image file="sc_art_viking_fighter+dying+mask.png" cols="8" rows="1" />
   </atlas>
 </resources>

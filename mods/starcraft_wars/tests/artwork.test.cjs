@@ -23,6 +23,8 @@ test("all 49 unit forms load their approved map artwork layers", () =>
     approved.set("SC_MEDIC", "sc_art_medic");
     approved.set("SC_REAPER", "sc_art_reaper");
     approved.set("SC_VULTURE", "sc_art_vulture");
+    approved.set("SC_VIKING_ASSAULT", "sc_art_viking_assault");
+    approved.set("SC_VIKING_FIGHTER", "sc_art_viking_fighter");
     const local = fs.readFileSync(path.join(mod, "images/units/res.xml"), "utf8");
     for (const [, name] of local.matchAll(/<image file="(sc_art_[^"]+)\.png"/g)) { registered.add(name); }
     const idle = [], walk = [], energy = [], sounds = [];
@@ -47,7 +49,7 @@ test("all 49 unit forms load their approved map artwork layers", () =>
         const hasWalk = registered.has(stem + "+walk+mask");
         context.SC_loadUnitArtwork(unit, map);
         assert.ok(registered.has(stem + "+mask"), id);
-        const timing = id === "SC_REAPER" ? [true, 130] : id === "SC_VULTURE" ? [true, 145] : ["SC_MARINE", "SC_MARAUDER", "SC_MEDIC", "SC_GHOST"].includes(id) ? [true, 200] : [];
+        const timing = id === "SC_REAPER" ? [true, 130] : id === "SC_VULTURE" ? [true, 145] : ["SC_MARINE", "SC_MARAUDER", "SC_MEDIC", "SC_GHOST", "SC_VIKING_ASSAULT", "SC_VIKING_FIGHTER"].includes(id) ? [true, 200] : [];
         const layers = [[stem + "+mask", "matrix", ...timing]];
         if (hasOutline) { layers.push([stem, "outline", ...timing]); }
         assert.deepEqual(idle.splice(0), layers, id);
@@ -280,6 +282,7 @@ function checkBattleLayers(id)
         Qt: { point: (x, y) => ({ x, y }) },
         GameEnums: { Recoloring_Matrix: "matrix", Recoloring_None: "fixed" },
         BATTLEANIMATION_ZCOUNIT_RANGER: {}, BATTLEANIMATION_SNIPER: {},
+        BATTLEANIMATION_FLAK: {}, BATTLEANIMATION_FIGHTER: {},
         BATTLEANIMATION_INFANTRY: { getRiverString: unit => unit.terrain },
         BATTLEANIMATION: { getRelativePosition: (unit, target) => target.height, loadSpotterOrCoMini() {} },
     });
@@ -297,7 +300,7 @@ function checkBattleLayers(id)
         };
         function check(pose)
         {
-            const name = "sc_art_" + id + terrain + pose;
+            const name = "sc_art_" + id + (id === "viking_fighter" ? "" : terrain) + pose;
             assert.deepEqual(calls.splice(0), [[name + "+mask", "matrix"], [name, "fixed"]]);
         }
         const unit = { terrain };
@@ -323,3 +326,19 @@ function checkBattleLayers(id)
 
 test("Reaper selects both flight, fire and damage layers on land and rivers", () => checkBattleLayers("reaper"));
 test("Ghost selects both movement, fire and damage layers on land and rivers", () => checkBattleLayers("ghost"));
+
+test("Viking registers 229 map, transformation and battle frames for both forms", () =>
+{
+    const movement = [["", 6, 1], ["+walk", 4, 4]];
+    checkSheets("sc_art_viking_assault", "units", 64, [...movement, ["+takeoff", 16, 1], ["+landing", 16, 1]]);
+    checkSheets("sc_art_viking_fighter", "units", 64, movement);
+    for (const form of ["assault", "assault+river", "fighter"])
+    {
+        checkSheets("sc_art_viking_" + form, "battleanimations", 32, [
+            ["", 4, 1], ["+walk", 6, 1], ["+stop", 4, 1], ["+hit", 5, 1], ["+dying", 8, 1],
+            ["+fire", 8, 1], ["+fire+up", 8, 1], ["+fire+down", 8, 1],
+        ], 48, 48);
+    }
+    checkBattleLayers("viking_assault");
+    checkBattleLayers("viking_fighter");
+});

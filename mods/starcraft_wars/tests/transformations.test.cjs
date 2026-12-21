@@ -27,7 +27,7 @@ function fixture(form, moving)
         getUnit: () => tile.occupant,
         getBuilding: () => ({ getOwner: () => tile.buildingOwner }),
     };
-    const map = { onMap: (x) => x >= 0, getTerrain: () => terrain, getCurrentPlayer: () => state.owner };
+    const map = { getCurrentViewPlayer: () => null, onMap: (x) => x >= 0, getTerrain: () => terrain, getCurrentPlayer: () => state.owner };
     const unit = {
         getUnitID: () => state.id,
         getOwner: () => state.owner,
@@ -52,6 +52,7 @@ function fixture(form, moving)
 
     const context = vm.createContext({
         SC_refreshZergIcons: () => {},
+        SC_createArmedUnit: () => ({}), RECON: {},
         qsTr: (name) => name,
         SC_isInStasis: () => false,
         MOVEMENTTABLE: {
@@ -72,7 +73,7 @@ function fixture(form, moving)
     const files = [
         path.join(repo, "resources/scripts/general/action.js"),
         path.join(repo, "resources/scripts/movementtables/move_tire_b.js"),
-        ...["general/sc_terrain.js", "general/sc_unit_action.js", "general/sc_transform_action.js",
+        ...["general/sc_terrain.js", "general/sc_unit_action.js", "general/sc_transform_action.js", "units/sc_viking_assault.js",
             ...forms.map(([id]) => "actions/" + id + ".js")].map((file) => path.join(mod, "scripts", file)),
     ];
     for (const file of files)
@@ -151,4 +152,48 @@ test("Eligibility rejects invalid movement, occupied tiles, wrong forms and movi
     state.id = "SC_SIEGE_TANK_SIEGE";
     assert.notEqual(origin, destination);
     assert.equal(context.ACTION_SC_UNSIEGE.canBePerformed(action, map), false);
+});
+
+test("Viking transitions queue after travel and restore the destination form", () =>
+{
+    for (const [id, from] of forms.slice(0, 2))
+    {
+        for (const moving of [false, true])
+        {
+            const { context, state, action, map, tile, destination } = fixture(from, moving);
+            const unit = action.getTargetUnit();
+            const layers = [], data = [];
+            let index, queued, restored;
+            const effect = {
+                writeDataInt32: value => data.push(value),
+                seekBuffer: () => { index = 0; },
+                readDataInt32: () => data[index++],
+                addTweenWait: ms => assert.equal(ms, 13 * 115),
+                setStartOfAnimationCall: (name, fn) => { effect.start = () => context[name][fn](effect, map); },
+                setEndOfAnimationCall: (name, fn) => { effect.end = () => context[name][fn](effect, map); },
+            };
+            context.Global[from].doWalkingAnimation = () => ({ queueAnimation: e => { queued = e; } });
+            context.GameEnums = { Recoloring_Matrix: "team", Recoloring_None: "fixed" };
+            context.GameAnimationFactory = { createAnimation(m, x, y, delay) {
+                assert.equal(m, map);
+                assert.deepEqual([x, y, delay], [destination.x, destination.y, 115]);
+                return effect;
+            } };
+            map.getCurrentViewPlayer = () => state.owner;
+            Object.assign(unit, {
+                getX: () => state.point.x, getY: () => state.point.y, isStealthed: () => false,
+                resetSprites: () => layers.push("reset"), loadSpriteV2: (...args) => layers.push(args),
+                updateSprites: () => { restored = state.id; },
+            });
+            context[id].perform(action, map);
+            assert.equal(queued, moving ? effect : undefined);
+            assert.deepEqual(layers, []);
+            tile.occupant = unit;
+            effect.start();
+            const stem = "sc_art_viking_assault+" + (id === "ACTION_SC_LAND" ? "landing" : "takeoff");
+            assert.deepEqual(layers, ["reset", [stem + "+mask", "team", true, 115], [stem, "fixed", true, 115]]);
+            effect.end();
+            assert.equal(restored, state.id);
+        }
+    }
 });

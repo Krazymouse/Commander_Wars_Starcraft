@@ -11,8 +11,8 @@ var SC_UNIT_ARTWORK = {
     SC_GOLIATH: ["light_tank", 1, "movetank.wav"],
     SC_SIEGE_TANK_TANK: ["heavy_tank", 1, "movetank.wav"],
     SC_SIEGE_TANK_SIEGE: ["siege_cannon", 2, "movetank.wav"],
-    SC_VIKING_ASSAULT: ["flak", 1, "movetire.wav"],
-    SC_VIKING_FIGHTER: ["fighter", 1, "moveair.wav"],
+    SC_VIKING_ASSAULT: ["sc_art_viking_assault", 0.5, "movetire.wav", true, 200],
+    SC_VIKING_FIGHTER: ["sc_art_viking_fighter", 0.5, "moveair.wav", true, 200],
     SC_BANSHEE: ["k_heli", 1, "moveair.wav"],
     SC_BATTLECRUISER: ["bomber", 1, "moveplane.wav"],
     SC_MEDIVAC: ["t_heli", 1, "moveair.wav"],
@@ -102,5 +102,56 @@ function SC_fixedBattleArmy(base, army)
             finally { Global.getArmyNameFromPlayerTable = nativeLookup; }
         };
     });
+    return animation;
+}
+
+// Both Viking forms use the same battle grid. Only the walker has river poses.
+function SC_vikingBattle(base, stem, airborne)
+{
+    var animation = SC_fixedBattleArmy(base, "os");
+    function layers(unit, key, load)
+    {
+        var name = stem + (airborne ? "" : BATTLEANIMATION_INFANTRY.getRiverString(unit)) + key;
+        load(name + "+mask", GameEnums.Recoloring_Matrix);
+        load(name, GameEnums.Recoloring_None);
+    }
+    function pose(sprite, unit, key, loops)
+    {
+        sprite.setUnitFrameDelay(0);
+        layers(unit, key, function(name, mode) {
+            sprite.loadSpriteV2(name, mode, 5, Qt.point(-10, 5), loops);
+        });
+        BATTLEANIMATION.loadSpotterOrCoMini(sprite, unit, false);
+    }
+    animation.loadStandingAnimation = function(s, u) { pose(s, u, "", -1); };
+    animation.loadStandingFiredAnimation = animation.loadStandingAnimation;
+    animation.hasMoveInAnimation = animation.hasDyingAnimation = function() { return true; };
+    animation.getFireDurationMS = animation.getDyingDurationMS = function() { return 800; };
+    animation.getMoveInDurationMS = function() { return 910; };
+    animation.getStopDurationMS = function() { return 400; };
+    animation.loadMoveInAnimation = function(s, u)
+    {
+        s.setUnitFrameDelay(0);
+        layers(u, "+walk", function(name, mode) {
+            s.loadMovingSpriteV2(name, mode, 5, Qt.point(-75, 5), Qt.point(65, 0), 600, false, 1, 1);
+        });
+        BATTLEANIMATION.loadSpotterOrCoMini(s, u, false);
+    };
+    animation.loadStopAnimation = function(s, u) { pose(s, u, "+stop", 1); };
+    animation.loadFireAnimation = function(s, u, target)
+    {
+        var dir = BATTLEANIMATION.getRelativePosition(u, target);
+        pose(s, u, dir > 0 ? "+fire+up" : dir < 0 ? "+fire+down" : "+fire", 1);
+        if (airborne) { s.loadSound("missile_weapon_fire.wav", 1, 100); }
+        else
+        {
+            for (var i = 1; i < 7; i++) { s.loadSound("mg_weapon_fire.wav", 1, i * 100, 1, true); }
+        }
+    };
+    animation.loadDyingAnimation = function(s, u)
+    {
+        pose(s, u, s.getDyingEndHp() <= 0 ? "+dying" : "+hit", 1);
+        s.loadDyingFadeOutAnimation(800);
+    };
     return animation;
 }
