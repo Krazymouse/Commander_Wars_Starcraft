@@ -19,5 +19,9 @@
         <image file="sc_art_marine+mask.png" cols="4" rows="1" />
         <image file="sc_art_marine+walk.png" cols="4" rows="4" />
         <image file="sc_art_marine+walk+mask.png" cols="4" rows="4" />
+        <image file="sc_art_vulture.png" cols="8" rows="1" />
+        <image file="sc_art_vulture+mask.png" cols="8" rows="1" />
+        <image file="sc_art_vulture+walk.png" cols="4" rows="4" />
+        <image file="sc_art_vulture+walk+mask.png" cols="4" rows="4" />
     </atlas>
 </resources>

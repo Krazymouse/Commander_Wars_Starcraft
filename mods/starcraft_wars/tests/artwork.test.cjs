@@ -18,6 +18,7 @@ test("all 49 unit forms load their approved map artwork layers", () =>
         ([, id, stem]) => [id, stem]));
     // The v1.1.1 table records the stock roster. Marine A ships in the mod atlas.
     approved.set("SC_MARINE", "sc_art_marine");
+    approved.set("SC_VULTURE", "sc_art_vulture");
     const local = fs.readFileSync(path.join(mod, "images/units/res.xml"), "utf8");
     for (const [, name] of local.matchAll(/<image file="(sc_art_[^"]+)\.png"/g)) { registered.add(name); }
     const idle = [], walk = [], energy = [];
@@ -42,7 +43,7 @@ test("all 49 unit forms load their approved map artwork layers", () =>
         const hasWalk = registered.has(stem + "+walk+mask");
         context.SC_loadUnitArtwork(unit, map);
         assert.ok(registered.has(stem + "+mask"), id);
-        const timing = id === "SC_MARINE" ? [true, 200] : [];
+        const timing = id === "SC_VULTURE" ? [true, 145] : id === "SC_MARINE" ? [true, 200] : [];
         const layers = [[stem + "+mask", "matrix", ...timing]];
         if (hasOutline) { layers.push([stem, "outline", ...timing]); }
         assert.deepEqual(idle.splice(0), layers, id);

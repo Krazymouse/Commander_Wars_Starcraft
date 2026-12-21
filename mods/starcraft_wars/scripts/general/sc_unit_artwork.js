@@ -7,7 +7,7 @@ var SC_UNIT_ARTWORK = {
     SC_MEDIC: ["infantry+ac", 2, "movewalk.wav"],
     SC_GHOST: ["sniper+os", 2, "movewalk.wav"],
     SC_REAPER: ["ranger", 2, "movewalk.wav"],
-    SC_VULTURE: ["motorbike+os", 2, "movehovercraft.wav"],
+    SC_VULTURE: ["sc_art_vulture", 0.5, "movehovercraft.wav", true, 145],
     SC_GOLIATH: ["light_tank", 1, "movetank.wav"],
     SC_SIEGE_TANK_TANK: ["heavy_tank", 1, "movetank.wav"],
     SC_SIEGE_TANK_SIEGE: ["siege_cannon", 2, "movetank.wav"],

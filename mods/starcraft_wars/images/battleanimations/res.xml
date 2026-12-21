@@ -28,5 +28,17 @@
     <image file="sc_art_marine+river+fire+up+mask.png" cols="2" rows="1" />
     <image file="sc_art_marine+river+fire+down.png" cols="2" rows="1" />
     <image file="sc_art_marine+river+fire+down+mask.png" cols="2" rows="1" />
+    <image file="sc_art_vulture.png" cols="4" rows="1" />
+    <image file="sc_art_vulture+mask.png" cols="4" rows="1" />
+    <image file="sc_art_vulture+walk.png" cols="6" rows="1" />
+    <image file="sc_art_vulture+walk+mask.png" cols="6" rows="1" />
+    <image file="sc_art_vulture+stop.png" cols="3" rows="1" />
+    <image file="sc_art_vulture+stop+mask.png" cols="3" rows="1" />
+    <image file="sc_art_vulture+fire.png" cols="6" rows="1" />
+    <image file="sc_art_vulture+fire+mask.png" cols="6" rows="1" />
+    <image file="sc_art_vulture+hit.png" cols="4" rows="1" />
+    <image file="sc_art_vulture+hit+mask.png" cols="4" rows="1" />
+    <image file="sc_art_vulture+dying.png" cols="3" rows="1" />
+    <image file="sc_art_vulture+dying+mask.png" cols="3" rows="1" />
   </atlas>
 </resources>
