@@ -48,4 +48,4 @@ var WEAPON_SC_SENTRY = SC_createWeapon(qsTr("Disruption Beam"), {
     SC_VIPER: 15,
     SC_NYDUS_NETWORK: 2,
     SC_NYDUS_WORM: 20
-});
+}, 10);

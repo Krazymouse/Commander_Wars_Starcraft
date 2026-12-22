@@ -64,3 +64,8 @@ WEAPON_SC_MARINE.getBaseDamage = function(unit)
     // Avoid the native table helper's fallback to the defender's damage hook.
     return typeof damage === "number" ? damage : -1;
 };
+
+WEAPON_SC_MARINE.getEnviromentDamage = function(id)
+{
+    return id === "METEOR" ? 15 : -1;
+};

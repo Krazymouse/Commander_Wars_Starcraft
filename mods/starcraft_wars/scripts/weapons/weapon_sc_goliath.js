@@ -48,4 +48,4 @@ var WEAPON_SC_GOLIATH = SC_createWeapon(qsTr("Twin Autocannons"), {
     SC_VIPER: -1,
     SC_NYDUS_NETWORK: 6,
     SC_NYDUS_WORM: 49
-});
+}, 50);

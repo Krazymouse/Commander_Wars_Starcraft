@@ -26,7 +26,7 @@ function SC_zergMorph(from, to, name, cost)
     {
         var unit = SC_actionUnit(action, map, from, true);
         if (!unit || !script.canBePerformed(action, map)) { return; }
-        SC_moveForAction(unit, action, map);
+        var walking = SC_moveForAction(unit, action, map);
         var hp = unit.getHp();
         var capture = unit.getCapturePoints();
         unit.getOwner().addFunds(-cost);
@@ -36,6 +36,12 @@ function SC_zergMorph(from, to, name, cost)
         unit.setHidden(to === "SC_LURKER_BURROWED");
         SC_refreshZergIcons(unit, map);
         unit.setHasMoved(true);
+        if (from === "SC_LURKER_BURROWED" && to === "SC_LURKER_UNBURROWED") { SC_castArtwork(unit, map, walking, "lurkerEmerge", 16, 90); }
+        if (from === "SC_LURKER_UNBURROWED" && to === "SC_LURKER_BURROWED") { SC_castArtwork(unit, map, walking, "lurkerDig", 16, 90); }
+        if (from === "SC_OVERLORD" && to === "SC_OVERSEER")
+        {
+            SC_castArtwork(unit, map, walking, "overlordCocoon", 16, 100);
+        }
     };
     return script;
 }

@@ -1,7 +1,12 @@
-function SC_createWeapon(name, damageTable)
+function SC_createWeapon(name, damageTable, meteorDamage)
 {
     var weapon = Object.create(WEAPON);
     weapon.getName = function() { return name; };
+    // Terrain damage is a separate, opt-in channel. Keep the native invalid sentinel.
+    weapon.getEnviromentDamage = function(id)
+    {
+        return id === "METEOR" && meteorDamage > 0 ? meteorDamage : -1;
+    };
     weapon.damageTable = damageTable;
     weapon.getBaseDamage = function(unit)
     {

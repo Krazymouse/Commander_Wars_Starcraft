@@ -9,3 +9,5 @@ var SC_LURKER_UNBURROWED = SC_createZergUnit({
     placeholder: ARTILLERY,
     actions: ["ACTION_SC_BURROW"]
 });
+
+SC_bindCast(SC_LURKER_UNBURROWED, "SC_LURKER_UNBURROWED", "lurkerEmerge", 16, 90);

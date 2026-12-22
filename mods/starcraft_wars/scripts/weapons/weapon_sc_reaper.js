@@ -48,4 +48,4 @@ var WEAPON_SC_REAPER = SC_createWeapon(qsTr("P-45 Scythes"), {
     SC_VIPER: -1,
     SC_NYDUS_NETWORK: 4,
     SC_NYDUS_WORM: 85
-});
+}, 20);

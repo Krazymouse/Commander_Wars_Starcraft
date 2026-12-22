@@ -48,4 +48,4 @@ var WEAPON_SC_BROODLING = SC_createWeapon(qsTr("Broodling Claws"), {
     SC_VIPER: -1,
     SC_NYDUS_NETWORK: 10,
     SC_NYDUS_WORM: 40
-});
+}, 10);

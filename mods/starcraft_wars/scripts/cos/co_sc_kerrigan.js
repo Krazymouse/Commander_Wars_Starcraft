@@ -20,7 +20,7 @@ CO_SC_KERRIGAN.loadCOMusic = function(co, map)
 };
 CO_SC_KERRIGAN.getCODescription = function()
 {
-    return qsTr("Malignant Creep: Ground units starting their turn on friendly properties gain +1 movement.");
+    return qsTr("Malignant Creep grants mobile ground units +1 movement if they start the turn on a friendly property or directly above, below, left or right of a friendly Overlord. This bonus does not stack. Units on friendly properties recover up to 3 HP for free instead of paid repairs.");
 };
 CO_SC_KERRIGAN.getAdditionalBuildingActions = SC_researchBuildingActions;
 CO_SC_KERRIGAN.getCOUnits = function(co, building)
@@ -33,14 +33,21 @@ CO_SC_KERRIGAN.getCOUnits = function(co, building)
 CO_SC_KERRIGAN.startOfTurn = function(co, map)
 {
     var own = co.getOwner();
+    if (SC_researchCommander(own, "CO_SC_KERRIGAN") !== co) { return; }
     var units = map.getUnits(own);
+    var enabled = map.getGameRules().getEnableDayToDayCoAbilities();
     for (var i = 0; i < units.size(); ++i)
     {
         var unit = units.at(i);
         var building = unit.getTerrain().getBuilding();
         var owner = building && building.getOwner();
-        SC_setZergState(unit, SC_CREEP, owner && (owner === own || own.isAlly(owner)) &&
-            SC_zergGround(unit) ? own.getPlayerID() + 1 : 0);
+        var property = owner && (owner === own || own.isAlly(owner));
+        var covered = SC_zergGround(unit) && (property || SC_nextToOverlord(unit, map));
+        SC_setZergState(unit, SC_CREEP, covered ? own.getPlayerID() + 1 : 0);
+        if (enabled && property && !SC_isContaminated(building) && unit.getHp() > 0 && unit.getHp() < 10)
+        {
+            unit.setHp(Math.min(10, unit.getHp() + 3));
+        }
     }
 };
 CO_SC_KERRIGAN.getMovementpointModifier = function(co, unit, x, y, map)

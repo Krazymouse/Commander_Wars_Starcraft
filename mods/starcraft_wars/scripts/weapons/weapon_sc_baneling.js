@@ -48,4 +48,4 @@ var WEAPON_SC_BANELING = SC_createWeapon(qsTr("Detonate"), {
     SC_VIPER: -1,
     SC_NYDUS_NETWORK: 25,
     SC_NYDUS_WORM: 95
-});
+}, 100);

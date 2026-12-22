@@ -48,4 +48,4 @@ var WEAPON_SC_LURKER_BURROWED = SC_createWeapon(qsTr("Subterranean Spines"), {
     SC_VIPER: -1,
     SC_NYDUS_NETWORK: 40,
     SC_NYDUS_WORM: 120
-});
+}, 60);

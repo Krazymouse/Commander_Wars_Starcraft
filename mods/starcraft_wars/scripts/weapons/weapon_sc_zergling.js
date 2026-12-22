@@ -48,4 +48,4 @@ var WEAPON_SC_ZERGLING = SC_createWeapon(qsTr("Claws"), {
     SC_VIPER: -1,
     SC_NYDUS_NETWORK: 7,
     SC_NYDUS_WORM: 35
-});
+}, 15);

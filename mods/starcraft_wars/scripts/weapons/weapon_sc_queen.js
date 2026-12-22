@@ -48,4 +48,4 @@ var WEAPON_SC_QUEEN = SC_createWeapon(qsTr("Queen Spines"), {
     SC_VIPER: 25,
     SC_NYDUS_NETWORK: 5,
     SC_NYDUS_WORM: 30
-});
+}, 20);

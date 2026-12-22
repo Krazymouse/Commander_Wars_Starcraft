@@ -11,3 +11,5 @@ var SC_QUEEN = SC_createZergUnit({
     energy: true,
     abilities: ["ACTION_SC_TRANSFUSION"]
 });
+
+SC_bindCast(SC_QUEEN, "SC_QUEEN", "transfusion", 16, 90);

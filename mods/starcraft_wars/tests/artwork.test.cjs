@@ -32,6 +32,9 @@ test("all 49 unit forms load their approved map artwork layers", () =>
     approved.set("SC_VIKING_ASSAULT", "sc_art_viking_assault");
     approved.set("SC_VIKING_FIGHTER", "sc_art_viking_fighter");
     const idleMs = { zergling: 150, baneling: 150, siege_tank_tank: 130, siege_tank_siege: 130, warp_prism: 110, zealot: 150, adept: 150, sentry: 140, high_templar: 150, dragoon: 150, immortal: 150,
+        roach: 150, ravager: 150, hydralisk: 150, ultralisk: 150, infestor: 150, queen: 150, broodling: 150,
+        mutalisk: 110, corruptor: 110, brood_lord: 130, viper: 130, overlord: 130, overseer: 130,
+        lurker_unburrowed: 150, lurker_burrowed: 150, nydus_network: 140, nydus_worm: 140,
         reaver: 150, archon: 120, arbiter: 120, tempest: 120, phoenix: 120, scout: 120, force_field: 160 };
     for (const key of Object.keys(idleMs)) approved.set("SC_" + key.toUpperCase(), "sc_art_" + key);
     const local = fs.readFileSync(path.join(mod, "images/units/res.xml"), "utf8");
@@ -80,7 +83,7 @@ test("all 49 unit forms load their approved map artwork layers", () =>
             assert.deepEqual(sounds, []);
         }
         sounds.length = 0;
-        assert.equal(hasWalk, !["SC_FORCE_FIELD", "SC_SIEGE_TANK_SIEGE"].includes(id));
+        assert.equal(hasWalk, !["SC_FORCE_FIELD", "SC_SIEGE_TANK_SIEGE", "SC_LURKER_BURROWED", "SC_NYDUS_NETWORK", "SC_NYDUS_WORM"].includes(id));
     }
 });
 
@@ -624,6 +627,216 @@ test("Zerg squads, single tanks and both Prism forms use the approved attack and
             sprite.hp=0;
             check("Dying","+dying");
             assert.equal(a.getDyingDurationMS(sprite), count === 1 ? 1600 : 1200);
+        }
+    }
+});
+
+test("Zerg battle poses select matching masks, terrain and formation sizes", () =>
+{
+    const air = new Set(["brood_lord", "viper", "overlord", "overseer", "mutalisk", "corruptor"]);
+    const defenders = new Set(["brood_lord", "viper", "overlord", "overseer", "infestor"]);
+    const squads = new Set(["roach", "hydralisk", "ravager", "broodling", "mutalisk", "corruptor"]);
+    const ctx = vm.createContext({
+        Qt: {point: (x,y) => ({x,y})}, GameEnums: {Recoloring_Matrix: 1, Recoloring_None: 0},
+        BATTLEANIMATION: {getRelativePosition: (_, dir) => dir, loadSpotterOrCoMini() {}},
+        BATTLEANIMATION_INFANTRY: {getRiverString: unit => unit.river},
+    });
+    for (const base of ["MOTORBIKE","MECH","ROCKETTHROWER","FLAK","MEGATANK","ZCOUNIT_LOGIC_TRUCK",
+        "DUSTER","FIGHTER","BOMBER","STEALTHBOMBER","TRANSPORTPLANE","ZCOUNIT_KIROV"])
+    {
+        ctx["BATTLEANIMATION_" + base] = {};
+    }
+    vm.runInContext(script, ctx);
+    const dir = path.join(mod, "images/battleanimations");
+    const xml = fs.readFileSync(path.join(dir, "res.xml"), "utf8");
+    const calls = [];
+    const draw = (file, mode, count) => calls.push([file, mode, count]);
+    const sprite = {setUnitFrameDelay() {}, loadSound() {}, loadMovingSpriteV2: draw, loadSpriteV2: draw,
+        getUnitCount: (n, hp) => Math.ceil(n * hp / 10), getDyingStartHp: () => 10, getDyingEndHp: () => sprite.hp};
+    for (const name of [...squads, ...defenders, "queen", "ultralisk"])
+    {
+        const id = "SC_" + name.toUpperCase(), count = squads.has(name) ? 5 : 1;
+        vm.runInContext(fs.readFileSync(path.join(mod, "scripts/battleanimations/battleanimation_sc_" + name + ".js"), "utf8"), ctx);
+        const a = ctx["BATTLEANIMATION_" + id];
+        assert.equal(a.getMaxUnitCount(), count, name);
+        assert.equal(a.getFireDurationMS(), defenders.has(name) ? 0 : 1530, name);
+        for (const river of air.has(name) ? [""] : ["", "+river"])
+        {
+            const unit = {getUnitID: () => id, river};
+            function check(method, pose, angle)
+            {
+                const key = ctx.SC_UNIT_ARTWORK[id][0] + river + pose;
+                a["load" + method + "Animation"](sprite, unit, angle);
+                assert.deepEqual(calls.splice(0), [[key + "+mask", 1, count], [key, 0, count]], key);
+                for (const file of [key + ".png", key + "+mask.png"])
+                {
+                    assert.ok(xml.includes('file="' + file + '"') && fs.existsSync(path.join(dir, file)), file);
+                }
+            }
+            check("Standing", "");
+            check("MoveIn", "+walk");
+            check("Stop", "+stop");
+            if (!defenders.has(name))
+            {
+                check("Fire", "+fire+up", 1);
+                check("Fire", "+fire", 0);
+                check("Fire", "+fire+down", -1);
+            }
+            check("StandingFired", "");
+            sprite.hp = 9;
+            check("Dying", "+hit");
+            sprite.hp = 0;
+            check("Dying", "+dying");
+        }
+    }
+});
+
+test("a successful Nydus spawn animates both endpoints independently and returns to idle", () =>
+{
+    const effects = [], layers = [], restored = [];
+    const ids = ["SC_NYDUS_NETWORK", "SC_NYDUS_WORM"];
+    const units = ids.map((id, x) => ({
+        getUnitID: () => id, getOwner: () => 1, getX: () => x, getY: () => 0,
+        isStealthed: () => false, resetSprites() {}, loadSpriteV2: (name, mode, loop, ms) => layers.push([name, ms]),
+        updateSprites: () => restored.push(id)
+    }));
+    const ctx = vm.createContext({qsTr: s => s, NEOTANK: {}, PIPERUNNER: {}, SC_NYDUS_IDS: ids,
+        SC_createZergUnit: spec => spec, SC_createUnitAction: spec => spec,
+        GameEnums: {Recoloring_Matrix: 1, Recoloring_None: 0},
+        GameAnimationFactory: {createAnimation() {
+            const data = [];
+            const effect = {writeDataInt32: n => data.push(n), readDataInt32: () => data.shift(), seekBuffer() {},
+                addTweenWait(ms) { this.ms = ms; }, setEndOfAnimationCall(id, cb) { this.finish = () => ctx[id][cb](effect, map); }};
+            effects.push(effect);
+            return effect;
+        }}});
+    const map = {getCurrentViewPlayer: () => 1, spawnUnit: () => null, getTerrain: x => ({getUnit: () => units[x]})};
+    vm.runInContext(script, ctx);
+    for (const file of ["units/sc_nydus_network", "units/sc_nydus_worm", "actions/ACTION_SC_SPAWN_NYDUS_WORM", "general/sc_nydus_travel"])
+    {
+        vm.runInContext(fs.readFileSync(path.join(mod, "scripts", file + ".js"), "utf8"), ctx);
+    }
+    function check(keys, delays, durations)
+    {
+        const names = keys.map((k,i) => ctx.SC_UNIT_ARTWORK[ids[i]][0] + k);
+        assert.deepEqual(layers.splice(0), names.flatMap((n,i) => [[n + "+mask",delays[i]], [n,delays[i]]]));
+        assert.deepEqual(effects.map(e => e.ms), durations);
+        effects.splice(0).reverse().forEach(e => e.finish());
+        assert.deepEqual(restored.splice(0), [...ids].reverse());
+    }
+    const spawn = () => ctx.ACTION_SC_SPAWN_NYDUS_WORM.apply(units[0], null, {x:1,y:0}, map);
+    assert.equal(spawn(), false);
+    assert.equal(effects.length, 0);
+    map.spawnUnit = () => units[1];
+    assert.equal(spawn(), true);
+    check(["+spawn", "+entrance"], [90,80], [1440,2560]);
+    ctx.SC_nydusTravelArtwork(units[0], units[1], map);
+    check(["+travel", "+travel"], [90,90], [1080,1080]);
+});
+
+test("Zerg support animations follow movement, restore idle and respect cargo changes", () =>
+{
+    const effects = [], layers = [];
+    const unit = {getUnitID: () => unit.id, getX: () => 4, getY: () => 6, getLoadedUnitCount: () => unit.cargo,
+        isStealthed: () => false, resetSprites() {}, loadSpriteV2: (name, mode, loop, ms) => layers.push([name,ms]),
+        updateSprites: () => layers.push("idle"), cargo: 0};
+    const map = {getCurrentViewPlayer: () => 1, getTerrain: (x,y) => ({getUnit: () => x === 4 && y === 6 ? unit : null})};
+    function animation()
+    {
+        const data = [];
+        return {writeDataInt32: n => data.push(n), readDataInt32: () => data.shift(), seekBuffer() {},
+            addTweenWait(ms) { this.ms = ms; },
+            setEndOfAnimationCall(id, cb) { this.finish = () => ctx[id][cb](this, map); }};
+    }
+    const ctx = vm.createContext({
+        GameEnums: {Recoloring_Matrix: 1, Recoloring_None: 0},
+        GameAnimationFactory: {createAnimation() { const e = animation(); effects.push(e); return e; }},
+        qsTr: s => s, SC_createZergUnit: () => ({init() {}}), FLAK: {}, BOMBER: {}, DUSTER: {}, TRANSPORTPLANE: {}, STEALTHBOMBER: {},
+        ACTION_LOAD: {postAnimationTargetUnit: unit, performPostAnimation() {unit.cargo = 1;}},
+        ACTION_UNLOAD: {postAnimationUnit: unit, performPostAnimation() {unit.cargo = 0;}}
+    });
+    vm.runInContext(script, ctx);
+    for (const name of ["queen", "overlord", "overseer", "viper", "brood_lord"])
+    {
+        vm.runInContext(fs.readFileSync(path.join(mod, "scripts/units/sc_" + name + ".js"), "utf8"), ctx);
+    }
+    function verify(key, duration, ms)
+    {
+        const stem = "sc_art_" + key;
+        assert.equal(effects.length, 1);
+        const effect = effects.shift();
+        assert.equal(effect.ms, duration);
+        effect.finish();
+        assert.deepEqual(layers.splice(0), [[stem + "+mask",ms],[stem,ms],"idle"]);
+    }
+    for (const [name, key, frames, ms] of [["queen","transfusion",16,90], ["brood_lord","spawn",12,90],
+        ["viper","cloud",12,90], ["overseer","contaminate",16,100], ["overseer","overlordCocoon",16,100]])
+    {
+        unit.id = "SC_" + name.toUpperCase();
+        const walk = animation();
+        ctx.SC_castArtwork(unit, map, walk, key, frames, ms);
+        assert.equal(effects.length, 0);
+        walk.finish();
+        verify(key === "overlordCocoon" ? "overlord+morph" : name + "+" + key, frames * ms, ms);
+    }
+    unit.id = "SC_OVERLORD";
+    ctx.SC_OVERLORD.init(unit);
+    ctx.SC_OVERLORD.init(unit);
+    ctx.ACTION_LOAD.performPostAnimation(null, map);
+    verify("overlord+load", 1600, 100);
+    ctx.ACTION_LOAD.performPostAnimation(null, map);
+    assert.equal(effects.length, 0);
+    ctx.ACTION_UNLOAD.performPostAnimation(null, map);
+    verify("overlord+unload", 1600, 100);
+});
+
+test("both Lurkers have complete paired atlases and one stationary attacker on land and river", () =>
+{
+    for (const mobile of [true, false])
+    {
+        const id = "sc_lurker_" + (mobile ? "unburrowed" : "burrowed");
+        const stem = id.replace("sc_", "sc_art_");
+        const atlas = (folder, suffix, cols, rows, w, h) =>
+        {
+            const base = path.join(mod, "images", folder);
+            const xml = fs.readFileSync(path.join(base, "res.xml"), "utf8");
+            for (const layer of ["", "+mask"])
+            {
+                const name = stem + suffix + layer + ".png";
+                const entry = 'file="' + name + '" cols="' + cols + '" rows="' + rows + '"';
+                assert.equal(xml.split(entry).length, 2, name);
+                const image = fs.readFileSync(path.join(base, name));
+                assert.equal(image.readUInt32BE(16), w * cols);
+                assert.equal(image.readUInt32BE(20), h * rows);
+            }
+        };
+        atlas("units", "", 8, 1, 64, 64);
+        atlas("units", mobile ? "+walk" : "+fire", mobile ? 4 : 14, mobile ? 4 : 1, 64, 64);
+        atlas("units", mobile ? "+burrow" : "+unburrow", 16, 1, 64, 64);
+        const ctx = vm.createContext({
+            BATTLEANIMATION_INFANTRY: { getRiverString: u => u.terrain },
+            BATTLEANIMATION_ANTITANKCANNON: {}, BATTLEANIMATION_ARTILLERY: {},
+            GameEnums: { Recoloring_None: 0, Recoloring_Matrix: 1 },
+            BATTLEANIMATION: { loadSpotterOrCoMini() {} }, Qt: { point: (x, y) => [x, y] },
+        });
+        vm.runInContext(script, ctx);
+        vm.runInContext(fs.readFileSync(path.join(mod, "scripts/battleanimations/battleanimation_" + id + ".js"), "utf8"), ctx);
+        const battle = ctx["BATTLEANIMATION_" + id.toUpperCase()];
+        assert.equal(battle.getMaxUnitCount(), 1);
+        assert.equal(battle.hasMoveInAnimation(), mobile);
+        assert.equal(battle.getFireDurationMS(), mobile ? 0 : 1120);
+        for (const terrain of ["", "+river"])
+        {
+            const poses = [["", 8], ["+hit", 6], ["+dying", 12]];
+            poses.push(...(mobile ? [["+walk", 8], ["+stop", 4]] : [["+fire", 14]]));
+            for (const [name, count] of poses) atlas("battleanimations", terrain + name, count, 1, 120, 104);
+            const calls = [];
+            const sprite = { setUnitFrameDelay() {}, loadSpriteV2: (...args) => calls.push(args) };
+            battle.loadFireAnimation(sprite, { terrain }, null);
+            battle.loadImpactAnimation(sprite);
+            if (mobile) { assert.equal(calls.length, 0); continue; }
+            assert.deepEqual(calls.map(c => c[0]), [stem + terrain + "+fire+mask", stem + terrain + "+fire"]);
+            assert.ok(calls.every(c => c[2] === 1 && c[3][0] === 3 && c[3][1] === 5 && c.at(-1) === 80));
         }
     }
 });

@@ -10,3 +10,7 @@ var SC_OVERSEER = SC_createZergUnit({
     energy: true,
     abilities: ["ACTION_SC_CONTAMINATE"]
 });
+
+SC_bindCast(SC_OVERSEER, "SC_OVERSEER", "overlordCocoon", 16, 100);
+
+SC_bindCast(SC_OVERSEER, "SC_OVERSEER", "contaminate", 16, 100);

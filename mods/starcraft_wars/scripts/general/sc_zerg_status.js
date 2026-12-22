@@ -62,6 +62,19 @@ function SC_isContaminated(building)
         SC_zergState(building, SC_CONTAMINATE) === building.getOwner().getPlayerID() + 1;
 }
 
+// Evaluate the four neighbours once, at the same time as property creep.
+function SC_nextToOverlord(unit, map)
+{
+    var x = unit.getX(), y = unit.getY();
+    function generator(tx, ty)
+    {
+        if (!map.onMap(tx, ty)) { return false; }
+        var other = map.getTerrain(tx, ty).getUnit();
+        return other && other.getUnitID() === "SC_OVERLORD" && SC_isFriendly(unit, other);
+    }
+    return generator(x - 1, y) || generator(x + 1, y) || generator(x, y - 1) || generator(x, y + 1);
+}
+
 function SC_fungalCap(unit)
 {
     // Native movement is capped by available fuel, independent of additive movement modifiers.
@@ -245,6 +258,25 @@ function SC_installZergHooks()
         if (sacrifice) { attacker.killUnit(); }
     };
 
+    // Terrain combat has its own completion callback, separate from unit casualties.
+    var finishTerrain = ACTION_FIRE.performPostBuildingAnimation;
+    ACTION_FIRE.performPostBuildingAnimation = function(animation, map)
+    {
+        var terrain = ACTION_FIRE.postBuildingAnimationTerrain;
+        var action = ACTION_FIRE.postAnimationAction;
+        var attacker = null;
+        if (terrain && terrain.getID() === "METEOR" && action)
+        {
+            var pos = action.getActionTarget();
+            attacker = map.getTerrain(pos.x, pos.y).getUnit();
+        }
+        finishTerrain.call(this, animation, map);
+        if (attacker && attacker.getUnitID() === "SC_BANELING" && attacker.getHp() > 0)
+        {
+            attacker.killUnit();
+        }
+    };
+
     function mayFire(action)
     {
         var unit = action.getTargetUnit();
@@ -267,6 +299,20 @@ function SC_installZergHooks()
         {
             SC_setZergState(building, SC_CONTAMINATE, 0);
         }
+    };
+    // Keep native property type/owner checks and refill amounts. Even a zero-HP
+    // UNIT.repairUnit call rounds fractional HP, so bypass it for Malignant Creep.
+    var repair = BUILDING.repairUnit;
+    BUILDING.repairUnit = function(unit, x, y, map, health, fuel, ammo1, ammo2)
+    {
+        if (map.getGameRules().getEnableDayToDayCoAbilities() &&
+            SC_researchCommander(unit.getOwner(), "CO_SC_KERRIGAN"))
+        {
+            var rule = map.getGameRules().getGameRule("GAMERULE_REFILL_MATERIAL");
+            unit.refill(rule == null, fuel, ammo1, ammo2);
+            return;
+        }
+        return repair.apply(this, arguments);
     };
     var replenish = BUILDING.replenishUnit;
     BUILDING.replenishUnit = function(building, map, health, fuel, ammo1, ammo2, always)

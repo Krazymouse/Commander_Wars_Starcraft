@@ -13,3 +13,5 @@ var SC_LURKER_BURROWED = SC_createZergUnit({
     hidden: true,
     actions: ["ACTION_SC_UNBURROW"]
 });
+
+SC_bindCast(SC_LURKER_BURROWED, "SC_LURKER_BURROWED", "lurkerDig", 16, 90);

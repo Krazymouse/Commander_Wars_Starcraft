@@ -1,5 +1,9 @@
 # StarCraft Wars development status
 
+## v1.1.18 Zerg artwork, Meteors and Malignant Creep
+
+Both Lurker forms and the other approved Zerg animations are included. See the [design update](StarCraft_Wars_GDD_v1.1.18.md), [balance table](BALANCE_v1.1.18.md) and [release notes and test results](RELEASE_NOTES_v1.1.18.md). All 110 automated tests and the official Linux single-player gameplay scenario passed. The [unit damage matrix](StarCraft_Wars_Damage_Matrix_v1.1.17.csv) is unchanged.
+
 ## v1.1.17 Reaper balance
 
 Reaper base damage against Marauders is reduced from 45% to 30%. The [current damage matrix](StarCraft_Wars_Damage_Matrix_v1.1.17.csv) changes exactly one entry; all art and other gameplay remains unchanged. See the [release notes](RELEASE_NOTES_v1.1.17.md). 71 script tests passed, including all 2,401 damage values. Asset-dependent checks and the native client were not run.

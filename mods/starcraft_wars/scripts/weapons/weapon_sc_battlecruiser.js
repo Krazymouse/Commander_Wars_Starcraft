@@ -48,4 +48,4 @@ var WEAPON_SC_BATTLECRUISER = SC_createWeapon(qsTr("Yamato Cannon"), {
     SC_VIPER: 115,
     SC_NYDUS_NETWORK: 50,
     SC_NYDUS_WORM: 140
-});
+}, 90);

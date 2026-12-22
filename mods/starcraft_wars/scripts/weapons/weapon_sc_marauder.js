@@ -48,4 +48,4 @@ var WEAPON_SC_MARAUDER = SC_createWeapon(qsTr("Punisher Grenades"), {
     SC_VIPER: -1,
     SC_NYDUS_NETWORK: 40,
     SC_NYDUS_WORM: 85
-});
+}, 60);

@@ -48,4 +48,4 @@ var WEAPON_SC_GHOST = SC_createWeapon(qsTr("C-10 Canister Rifle"), {
     SC_VIPER: 45,
     SC_NYDUS_NETWORK: 35,
     SC_NYDUS_WORM: 125
-});
+}, 15);

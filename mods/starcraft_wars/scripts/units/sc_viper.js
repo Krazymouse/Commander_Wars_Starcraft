@@ -10,3 +10,5 @@ var SC_VIPER = SC_createZergUnit({
     energy: true,
     abilities: ["ACTION_SC_ABDUCT", "ACTION_SC_BLINDING_CLOUD"]
 });
+
+SC_bindCast(SC_VIPER, "SC_VIPER", "cloud", 12, 90);

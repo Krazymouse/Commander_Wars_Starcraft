@@ -9,3 +9,6 @@ var SC_NYDUS_WORM = SC_createZergUnit({
     placeholder: PIPERUNNER,
     abilities: ["ACTION_SC_NYDUS_UNLOAD"]
 });
+
+SC_bindCast(SC_NYDUS_WORM, "SC_NYDUS_WORM", "entrance", 32, 80);
+SC_bindCast(SC_NYDUS_WORM, "SC_NYDUS_WORM", "travel", 12, 90);

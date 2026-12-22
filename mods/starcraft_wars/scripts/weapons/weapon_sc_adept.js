@@ -48,4 +48,4 @@ var WEAPON_SC_ADEPT = SC_createWeapon(qsTr("Psionic Glaive"), {
     SC_VIPER: -1,
     SC_NYDUS_NETWORK: 4,
     SC_NYDUS_WORM: 70
-});
+}, 25);

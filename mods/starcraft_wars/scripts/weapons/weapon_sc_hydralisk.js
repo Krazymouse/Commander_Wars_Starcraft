@@ -48,4 +48,4 @@ var WEAPON_SC_HYDRALISK = SC_createWeapon(qsTr("Needle Spines"), {
     SC_VIPER: 100,
     SC_NYDUS_NETWORK: 20,
     SC_NYDUS_WORM: 80
-});
+}, 30);

@@ -8,6 +8,9 @@ var ACTION_SC_SPAWN_NYDUS_WORM = SC_createUnitAction({
     },
     apply: function(caster, target, point, map)
     {
-        return !!map.spawnUnit(point.x, point.y, "SC_NYDUS_WORM", caster.getOwner(), 0, true);
+        var created = map.spawnUnit(point.x, point.y, "SC_NYDUS_WORM", caster.getOwner(), 0, true);
+        if (created) { SC_castArtwork(caster, map, null, "spawn", 16, 90); }
+        if (created) { SC_castArtwork(created, map, null, "entrance", 32, 80); }
+        return !!created;
     }
 });

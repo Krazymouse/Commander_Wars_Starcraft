@@ -35,23 +35,23 @@ var SC_UNIT_ARTWORK = {
     // Zerg
     SC_ZERGLING: ["sc_art_zergling", 0.5, "movewalk.wav", true, 150],
     SC_BANELING: ["sc_art_baneling", 0.5, "moveboots.wav", true, 150],
-    SC_ROACH: ["motorbike+gs", 2, "movetank.wav", true],
-    SC_RAVAGER: ["rocketthrower", 1, "movetank.wav"],
-    SC_QUEEN: ["black_boat", 1, "movetank.wav"],
-    SC_HYDRALISK: ["mech+gs", 2, "moveboots.wav", true],
-    SC_LURKER_UNBURROWED: ["iron_shield_generator", 2, "movetank.wav"],
-    SC_LURKER_BURROWED: ["missile_sub", 2, "movetank.wav"],
-    SC_INFESTOR: ["logi_truck", 2, "movetank.wav"],
-    SC_ULTRALISK: ["megatank", 1, "movetank.wav"],
-    SC_OVERLORD: ["zeppelin", 2, "moveair.wav"],
-    SC_OVERSEER: ["transportplane", 2, "moveair.wav"],
-    SC_MUTALISK: ["duster", 1.5, "moveair.wav"],
-    SC_CORRUPTOR: ["hoverflak", 2, "moveair.wav"],
-    SC_BROOD_LORD: ["aircraftcarrier", 1, "moveair.wav"],
-    SC_BROODLING: ["sniper+gs", 2, "movetank.wav", true],
-    SC_VIPER: ["destroyer", 1, "moveair.wav"],
-    SC_NYDUS_NETWORK: ["intel_truck", 2, "movetank.wav"],
-    SC_NYDUS_WORM: ["apc", 1, "movetank.wav"],
+    SC_ROACH: ["sc_art_roach", 0.5, "movetank.wav", true, 150],
+    SC_RAVAGER: ["sc_art_ravager", 0.5, "movetank.wav", true, 150],
+    SC_QUEEN: ["sc_art_queen", 0.5, "movetank.wav", true, 150],
+    SC_HYDRALISK: ["sc_art_hydralisk", 0.5, "moveboots.wav", true, 150],
+    SC_LURKER_UNBURROWED: ["sc_art_lurker_unburrowed", 0.5, "movetank.wav", true, 150],
+    SC_LURKER_BURROWED: ["sc_art_lurker_burrowed", 0, null, true, 150],
+    SC_INFESTOR: ["sc_art_infestor", 0.5, "movetank.wav", true, 150],
+    SC_ULTRALISK: ["sc_art_ultralisk", 0.5, "movetank.wav", true, 150],
+    SC_OVERLORD: ["sc_art_overlord", 0.5, "moveair.wav", true, 130],
+    SC_OVERSEER: ["sc_art_overseer", 0.5, "moveair.wav", true, 130],
+    SC_MUTALISK: ["sc_art_mutalisk", 0.5, "moveair.wav", true, 110],
+    SC_CORRUPTOR: ["sc_art_corruptor", 0.5, "moveair.wav", true, 110],
+    SC_BROOD_LORD: ["sc_art_brood_lord", 0.5, "moveair.wav", true, 130],
+    SC_BROODLING: ["sc_art_broodling", 0.5, "movewalk.wav", true, 150],
+    SC_VIPER: ["sc_art_viper", 0.5, "moveair.wav", true, 130],
+    SC_NYDUS_NETWORK: ["sc_art_nydus_network", 0, null, true, 140],
+    SC_NYDUS_WORM: ["sc_art_nydus_worm", 0, null, true, 140],
 };
 
 function SC_mapStem(unit, map)
@@ -274,6 +274,9 @@ function SC_playVehiclePose(unit, map, key, frames, callback, ms)
     // Gameplay has already switched forms. Transition sheets belong to the starting form.
     var source = key === "+siege" ? "SC_SIEGE_TANK_TANK" : key === "+unsiege" ? "SC_SIEGE_TANK_SIEGE" : id;
     if (id === "SC_WARP_PRISM" && key === "+retract") { key = "+phase+retract"; }
+    if (id === "SC_OVERSEER" && key === "+overlordCocoon") { source = "SC_OVERLORD"; key = "+morph"; }
+    if (id === "SC_LURKER_BURROWED" && key === "+lurkerDig") { source = "SC_LURKER_UNBURROWED"; key = "+burrow"; }
+    if (id === "SC_LURKER_UNBURROWED" && key === "+lurkerEmerge") { source = "SC_LURKER_BURROWED"; key = "+unburrow"; }
     var name = SC_UNIT_ARTWORK[source][0] + key;
     effect.writeDataInt32(unit.getX());
     effect.writeDataInt32(unit.getY());

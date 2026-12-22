@@ -48,4 +48,4 @@ var WEAPON_SC_REAVER = SC_createWeapon(qsTr("Scarab"), {
     SC_VIPER: -1,
     SC_NYDUS_NETWORK: 45,
     SC_NYDUS_WORM: 150
-});
+}, 100);

@@ -48,4 +48,4 @@ var WEAPON_SC_IMMORTAL = SC_createWeapon(qsTr("Phase Disruptors"), {
     SC_VIPER: -1,
     SC_NYDUS_NETWORK: 110,
     SC_NYDUS_WORM: 120
-});
+}, 100);

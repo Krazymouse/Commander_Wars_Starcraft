@@ -48,4 +48,4 @@ var WEAPON_SC_MUTALISK = SC_createWeapon(qsTr("Glaive Wurm"), {
     SC_VIPER: 65,
     SC_NYDUS_NETWORK: 8,
     SC_NYDUS_WORM: 65
-});
+}, 25);

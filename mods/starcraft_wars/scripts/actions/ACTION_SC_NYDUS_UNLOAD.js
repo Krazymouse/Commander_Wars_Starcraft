@@ -22,5 +22,6 @@ var ACTION_SC_NYDUS_UNLOAD = SC_createUnitAction({
         caster.unloadUnit(cargo, landing);
         SC_restoreUnitEnergy(cargo);
         cargo.setHasMoved(true);
+        SC_nydusTravelArtwork(caster, target, map);
     }
 });

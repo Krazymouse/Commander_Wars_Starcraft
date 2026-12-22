@@ -48,4 +48,4 @@ var WEAPON_SC_ULTRALISK = SC_createWeapon(qsTr("Kaiser Blades"), {
     SC_VIPER: -1,
     SC_NYDUS_NETWORK: 65,
     SC_NYDUS_WORM: 160
-});
+}, 100);

@@ -48,4 +48,4 @@ var WEAPON_SC_BANSHEE = SC_createWeapon(qsTr("Backlash Rockets"), {
     SC_VIPER: -1,
     SC_NYDUS_NETWORK: 35,
     SC_NYDUS_WORM: 95
-});
+}, 60);

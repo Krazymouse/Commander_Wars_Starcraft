@@ -48,4 +48,4 @@ var WEAPON_SC_ARCHON = SC_createWeapon(qsTr("Psionic Shockwave"), {
     SC_VIPER: 70,
     SC_NYDUS_NETWORK: 30,
     SC_NYDUS_WORM: 100
-});
+}, 65);

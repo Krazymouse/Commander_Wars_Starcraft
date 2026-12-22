@@ -49,4 +49,4 @@ var WEAPON_SC_VULTURE = SC_createWeapon(qsTr("Grenade Launcher"), {
     SC_VIPER: -1,
     SC_NYDUS_NETWORK: 4,
     SC_NYDUS_WORM: 85
-});
+}, 30);

@@ -9,3 +9,5 @@ var SC_BROOD_LORD = SC_createZergUnit({
     placeholder: BOMBER,
     abilities: ["ACTION_SC_SPAWN_BROODLING"]
 });
+
+SC_bindCast(SC_BROOD_LORD, "SC_BROOD_LORD", "spawn", 12, 90);

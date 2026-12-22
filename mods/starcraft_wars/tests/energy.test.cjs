@@ -36,6 +36,7 @@ function fixture()
     const load = (file) => vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context);
     load("general/sc_energy.js");
     load("general/sc_unit_action.js");
+    load("general/sc_unit_artwork.js");
     load("general/sc_cloak.js");
     for (const id of [...Object.keys(abilityCosts), "ABILITIES"])
     {

@@ -48,4 +48,4 @@ var WEAPON_SC_TEMPEST = SC_createWeapon(qsTr("Resonance Coil"), {
     SC_VIPER: 130,
     SC_NYDUS_NETWORK: 70,
     SC_NYDUS_WORM: 150
-});
+}, 100);

@@ -48,4 +48,4 @@ var WEAPON_SC_RAVAGER = SC_createWeapon(qsTr("Corrosive Bile"), {
     SC_VIPER: -1,
     SC_NYDUS_NETWORK: 25,
     SC_NYDUS_WORM: 55
-});
+}, 65);

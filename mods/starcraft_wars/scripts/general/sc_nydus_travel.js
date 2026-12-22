@@ -66,7 +66,19 @@ function SC_installNydusLoadHook()
             travel.entrance.unloadUnit(travel.cargo, travel.tile);
             SC_restoreUnitEnergy(travel.cargo);
             travel.cargo.setHasMoved(true);
+            SC_nydusTravelArtwork(travel.entrance, map.getTerrain(travel.exit.x, travel.exit.y).getUnit(), map);
         }
     };
     ACTION_LOAD.scNydusHook = true;
+}
+
+function SC_nydusTravelArtwork(entrance, exit, map)
+{
+    [entrance, exit].forEach(function(unit)
+    {
+        if (unit && SC_NYDUS_IDS.indexOf(unit.getUnitID()) >= 0)
+        {
+            SC_castArtwork(unit, map, null, "travel", 12, 90);
+        }
+    });
 }

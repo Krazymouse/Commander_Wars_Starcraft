@@ -48,4 +48,4 @@ var WEAPON_SC_ROACH = SC_createWeapon(qsTr("Acid Saliva"), {
     SC_VIPER: -1,
     SC_NYDUS_NETWORK: 10,
     SC_NYDUS_WORM: 50
-});
+}, 45);

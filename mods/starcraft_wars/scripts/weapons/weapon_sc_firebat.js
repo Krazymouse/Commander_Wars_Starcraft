@@ -49,4 +49,4 @@ var WEAPON_SC_FIREBAT = SC_createWeapon(qsTr("Flamethrower"), {
     SC_VIPER: -1,
     SC_NYDUS_NETWORK: 5,
     SC_NYDUS_WORM: 65
-});
+}, 10);

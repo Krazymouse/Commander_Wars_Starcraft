@@ -48,4 +48,4 @@ var WEAPON_SC_VIKING_ASSAULT = SC_createWeapon(qsTr("Assault Cannons"), {
     SC_VIPER: -1,
     SC_NYDUS_NETWORK: 10,
     SC_NYDUS_WORM: 65
-});
+}, 40);

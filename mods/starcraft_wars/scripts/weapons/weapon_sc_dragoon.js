@@ -49,4 +49,4 @@ var WEAPON_SC_DRAGOON = SC_createWeapon(qsTr("Phase Disruptor"), {
     SC_VIPER: 40,
     SC_NYDUS_NETWORK: 25,
     SC_NYDUS_WORM: 60
-});
+}, 50);

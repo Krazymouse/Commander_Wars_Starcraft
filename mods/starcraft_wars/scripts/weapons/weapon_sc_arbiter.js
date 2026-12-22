@@ -48,4 +48,4 @@ var WEAPON_SC_ARBITER = SC_createWeapon(qsTr("Phase Disruptor"), {
     SC_VIPER: 20,
     SC_NYDUS_NETWORK: 4,
     SC_NYDUS_WORM: 30
-});
+}, 25);

@@ -48,4 +48,4 @@ var WEAPON_SC_SIEGE_TANK_SIEGE = SC_createWeapon(qsTr("Siege Cannon"), {
     SC_VIPER: -1,
     SC_NYDUS_NETWORK: 65,
     SC_NYDUS_WORM: 140
-});
+}, 100);

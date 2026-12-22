@@ -10,3 +10,6 @@ var SC_NYDUS_NETWORK = SC_createZergUnit({
     energy: true,
     abilities: ["ACTION_SC_SPAWN_NYDUS_WORM", "ACTION_SC_NYDUS_UNLOAD"]
 });
+
+SC_bindCast(SC_NYDUS_NETWORK, "SC_NYDUS_NETWORK", "spawn", 16, 90);
+SC_bindCast(SC_NYDUS_NETWORK, "SC_NYDUS_NETWORK", "travel", 12, 90);

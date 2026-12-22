@@ -49,4 +49,4 @@ var WEAPON_SC_ZEALOT = SC_createWeapon(qsTr("Psi Blades"), {
     SC_VIPER: -1,
     SC_NYDUS_NETWORK: 7,
     SC_NYDUS_WORM: 80
-});
+}, 30);

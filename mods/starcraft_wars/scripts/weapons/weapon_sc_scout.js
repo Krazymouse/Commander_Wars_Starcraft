@@ -48,4 +48,4 @@ var WEAPON_SC_SCOUT = SC_createWeapon(qsTr("Photon Blasters and Missiles"), {
     SC_VIPER: 90,
     SC_NYDUS_NETWORK: 5,
     SC_NYDUS_WORM: 20
-});
+}, 35);
