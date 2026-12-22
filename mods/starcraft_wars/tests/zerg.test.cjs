@@ -20,7 +20,7 @@ function load(context, name)
     vm.runInContext(fs.readFileSync(filename, "utf8"), context, {filename});
 }
 
-test("all 2,401 current entries match the approved v1.1.14 balance matrix", () =>
+test("all 2,401 current entries match the approved v1.1.17 balance matrix", () =>
 {
     const approved = "StarCraft_Wars_Damage_Matrix_v1.0_Kerrigan_Draft.csv";
     const release = "StarCraft_Wars_Damage_Matrix_v1.0.csv";
@@ -197,7 +197,13 @@ test("all 2,401 current entries match the approved v1.1.14 balance matrix", () =
         if (previous[0][col] !== "Force Field")
             previous[dragoonRow][col] = String(Math.round(Number(previous[dragoonRow][col]) * 0.75 / 5) * 5);
     }
-    const actual = matrix("StarCraft_Wars_Damage_Matrix_v1.1.14.csv");
+    assert.deepEqual(matrix("StarCraft_Wars_Damage_Matrix_v1.1.14.csv"), previous);
+    const reaperRow = previous.findIndex((row) => row[0] === "Reaper");
+    const marauderColumn = previous[0].indexOf("Marauder");
+    assert.ok(reaperRow > 0 && marauderColumn > 0);
+    assert.equal(previous[reaperRow][marauderColumn], "45");
+    previous[reaperRow][marauderColumn] = "30";
+    const actual = matrix("StarCraft_Wars_Damage_Matrix_v1.1.17.csv");
     assert.deepEqual(actual, previous);
     const [[, ...headings], ...rows] = actual;
     const [[, ...oldHeadings], ...oldRows] = matrix("StarCraft_Wars_Damage_Matrix_v0.8.csv");

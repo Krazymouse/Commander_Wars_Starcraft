@@ -68,7 +68,7 @@ test("Marine uses native infantry movement, capture, direct fire and unlimited a
 test("Marine rifle matches all 30 approved entries and rejects unknown targets", () =>
 {
     const csv = fs.readFileSync(path.join(repo,
-        "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v1.1.14.csv"), "utf8");
+        "docs/starcraft-wars/StarCraft_Wars_Damage_Matrix_v1.1.17.csv"), "utf8");
     const [header, marineRow] = csv.trim().split(/\r?\n/);
     const columns = header.split(",").slice(1, 31);
     const [attacker, ...values] = marineRow.split(",").slice(0, 31);
