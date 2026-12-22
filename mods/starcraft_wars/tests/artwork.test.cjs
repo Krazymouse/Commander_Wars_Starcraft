@@ -76,6 +76,11 @@ test("all 49 unit forms load their approved map artwork layers", () =>
             assert.ok(registered.has(stem + "+walk"), id);
             expected.push([stem + "+walk", "outline", scale]);
         }
+        if (id === "SC_LURKER_BURROWED" || id === "SC_SIEGE_TANK_SIEGE")
+        {
+            expected.push([stem + "+mask", "matrix", 0.5], [stem, "outline", 0.5]);
+            assert.deepEqual(sounds, []);
+        }
         assert.deepEqual(walk.splice(0), expected, id);
         if (id === "SC_REAPER")
         {

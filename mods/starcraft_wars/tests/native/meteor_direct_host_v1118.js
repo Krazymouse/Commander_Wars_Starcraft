@@ -1,5 +1,5 @@
 // Append to meteor_v1118.js with isHost defined. The host creates the map. Give its saved copy to the guest before joining.
-var stage18=0;
+// Use the normal Fire menu on the host. Compare both SYNC records on each peer.
 Init.main=function(menu){
     GameConsole.setDeveloperMode(true);log18("LOADING");
     if(isHost && !created18){menu.enterEditor();}
@@ -23,8 +23,8 @@ Init.mapsSelection=function(menu){
 Init.gameMenu=function(menu){
     menu18=menu;
     settings.setBattleAnimationMode(GameEnums.BattleAnimationMode_None);
-    settings.setMovementAnimations(false);settings.setOverworldAnimations(false);
-    settings.setAnimationSpeed(100);settings.setDialogAnimation(false);
+    settings.setMovementAnimations(false);settings.setOverworldAnimations(true);
+    settings.setAnimationSpeed(1);settings.setDialogAnimation(false);
     var finish=ACTION_FIRE.performPostBuildingAnimation;
     ACTION_FIRE.performPostBuildingAnimation=function(animation,map){
         finish.call(this,animation,map);
@@ -45,27 +45,5 @@ Init.gameMenu=function(menu){
         }catch(e){log18("ERROR "+e);}
     };
     log18("NETWORK START "+state18());
-    if(isHost){next18=Date.now()+6000;schedule18();}
-};
-function schedule18(){
-    var timer=GameAnimationFactory.createGlobalAnimation(board18(),0,0,50,false);
-    timer.addTweenWait(800);
-    timer.setEndOfAnimationCall("Init","sync18");
-    timer.sigStart();
-}
-Init.sync18=function(){
-    try{
-        if(Date.now()>=next18 && board18().getCurrentPlayer().getPlayerID()===0 && input18().inputAllowed()){
-            if(stage18===0){
-                log18("FIRE "+state18());
-                stage18++;
-                order18("ACTION_FIRE",4,5,5,5);
-                next18=Date.now()+3000;
-            }else if(stage18===1 && tile18(5,5).getHp()===40){
-                stage18++;
-                order18("ACTION_FIRE",5,4,5,5);
-            }
-        }
-        if(stage18<2){schedule18();}
-    }catch(e){log18("ERROR "+e+" "+e.stack);}
+    if(isHost){log18("Fire at (5,5) from the Marauder (4,5) then the Goliath (5,4).");}
 };

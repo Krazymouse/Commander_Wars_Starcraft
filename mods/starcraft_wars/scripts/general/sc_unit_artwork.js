@@ -94,6 +94,13 @@ function SC_walkUnitArtwork(action, map)
         if (artwork[3]) { animation.loadSpriteV2(stem, GameEnums.Recoloring_None, artwork[1]); }
         if (artwork[2]) { animation.setSound(artwork[2], -2); }
     }
+    else if (unit.getUnitID() === "SC_LURKER_BURROWED" || unit.getUnitID() === "SC_SIEGE_TANK_SIEGE")
+    {
+        // Fire requests a walk even for an empty path. The native walk only
+        // queues its completion callback when at least one sprite is loaded.
+        animation.loadSpriteV2(artwork[0] + "+mask", GameEnums.Recoloring_Matrix, 0.5);
+        animation.loadSpriteV2(artwork[0], GameEnums.Recoloring_None, 0.5);
+    }
     return animation;
 }
 
