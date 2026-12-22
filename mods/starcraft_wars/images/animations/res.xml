@@ -3,5 +3,6 @@
   <atlas linearFilter="false">
     <image file="sc_medic_heal.png" cols="8" rows="1" />
     <image file="sc_medic_resupply.png" cols="8" rows="1" />
+    <image file="sc_art_warp_prism+phase+arrival.png" cols="20" rows="1" />
   </atlas>
 </resources>

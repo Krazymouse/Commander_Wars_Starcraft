@@ -9,8 +9,8 @@ var SC_UNIT_ARTWORK = {
     SC_REAPER: ["sc_art_reaper", 0.5, null, true, 130],
     SC_VULTURE: ["sc_art_vulture", 0.5, "movehovercraft.wav", true, 145],
     SC_GOLIATH: ["sc_art_goliath", 0.5, "movetank.wav", true, 200],
-    SC_SIEGE_TANK_TANK: ["heavy_tank", 1, "movetank.wav"],
-    SC_SIEGE_TANK_SIEGE: ["siege_cannon", 2, "movetank.wav"],
+    SC_SIEGE_TANK_TANK: ["sc_art_siege_tank_tank", 0.5, "movetank.wav", true, 130],
+    SC_SIEGE_TANK_SIEGE: ["sc_art_siege_tank_siege", 0, null, true, 130],
     SC_VIKING_ASSAULT: ["sc_art_viking_assault", 0.5, "movetire.wav", true, 200],
     SC_VIKING_FIGHTER: ["sc_art_viking_fighter", 0.5, "moveair.wav", true, 200],
     SC_BANSHEE: ["sc_art_banshee", 0.5, "moveair.wav", true, 120],
@@ -30,11 +30,11 @@ var SC_UNIT_ARTWORK = {
     SC_SCOUT: ["sc_art_scout", 0.5, "moveair.wav", true, 120],
     SC_ARBITER: ["sc_art_arbiter", 0.5, "moveair.wav", true, 120],
     SC_TEMPEST: ["sc_art_tempest", 0.5, "moveair.wav", true, 120],
-    SC_WARP_PRISM: ["lander", 1, "moveair.wav"],
+    SC_WARP_PRISM: ["sc_art_warp_prism", 0.5, "moveair.wav", true, 110],
     SC_FORCE_FIELD: ["sc_art_force_field", 0, null, true, 160],
     // Zerg
-    SC_ZERGLING: ["infantry+gs", 2, "movewalk.wav", true],
-    SC_BANELING: ["auto_tank", 2, "moveboots.wav", true],
+    SC_ZERGLING: ["sc_art_zergling", 0.5, "movewalk.wav", true, 150],
+    SC_BANELING: ["sc_art_baneling", 0.5, "moveboots.wav", true, 150],
     SC_ROACH: ["motorbike+gs", 2, "movetank.wav", true],
     SC_RAVAGER: ["rocketthrower", 1, "movetank.wav"],
     SC_QUEEN: ["black_boat", 1, "movetank.wav"],
@@ -58,6 +58,7 @@ function SC_mapStem(unit, map)
 {
     var id = unit.getUnitID();
     var stem = SC_UNIT_ARTWORK[id][0];
+    if (id === "SC_WARP_PRISM" && SC_isPrismPhased(unit)) { return stem + "+phase"; }
     if (id === "SC_IMMORTAL" && SC_hasBarrier(unit)) { return stem + "+shield"; }
     if (id === "SC_SENTRY" && map && unit.getVariables &&
         SC_guardianDefense(unit, 0, 0, null, 0, 0, false, null, 0, map))
@@ -86,7 +87,7 @@ function SC_walkUnitArtwork(action, map)
     var unit = action.getTargetUnit();
     var artwork = SC_UNIT_ARTWORK[unit.getUnitID()];
     var animation = GameAnimationFactory.createWalkingAnimation(map, unit, action);
-    if (artwork[1])
+    if (artwork[1] && !(unit.getUnitID() === "SC_WARP_PRISM" && SC_isPrismPhased(unit)))
     {
         var stem = SC_mapStem(unit, map) + "+walk";
         animation.loadSpriteV2(stem + "+mask", GameEnums.Recoloring_Matrix, artwork[1]);
@@ -270,7 +271,10 @@ function SC_playVehiclePose(unit, map, key, frames, callback, ms)
     var effect = GameAnimationFactory.createAnimation(map, unit.getX(), unit.getY(), ms);
     if (!effect) { return null; }
     var id = unit.getUnitID();
-    var name = SC_UNIT_ARTWORK[id][0] + key;
+    // Gameplay has already switched forms. Transition sheets belong to the starting form.
+    var source = key === "+siege" ? "SC_SIEGE_TANK_TANK" : key === "+unsiege" ? "SC_SIEGE_TANK_SIEGE" : id;
+    if (id === "SC_WARP_PRISM" && key === "+retract") { key = "+phase+retract"; }
+    var name = SC_UNIT_ARTWORK[source][0] + key;
     effect.writeDataInt32(unit.getX());
     effect.writeDataInt32(unit.getY());
     effect.addTweenWait(frames * ms);
@@ -288,19 +292,25 @@ function SC_restoreVehiclePose(effect, map, id)
     if (unit && unit.getUnitID() === id) { unit.updateSprites(false); }
 }
 
-// Protoss battle sheets have their effects baked into the fixed layer.
+// Custom battle sheets have their effects baked into the fixed layer.
 // Use the native casualty selector for squads so survivors keep their armor.
 function SC_protossBattle(base, id, art)
+{
+    return SC_spriteBattle(base, id, art);
+}
+
+function SC_spriteBattle(base, id, art)
 {
     var animation = SC_fixedBattleArmy(base, "os");
     var stem = SC_UNIT_ARTWORK[id][0];
     var count = art.single ? 1 : 5;
     var x = art.single ? 0 : -10;
     var y = art.height || 5;
-    var fireMs = art.frames === 18 ? 85 : 100;
+    var fireMs = art.fireMs || (art.frames === 18 ? 85 : 100);
     function layers(s, u, draw)
     {
-        var name = stem + (art.river ? BATTLEANIMATION_INFANTRY.getRiverString(u) : "");
+        var name = id === "SC_WARP_PRISM" && SC_isPrismPhased(u) ? stem + "+phase" : stem;
+        name += (art.river ? BATTLEANIMATION_INFANTRY.getRiverString(u) : "");
         s.setUnitFrameDelay(0);
         draw(name, "+mask", GameEnums.Recoloring_Matrix);
         draw(name, "", GameEnums.Recoloring_None);
@@ -339,6 +349,7 @@ function SC_protossBattle(base, id, art)
     };
     animation.loadStandingFiredAnimation = function(s, u)
     {
+        if (art.consumed) { return; }
         pose(s, u, id === "SC_TEMPEST" ? "+fired" : "", -1);
     };
     animation.getFireDurationMS = function() { return art.frames * fireMs; };
@@ -348,6 +359,11 @@ function SC_protossBattle(base, id, art)
         if (!art.frames) { pose(s, u, "", -1); return; }
         var direction = BATTLEANIMATION.getRelativePosition(u, target);
         pose(s, u, direction > 0 ? "+fire+up" : direction < 0 ? "+fire+down" : "+fire", 1, fireMs);
+        if (art.cues)
+        {
+            art.cues.forEach(function(frame) { s.loadSound(art.sound, 1, frame * fireMs); });
+            return;
+        }
         s.loadSound(id === "SC_ZEALOT" ? "tank_hit.wav" : "laserFire.wav", 1, Math.floor(art.frames / 2) * fireMs);
     };
     animation.getImpactDurationMS = function() { return 400; };
@@ -362,7 +378,7 @@ function SC_protossBattle(base, id, art)
     }
     animation.getDyingDurationMS = function(s)
     {
-        return losses(s) ? 1200 : (id === "SC_SENTRY" || id === "SC_HIGH_TEMPLAR" ? 800 : 600);
+        return losses(s) ? (art.defeat || 1200) : (id === "SC_SENTRY" || id === "SC_HIGH_TEMPLAR" ? 800 : 600);
     };
     animation.loadDyingAnimation = function(s, u)
     {

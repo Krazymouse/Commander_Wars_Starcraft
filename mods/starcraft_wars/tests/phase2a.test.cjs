@@ -278,7 +278,7 @@ test("Each new form exposes only its own transformation and Siege uses a station
             ...(["SC_VIKING_ASSAULT", "SC_SIEGE_TANK_TANK"].includes(id) ? ["ACTION_LOAD"] : []), transformation]);
     }
     for (const [id, placeholder] of [["SC_VIKING_ASSAULT", "FLAK"],
-        ["SC_SIEGE_TANK_TANK", "HEAVY_TANK"], ["SC_SIEGE_TANK_SIEGE", "ZCOUNIT_SIEGE_CANNON"]])
+        ["SC_SIEGE_TANK_TANK", "HEAVY_TANK"], ["SC_SIEGE_TANK_SIEGE", "HEAVY_TANK"]])
     {
         const nativeAnimation = { loadFireAnimation() {} };
         context["BATTLEANIMATION_" + placeholder] = nativeAnimation;

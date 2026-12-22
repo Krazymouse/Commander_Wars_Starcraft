@@ -62,7 +62,7 @@ function fixture()
     load(path.join(repo,"resources/scripts/actions/ACTION_LOAD.js"));
     load(path.join(repo,"resources/scripts/actions/ACTION_BUILD_UNITS.js"));
     for (const file of ["general/sc_production","general/sc_unit_action","general/sc_targets","general/sc_armed_unit",
-        "general/sc_nydus_travel", "general/sc_research", "cos/co_sc_artanis", "units/sc_warp_prism", "actions/ACTION_SC_PRISM_PHASE",
+        "general/sc_unit_artwork", "general/sc_nydus_travel", "general/sc_research", "cos/co_sc_artanis", "units/sc_warp_prism", "actions/ACTION_SC_PRISM_PHASE",
         "actions/ACTION_SC_PRISM_TRANSPORT", "actions/ACTION_SC_WARP_IN",
         "actions/ACTION_SC_NYDUS_TRAVEL", "actions/ACTION_SC_NYDUS_UNLOAD"])
         load(path.join(mod, file + ".js"));

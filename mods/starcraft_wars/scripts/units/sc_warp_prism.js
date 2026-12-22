@@ -56,3 +56,5 @@ SC_WARP_PRISM.startOfTurn = function(unit, map)
     SC_prismStartTurn(unit, map);
     unit.setBaseMovementPoints(SC_isPrismPhased(unit) ? 0 : 7);
 };
+SC_bindCast(SC_WARP_PRISM, "SC_WARP_PRISM", "deploy", 20, 85);
+SC_bindCast(SC_WARP_PRISM, "SC_WARP_PRISM", "retract", 20, 85);

@@ -28,6 +28,7 @@ test("all eleven morph and transformation forms offer Wait before the form chang
         LIGHT_TANK: {}, RECON: {},
     });
     const load = file => vm.runInContext(fs.readFileSync(path.join(__dirname, "../scripts", file), "utf8"), context);
+    load("general/sc_unit_artwork.js");
     load("general/sc_armed_unit.js");
     load("general/sc_zerg_units.js");
     for (const [unit, form] of Object.entries(forms))

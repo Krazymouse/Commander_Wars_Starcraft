@@ -44,6 +44,10 @@ function SC_createTransformAction(spec)
         unit.setFuel(fuel);
         SC_refreshZergIcons(unit, map);
         unit.setHasMoved(true);
+        if (spec.tankPose)
+        {
+            SC_castArtwork(unit, map, walking, spec.tankPose, 15, 95);
+        }
         if (spec.transition)
         {
             SC_VIKING_ASSAULT.showTransition(unit, map, walking, spec.transition);

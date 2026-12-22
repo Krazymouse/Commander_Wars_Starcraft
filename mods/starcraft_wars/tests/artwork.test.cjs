@@ -31,9 +31,9 @@ test("all 49 unit forms load their approved map artwork layers", () =>
     approved.set("SC_VULTURE", "sc_art_vulture");
     approved.set("SC_VIKING_ASSAULT", "sc_art_viking_assault");
     approved.set("SC_VIKING_FIGHTER", "sc_art_viking_fighter");
-    const protoss = { zealot: 150, adept: 150, sentry: 140, high_templar: 150, dragoon: 150, immortal: 150,
+    const idleMs = { zergling: 150, baneling: 150, siege_tank_tank: 130, siege_tank_siege: 130, warp_prism: 110, zealot: 150, adept: 150, sentry: 140, high_templar: 150, dragoon: 150, immortal: 150,
         reaver: 150, archon: 120, arbiter: 120, tempest: 120, phoenix: 120, scout: 120, force_field: 160 };
-    for (const key of Object.keys(protoss)) approved.set("SC_" + key.toUpperCase(), "sc_art_" + key);
+    for (const key of Object.keys(idleMs)) approved.set("SC_" + key.toUpperCase(), "sc_art_" + key);
     const local = fs.readFileSync(path.join(mod, "images/units/res.xml"), "utf8");
     for (const [, name] of local.matchAll(/<image file="(sc_art_[^"]+)\.png"/g)) { registered.add(name); }
     const idle = [], walk = [], energy = [], sounds = [];
@@ -41,6 +41,7 @@ test("all 49 unit forms load their approved map artwork layers", () =>
     const context = vm.createContext({
         GameEnums: { Recoloring_Matrix: "matrix", Recoloring_None: "outline" },
         GameAnimationFactory: { createWalkingAnimation: () => animation },
+        SC_isPrismPhased: () => false,
         SC_restoreUnitEnergy: (unit) => energy.push(unit.getUnitID()),
     });
     vm.runInContext(script, context);
@@ -59,7 +60,7 @@ test("all 49 unit forms load their approved map artwork layers", () =>
         const hasWalk = registered.has(stem + "+walk+mask");
         context.SC_loadUnitArtwork(unit, map);
         assert.ok(registered.has(stem + (id === "SC_FORCE_FIELD" ? "" : "+mask")), id);
-        const timing = protoss[base.slice(7)] ? [true, protoss[base.slice(7)]] : id === "SC_REAPER" ? [true, 130] : id === "SC_VULTURE" ? [true, 145] : ["SC_BANSHEE", "SC_MEDIVAC", "SC_BATTLECRUISER"].includes(id) ? [true, 120] : ["SC_GOLIATH", "SC_MARINE", "SC_FIREBAT", "SC_MARAUDER", "SC_MEDIC", "SC_GHOST", "SC_VIKING_ASSAULT", "SC_VIKING_FIGHTER"].includes(id) ? [true, 200] : [];
+        const timing = idleMs[base.slice(7)] ? [true, idleMs[base.slice(7)]] : id === "SC_REAPER" ? [true, 130] : id === "SC_VULTURE" ? [true, 145] : ["SC_BANSHEE", "SC_MEDIVAC", "SC_BATTLECRUISER"].includes(id) ? [true, 120] : ["SC_GOLIATH", "SC_MARINE", "SC_FIREBAT", "SC_MARAUDER", "SC_MEDIC", "SC_GHOST", "SC_VIKING_ASSAULT", "SC_VIKING_FIGHTER"].includes(id) ? [true, 200] : [];
         const layers = id === "SC_FORCE_FIELD" ? [] : [[stem + "+mask", "matrix", ...timing]];
         if (hasOutline) { layers.push([stem, "outline", ...timing]); }
         assert.deepEqual(idle.splice(0), layers, id);
@@ -79,7 +80,7 @@ test("all 49 unit forms load their approved map artwork layers", () =>
             assert.deepEqual(sounds, []);
         }
         sounds.length = 0;
-        assert.equal(hasWalk, id !== "SC_FORCE_FIELD");
+        assert.equal(hasWalk, !["SC_FORCE_FIELD", "SC_SIEGE_TANK_SIEGE"].includes(id));
     }
 });
 
@@ -524,7 +525,7 @@ test("Protoss battle callbacks select matching terrain, team layers, elevation a
     assert.ok(fs.existsSync(path.join(mod,"images/reserve/colossus/battleanimations/sc_art_colossus+dying.png")));
 });
 
-test("Protoss caster art waits for movement, keeps its tile and restores idle", () =>
+test("Caster and mode change art waits for movement, keeps its tile and restores idle", () =>
 {
     const map = {getCurrentViewPlayer: () => ({}), getTerrain: (x,y) => ({getUnit: () => x === 3 && y === 6 ? unit : null})};
     const calls = [];
@@ -542,8 +543,12 @@ test("Protoss caster art waits for movement, keeps its tile and restores idle", 
     vm.runInContext(script, ctx);
     const unit = {getX: () => 3, getY: () => 6, getUnitID: () => unit.id, isStealthed: () => false,
         resetSprites() {}, updateSprites: () => calls.push("idle"), loadSpriteV2: (s,m,f,t) => calls.push([s,t])};
-    for (const [key,name,n,ms] of [["cast","high_templar",16,80], ["recall","arbiter",16,100],
-                                    ["stasis_field","arbiter",16,100], ["create_scarab","reaver",12,100]])
+    for (const [key,name,n,ms,source] of [["cast","high_templar",16,80], ["recall","arbiter",16,100],
+                                    ["stasis_field","arbiter",16,100], ["create_scarab","reaver",12,100],
+                                    ["siege","siege_tank_siege",15,95,"siege_tank_tank"],
+                                    ["unsiege","siege_tank_tank",15,95,"siege_tank_siege"],
+                                    ["deploy","warp_prism",20,85], ["retract","warp_prism",20,85,"warp_prism+phase"],
+                                    ["phase+warp_in","warp_prism",20,90]])
     {
         unit.id = "SC_" + name.toUpperCase();
         ctx.SC_bindCast(ctx[unit.id] = {}, unit.id, key, n, ms);
@@ -553,8 +558,72 @@ test("Protoss caster art waits for movement, keeps its tile and restores idle", 
         walk.end();
         assert.equal(effect.delay,n*ms);
         effect.end();
-        const stem = "sc_art_" + name + "+" + key;
+        const stem = "sc_art_" + (source || name) + "+" + key;
         assert.deepEqual(calls.splice(0), [[stem+"+mask",ms],[stem,ms],"idle"]);
         checkSheets(stem, "units", 64, [["",n,1]]);
+    }
+});
+
+test("Zerg squads, single tanks and both Prism forms use the approved attack and recovery clips", () =>
+{
+    const ctx = vm.createContext({
+        Qt: {point: (x,y) => ({x,y})}, GameEnums: {Recoloring_Matrix: 1, Recoloring_None: 0},
+        BATTLEANIMATION: {getRelativePosition: (_,dir) => dir, loadSpotterOrCoMini() {}},
+        BATTLEANIMATION_INFANTRY: {getRiverString: u => u.river},
+        BATTLEANIMATION_HEAVY_TANK: {}, BATTLEANIMATION_TRANSPORTPLANE: {},
+        SC_isPrismPhased: u => u.phased,
+    });
+    vm.runInContext(script, ctx);
+    const registry = fs.readFileSync(path.join(mod, "images/battleanimations/res.xml"), "utf8");
+    const calls = [], sounds = [];
+    const draw = (file,mode,n) => calls.push([file,mode,n]);
+    const sprite = {loadSpriteV2: draw, loadMovingSpriteV2: draw, setUnitFrameDelay() {},
+        loadSound: (sound, loops, ms) => sounds.push(ms),
+        getUnitCount: (n,hp) => Math.ceil(n*hp/10), getDyingStartHp: () => 10, getDyingEndHp: () => sprite.hp};
+    for (const [name, count, cues] of [
+        ["zergling",5,[595,935]], ["baneling",5,[765]], ["siege_tank_tank",1,[255]],
+        ["siege_tank_siege",1,[510]], ["warp_prism",1,[]]])
+    {
+        const id = "SC_" + name.toUpperCase();
+        vm.runInContext(fs.readFileSync(path.join(mod, "scripts/battleanimations/battleanimation_sc_" + name + ".js"), "utf8"), ctx);
+        const a = ctx["BATTLEANIMATION_" + id];
+        assert.equal(a.getMaxUnitCount(), count);
+        assert.equal(a.getFireDurationMS(), cues.length ? (count === 1 ? 1360 : 1530) : 0);
+        for (const suffix of ["", name === "warp_prism" ? "+phase" : "+river"])
+        {
+            const unit = {getUnitID: () => id, phased: suffix === "+phase", river: suffix === "+river" ? suffix : ""};
+            const stem = "sc_art_" + name + suffix;
+            if (name === "warp_prism") assert.equal(ctx.SC_mapStem(unit, {}), stem);
+            function check(method, key, dir)
+            {
+                a["load" + method + "Animation"](sprite, unit, dir);
+                const file = stem + key;
+                assert.deepEqual(calls.splice(0), [[file+"+mask",1,count],[file,0,count]]);
+                for (const layer of [file, file+"+mask"])
+                {
+                    assert.ok(registry.includes('file="'+layer+'.png"'), layer);
+                    assert.ok(fs.existsSync(path.join(mod,"images/battleanimations",layer+".png")));
+                }
+            }
+            check("MoveIn","+walk");
+            check("Stop","+stop");
+            check("Standing","");
+            for (const dir of [-1,0,1])
+            {
+                check("Fire",cues.length ? "+fire"+(dir<0?"+down":dir?"+up":"") : "",dir);
+                assert.deepEqual(sounds.splice(0), cues);
+            }
+            if (name === "baneling")
+            {
+                a.loadStandingFiredAnimation(sprite,unit);
+                assert.deepEqual(calls, []);
+            }
+            else { check("StandingFired",""); }
+            sprite.hp=9;
+            check("Dying","+hit");
+            sprite.hp=0;
+            check("Dying","+dying");
+            assert.equal(a.getDyingDurationMS(sprite), count === 1 ? 1600 : 1200);
+        }
     }
 });

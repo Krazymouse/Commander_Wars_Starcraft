@@ -73,7 +73,7 @@ function fixture(form, moving)
     const files = [
         path.join(repo, "resources/scripts/general/action.js"),
         path.join(repo, "resources/scripts/movementtables/move_tire_b.js"),
-        ...["general/sc_terrain.js", "general/sc_unit_action.js", "general/sc_transform_action.js", "units/sc_viking_assault.js",
+        ...["general/sc_terrain.js", "general/sc_unit_action.js", "general/sc_unit_artwork.js", "general/sc_transform_action.js", "units/sc_viking_assault.js",
             ...forms.map(([id]) => "actions/" + id + ".js")].map((file) => path.join(mod, "scripts", file)),
     ];
     for (const file of files)

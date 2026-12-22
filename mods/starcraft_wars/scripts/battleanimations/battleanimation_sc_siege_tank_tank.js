@@ -1,1 +1,3 @@
-var BATTLEANIMATION_SC_SIEGE_TANK_TANK = SC_fixedBattleArmy(BATTLEANIMATION_HEAVY_TANK, "os");
+var BATTLEANIMATION_SC_SIEGE_TANK_TANK = SC_spriteBattle(BATTLEANIMATION_HEAVY_TANK, "SC_SIEGE_TANK_TANK", {
+    frames: 16, fireMs: 85, river: true, single: true, height: 24, defeat: 1600, sound: "tank_shot.wav", cues: [3]
+});

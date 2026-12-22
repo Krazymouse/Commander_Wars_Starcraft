@@ -106,4 +106,23 @@ ACTION_SC_WARP_IN.perform = function(action, map)
         ACHIEVEMENT_BUILD_UNIT.unitProduced(id);
     }
     prism.setHasMoved(true);
+    SC_castArtwork(prism, map, null, "phase+warp_in", 20, 90);
+    if (!map.getCurrentViewPlayer || typeof GameAnimationFactory === "undefined") { return; }
+    var viewer = map.getCurrentViewPlayer();
+    if (!viewer || created.isStealthed(viewer)) { return; }
+    var arrival = GameAnimationFactory.createAnimation(map, point.x, point.y, 90);
+    if (arrival) { arrival.addSprite("sc_art_warp_prism+phase+arrival", 0, 0, 0, 0.5); }
+    var reveal = GameAnimationFactory.createAnimation(map, point.x, point.y, 90);
+    if (!reveal) { return; }
+    reveal.writeDataInt32(point.x);
+    reveal.writeDataInt32(point.y);
+    reveal.addTweenWait(10 * 90);
+    reveal.setEndOfAnimationCall("ACTION_SC_WARP_IN", "reveal");
+};
+ACTION_SC_WARP_IN.reveal = function(effect, map)
+{
+    effect.seekBuffer();
+    var unit = map.getTerrain(effect.readDataInt32(), effect.readDataInt32()).getUnit();
+    var viewer = map.getCurrentViewPlayer();
+    if (unit && viewer && !unit.isStealthed(viewer)) { unit.setUnitVisible(true, viewer); }
 };

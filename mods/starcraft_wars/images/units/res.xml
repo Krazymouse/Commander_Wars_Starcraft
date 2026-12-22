@@ -162,5 +162,57 @@
         <image file="sc_art_arbiter+stasis_field.png" cols="16" rows="1" />
         <image file="sc_art_arbiter+stasis_field+mask.png" cols="16" rows="1" />
         <image file="sc_art_force_field.png" cols="8" rows="1" />
+        <image file="sc_art_zergling.png" cols="8" rows="1" />
+        <image file="sc_art_zergling+mask.png" cols="8" rows="1" />
+        <image file="sc_art_zergling+walk.png" cols="4" rows="4" />
+        <image file="sc_art_zergling+walk+mask.png" cols="4" rows="4" />
+        <image file="sc_art_baneling.png" cols="8" rows="1" />
+        <image file="sc_art_baneling+mask.png" cols="8" rows="1" />
+        <image file="sc_art_baneling+walk.png" cols="4" rows="4" />
+        <image file="sc_art_baneling+walk+mask.png" cols="4" rows="4" />
+        <image file="sc_art_siege_tank_tank+siege.png" cols="15" rows="1" />
+        <image file="sc_art_siege_tank_tank+siege+mask.png" cols="15" rows="1" />
+        <image file="sc_art_siege_tank_tank.png" cols="12" rows="1" />
+        <image file="sc_art_siege_tank_tank+mask.png" cols="12" rows="1" />
+        <image file="sc_art_siege_tank_tank+walk.png" cols="4" rows="4" />
+        <image file="sc_art_siege_tank_tank+walk+mask.png" cols="4" rows="4" />
+        <image file="sc_art_siege_tank_tank+fire.png" cols="16" rows="1" />
+        <image file="sc_art_siege_tank_tank+fire+mask.png" cols="16" rows="1" />
+        <image file="sc_art_siege_tank_tank+hit.png" cols="6" rows="1" />
+        <image file="sc_art_siege_tank_tank+hit+mask.png" cols="6" rows="1" />
+        <image file="sc_art_siege_tank_tank+dying.png" cols="16" rows="1" />
+        <image file="sc_art_siege_tank_tank+dying+mask.png" cols="16" rows="1" />
+        <image file="sc_art_siege_tank_siege+unsiege.png" cols="15" rows="1" />
+        <image file="sc_art_siege_tank_siege+unsiege+mask.png" cols="15" rows="1" />
+        <image file="sc_art_siege_tank_siege.png" cols="12" rows="1" />
+        <image file="sc_art_siege_tank_siege+mask.png" cols="12" rows="1" />
+        <image file="sc_art_siege_tank_siege+fire.png" cols="16" rows="1" />
+        <image file="sc_art_siege_tank_siege+fire+mask.png" cols="16" rows="1" />
+        <image file="sc_art_siege_tank_siege+hit.png" cols="6" rows="1" />
+        <image file="sc_art_siege_tank_siege+hit+mask.png" cols="6" rows="1" />
+        <image file="sc_art_siege_tank_siege+dying.png" cols="16" rows="1" />
+        <image file="sc_art_siege_tank_siege+dying+mask.png" cols="16" rows="1" />
+        <image file="sc_art_warp_prism+deploy.png" cols="20" rows="1" />
+        <image file="sc_art_warp_prism+deploy+mask.png" cols="20" rows="1" />
+        <image file="sc_art_warp_prism.png" cols="16" rows="1" />
+        <image file="sc_art_warp_prism+mask.png" cols="16" rows="1" />
+        <image file="sc_art_warp_prism+walk.png" cols="4" rows="4" />
+        <image file="sc_art_warp_prism+walk+mask.png" cols="4" rows="4" />
+        <image file="sc_art_warp_prism+hit.png" cols="6" rows="1" />
+        <image file="sc_art_warp_prism+hit+mask.png" cols="6" rows="1" />
+        <image file="sc_art_warp_prism+dying.png" cols="16" rows="1" />
+        <image file="sc_art_warp_prism+dying+mask.png" cols="16" rows="1" />
+        <image file="sc_art_warp_prism+phase+retract.png" cols="20" rows="1" />
+        <image file="sc_art_warp_prism+phase+retract+mask.png" cols="20" rows="1" />
+        <image file="sc_art_warp_prism+phase.png" cols="16" rows="1" />
+        <image file="sc_art_warp_prism+phase+mask.png" cols="16" rows="1" />
+        <image file="sc_art_warp_prism+phase+warp_in.png" cols="20" rows="1" />
+        <image file="sc_art_warp_prism+phase+warp_in+mask.png" cols="20" rows="1" />
+        <image file="sc_art_warp_prism+phase+arrival.png" cols="20" rows="1" />
+        <image file="sc_art_warp_prism+phase+arrival+mask.png" cols="20" rows="1" />
+        <image file="sc_art_warp_prism+phase+hit.png" cols="6" rows="1" />
+        <image file="sc_art_warp_prism+phase+hit+mask.png" cols="6" rows="1" />
+        <image file="sc_art_warp_prism+phase+dying.png" cols="16" rows="1" />
+        <image file="sc_art_warp_prism+phase+dying+mask.png" cols="16" rows="1" />
     </atlas>
 </resources>

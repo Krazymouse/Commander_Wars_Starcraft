@@ -10,3 +10,4 @@ var SC_SIEGE_TANK_TANK = SC_createArmedUnit({
     transformAction: "ACTION_SC_SIEGE",
     placeholder: LIGHT_TANK
 });
+SC_bindCast(SC_SIEGE_TANK_TANK, "SC_SIEGE_TANK_TANK", "unsiege", 15, 95);
