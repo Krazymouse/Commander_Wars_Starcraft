@@ -52,3 +52,27 @@ test("the native commander category includes every mod commander and preserves t
         }
     }
 });
+
+test("Kerrigan uses her own portraits at the native commander panel sizes", () =>
+{
+    const dir = path.join(mod, "images", "co");
+    const xml = fs.readFileSync(path.join(dir, "res.xml"), "utf8");
+    for (const slot of ["face", "info", "mini", "nrm"])
+    {
+        const id = "co_sc_kerrigan+" + slot;
+        const entries = xml.match(/<image\b[^>]*>/g).filter(tag => tag.includes('id="' + id + '"'));
+        assert.equal(entries.length, 1, id);
+        const attrs = Object.fromEntries(Array.from(entries[0].matchAll(/(\w+)\s*=\s*"([^"]+)"/g),
+            ([, name, value]) => [name, value]));
+        assert.equal(attrs.file, id + ".png");
+        assert.equal(Number(attrs.cols || 1), slot === "face" ? 3 : 1);
+        const png = fs.readFileSync(path.join(dir, attrs.file));
+        const scale = Number(attrs.scale_factor || 1);
+        const width = Math.trunc(png.readUInt32BE(16) * scale);
+        const height = Math.trunc(png.readUInt32BE(20) * scale);
+        if (slot === "face") assert.deepEqual([width, height], [144, 48]);
+        if (slot === "mini") assert.deepEqual([width, height], [32, 32]);
+        if (slot === "info") assert.ok(width === 32 && height > 0 && height <= 12);
+        if (slot === "nrm") assert.ok(width > 0 && width <= 208 && height > 0 && height <= 352);
+    }
+});

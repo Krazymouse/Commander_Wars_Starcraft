@@ -10,9 +10,9 @@
         <image id="co_sc_artanis+info" file="co_sc_artanis+info.png" />
         <image id="co_sc_artanis+mini" file="co_sc_artanis+mini.png" />
         <image id="co_sc_artanis+nrm" file="co_sc_artanis+nrm.png" />
-        <image id="co_sc_kerrigan+face" file="bh/co_lash+face.png" cols="3" />
-        <image id="co_sc_kerrigan+info" file="bh/co_lash+info.png" />
-        <image id="co_sc_kerrigan+mini" file="bh/co_lash+mini.png" />
-        <image id="co_sc_kerrigan+nrm" file="bh/co_lash+nrm.png" />
+        <image id="co_sc_kerrigan+face" file="co_sc_kerrigan+face.png" cols="3" />
+        <image id="co_sc_kerrigan+info" file="co_sc_kerrigan+info.png" scale_factor="0.2222223" />
+        <image id="co_sc_kerrigan+mini" file="co_sc_kerrigan+mini.png" />
+        <image id="co_sc_kerrigan+nrm" file="co_sc_kerrigan+nrm.png" scale_factor="0.9454546" />
     </atlas>
 </resources>

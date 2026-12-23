@@ -9,7 +9,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 MOD = Path(__file__).resolve().parent
 ASSETS = {
     *(f"images/co/co_sc_{co}+{sheet}.png"
-      for co in ("raynor", "artanis") for sheet in ("nrm", "face", "mini", "info")),
+      for co in ("raynor", "artanis", "kerrigan") for sheet in ("nrm", "face", "mini", "info")),
     *(f"music/cos/starcraft_wars/{co}{suffix}.ogg"
       for co in ("raynor", "artanis", "kerrigan") for suffix in ("", "_power")),
 }
