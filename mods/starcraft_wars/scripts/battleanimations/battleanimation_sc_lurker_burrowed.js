@@ -17,12 +17,16 @@ var BATTLEANIMATION_SC_LURKER_BURROWED = (function () {
     a.getMoveInDurationMS = a.getStopDurationMS = function () { return 0; };
     a.getFireDurationMS = function () { return 1120; };
     a.getFiredDurationMS = function () { return -1; };
-    a.getImpactDurationMS = function () { return 0; };
+    a.getImpactDurationMS = function () { return 400; };
     a.getDyingDurationMS = function (s) { return s.getDyingEndHp() > 0 ? 600 : 1200; };
     a.loadMoveInAnimation = a.loadStopAnimation = function () {};
     a.loadStandingAnimation = a.loadStandingFiredAnimation = function (s,u) { pose(s,u,"",100,true); };
-    a.loadFireAnimation = function (s,u) { pose(s,u,"+fire",80,false); };
-    a.loadImpactAnimation = a.loadImpactUnitOverlayAnimation = function () {};
+    a.loadFireAnimation = function (s,u) { pose(s,u,"+fire",80,false); s.loadSound("movewalker.wav",1,480); };
+    a.loadImpactAnimation = function (s) {
+        SC_hit(s, "sc_fx_talon+gun+hit");
+        s.loadSound("impact_explosion.wav",1,0);
+    };
+    a.loadImpactUnitOverlayAnimation = function () {};
     a.loadDyingAnimation = function (s,u) { pose(s,u,s.getDyingEndHp()>0 ? "+hit" : "+dying",100,false); };
     return a;
 })();

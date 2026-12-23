@@ -326,7 +326,7 @@ function checkBattleLayers(id)
     for (const terrain of ["", "+river"])
     {
         const calls = [];
-        const load = (name, mode) => calls.push([name, mode]);
+        const load = (name, mode) => name.startsWith("sc_art_") && calls.push([name, mode]);
         const sprite = {
             loadSpriteV2: load, loadMovingSpriteV2: load, setUnitFrameDelay() {},
             loadSound() {}, loadDyingFadeOutAnimation() {}, getDyingEndHp: () => sprite.hp,
@@ -418,7 +418,7 @@ test("vehicle battles select Goliath missiles, Banshee rockets and a single Yama
         assert.equal(anim.getMaxUnitCount(), count);
         const stem = "sc_art_" + name + (name === "goliath" ? "+river" : "");
         const calls = [];
-        const load = (key, mode, n) => calls.push([key, mode, n]);
+        const load = (key, mode, n) => key.startsWith("sc_art_") && calls.push([key, mode, n]);
         const sprite = {loadSpriteV2: load, loadMovingSpriteV2: load, setUnitFrameDelay() {}, loadSound() {},
             getDyingEndHp: () => 0, loadDyingFadeOutAnimation() {}};
         function check(method, suffix, target, weapon = 0)
@@ -482,7 +482,7 @@ test("Protoss battle callbacks select matching terrain, team layers, elevation a
     vm.runInContext(script, ctx);
     const registry = fs.readFileSync(path.join(mod, "images/battleanimations/res.xml"), "utf8");
     const calls = [];
-    const draw = (file,mode,n) => calls.push([file,mode,n]);
+    const draw = (file,mode,n) => file.startsWith("sc_art_") && calls.push([file,mode,n]);
     const sprite = {loadSpriteV2: draw, loadMovingSpriteV2: draw, setUnitFrameDelay() {}, loadSound() {},
         getUnitCount: (n,hp) => Math.ceil(n*hp/10), getDyingStartHp: () => 10, getDyingEndHp: () => sprite.hp};
     for (const name of "archon zealot adept high_templar sentry dragoon immortal reaver phoenix scout tempest arbiter".split(" "))
@@ -655,7 +655,7 @@ test("Zerg battle poses select matching masks, terrain and formation sizes", () 
     const dir = path.join(mod, "images/battleanimations");
     const xml = fs.readFileSync(path.join(dir, "res.xml"), "utf8");
     const calls = [];
-    const draw = (file, mode, count) => calls.push([file, mode, count]);
+    const draw = (file, mode, count) => file.startsWith("sc_art_") && calls.push([file, mode, count]);
     const sprite = {setUnitFrameDelay() {}, loadSound() {}, loadMovingSpriteV2: draw, loadSpriteV2: draw,
         getUnitCount: (n, hp) => Math.ceil(n * hp / 10), getDyingStartHp: () => 10, getDyingEndHp: () => sprite.hp};
     for (const name of [...squads, ...defenders, "queen", "ultralisk"])
@@ -868,10 +868,12 @@ test("both Lurkers have complete paired atlases and one stationary attacker on l
             poses.push(...(mobile ? [["+walk", 8], ["+stop", 4]] : [["+fire", 14]]));
             for (const [name, count] of poses) atlas("battleanimations", terrain + name, count, 1, 120, 104);
             const calls = [];
-            const sprite = { setUnitFrameDelay() {}, loadSpriteV2: (...args) => calls.push(args) };
+            const sprite = { setUnitFrameDelay() {}, getAnimationUnitCount: () => 1, loadSound() {},
+                loadSpriteV2: (...args) => calls.push(args) };
             battle.loadFireAnimation(sprite, { terrain }, null);
             battle.loadImpactAnimation(sprite);
             if (mobile) { assert.equal(calls.length, 0); continue; }
+            assert.equal(calls.pop()[0], "sc_fx_talon+gun+hit");
             assert.deepEqual(calls.map(c => c[0]), [stem + terrain + "+fire+mask", stem + terrain + "+fire"]);
             assert.ok(calls.every(c => c[2] === 1 && c[3][0] === 3 && c[3][1] === 5 && c.at(-1) === 80));
         }

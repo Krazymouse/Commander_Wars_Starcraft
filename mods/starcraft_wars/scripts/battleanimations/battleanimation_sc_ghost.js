@@ -31,6 +31,10 @@ var BATTLEANIMATION_SC_GHOST = (function () {
         pose(s,u,dir>0 ? "+fire+up" : dir<0 ? "+fire+down" : "+fire",1);
         s.loadSound("mg_weapon_fire.wav",1,300);
     };
+    a.loadImpactAnimation = function(s,u,target,weapon) {
+        SC_hit(s, "light_shot");
+        BATTLEANIMATION.playMgImpactSound(s,u,target,weapon,s.getUnitCount(5));
+    };
     a.loadDyingAnimation = function(s,u){
         pose(s,u,s.getDyingEndHp()<=0 ? "+dying" : "+hit",1);
         s.loadDyingFadeOutAnimation(600);

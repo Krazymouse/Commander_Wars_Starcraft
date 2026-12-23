@@ -1,5 +1,9 @@
 # StarCraft Wars development status
 
+## v1.1.19 Battle effects and audio
+
+The [release notes](RELEASE_NOTES_v1.1.19.md) cover the 28 updated forms, asset corrections, native playback checks and remaining coverage limits. The [49-form manifest](BATTLE_AV_v1.1.19.csv) records attack-relative timings. The [Explorer build guide](../../tools/starcraft-wars-explorer/README.md) explains how to compare the mod against 5be2fe6. All 117 automated tests passed, including the unchanged damage matrix. Gameplay and save formats remain at v1.1.18.
+
 ## v1.1.18 Zerg artwork, Meteors and Malignant Creep
 
 Both Lurker forms and the other approved Zerg animations are included. See the [design update](StarCraft_Wars_GDD_v1.1.18.md), [balance table](BALANCE_v1.1.18.md) and [release notes and test results](RELEASE_NOTES_v1.1.18.md). All 110 automated tests and the official Linux single-player gameplay scenario passed. The [unit damage matrix](StarCraft_Wars_Damage_Matrix_v1.1.17.csv) is unchanged.

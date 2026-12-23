@@ -127,6 +127,83 @@ function SC_fixedBattleArmy(base, army)
     return animation;
 }
 
+// Absolute cues are relative to fire start. Impact is a separate native phase.
+// Use the same formation and frame queue as the firing pose, including counters.
+function SC_flash(s, name, x, y, delay, ms)
+{
+    s.loadSpriteV2(name, GameEnums.Recoloring_None, 5, Qt.point(x, y), 1, 1, 10, delay, false, true, ms);
+}
+
+function SC_travel(s, name, count, x, y, dx, direction, delay, duration, ms, mask)
+{
+    // Native Y is height above ground. The battle panes are clipped at the seam.
+    s.loadMovingSpriteV2(name, mask ? GameEnums.Recoloring_Mask : GameEnums.Recoloring_None,
+        count, Qt.point(x, y), Qt.point(dx, direction * 22), duration, true, -1, 1, 10, delay, false, ms);
+}
+
+// Each entry specifies the frame width, height and playback interval in ms.
+// Fit the complete strip into the impact phase, even against a single survivor.
+var SC_hitSheets = {
+    unit_explosion_air: [64, 64, 50], light_shot: [24, 16, 60], vehicle_dust: [32, 32, 50],
+    artillery_heavy_hit: [64, 64, 65], sc_fx_power4: [61, 61, 50], sc_fx_power13: [61, 61, 50],
+    cannon_heavy_hit: [48, 48, 100], "sc_fx_explosion+land": [32, 32, 44],
+    "mg_shot_air+flak": [16, 6, 50], artillery_hit: [32, 32, 44],
+    sc_fx_volcan_hit: [32, 40, 100], cannon_hit: [32, 32, 100],
+    "sc_fx_talon+gun+hit": [64, 64, 40], "mg_shot_air+flak+single": [16, 6, 100]
+};
+
+function SC_hit(s, name)
+{
+    var sheet = SC_hitSheets[name];
+    // During impact getMaxUnitCount() is borrowed from the attacker.
+    var count = s.getAnimationUnitCount();
+    var x = count === 1 ? 64 : 20;
+    var y = count === 1 ? 66 : 23;
+    s.setUnitFrameDelay(0);
+    s.loadSpriteV2(name, GameEnums.Recoloring_None, count,
+        Qt.point(x - Math.floor(sheet[0] / 2), y - Math.floor(sheet[1] / 2)),
+        1, 1, 10, 0, true, true, sheet[2]);
+}
+
+// Omitted sound fields retain the original cue. Null explicitly mutes it.
+var SC_spriteCues = {
+    SC_ZEALOT: { launch: "stealth.wav", travel: "stealth.wav", impact: "talongunhit.wav" },
+    SC_ADEPT: { launch: "stealthfighter_fire.wav", hit: "sc_fx_power4", impact: "tank_hit.wav" },
+    SC_SENTRY: { launch: "power10_1.wav", at: 700 },
+    SC_DRAGOON: { launch: "flare_launch.wav", hit: "sc_fx_power13" },
+    SC_IMMORTAL: { launch: "cannon_weapon_fire.wav", hit: "cannon_heavy_hit" },
+    SC_REAVER: { launch: "anti_air_gun_fire.wav", at: 1200, hit: "sc_fx_explosion+land", shake: true },
+    SC_ARCHON: { launch: "power4.wav", impact: "talongunhit.wav" },
+    SC_PHOENIX: { launch: "power12_2.wav", impact: "tank_hit.wav" },
+    SC_SCOUT: { launch: "mg_weapon_fire.wav", hit: "mg_shot_air+flak", impact: "mg_impact.wav" },
+    SC_ARBITER: { launch: "flare_launch.wav", impact: "mg_impact.wav" },
+    SC_TEMPEST: { launch: "missile_launch.wav", hit: "artillery_hit", shake: true },
+    SC_ZERGLING: { impact: "unstealth.wav" },
+    SC_BANELING: { launch: "blackcanon_shot.wav", impact: null },
+    SC_ROACH: { launch: "rocket_launch.wav", impact: "rocket_flying.wav" },
+    SC_RAVAGER: { launch: "volcan_eruption.wav", hit: "sc_fx_volcan_hit", impact: "volcan_hit.wav" },
+    SC_HYDRALISK: { launch: "talongunhit.wav", hit: "cannon_hit", impact: "mg_impact.wav" },
+    SC_BROODLING: { impact: "unstealth.wav" },
+    SC_MUTALISK: { launch: "missile_weapon_fire.wav", at: 680, hit: "mg_shot_air+flak+single", impact: "hoellium_move.wav" },
+    SC_CORRUPTOR: { launch: "baazoka_fire.wav", at: 680 }
+};
+
+function SC_spriteLaunch(s, id, direction, at, end)
+{
+    switch (id)
+    {
+    case "SC_RAVAGER": SC_flash(s, "sc_fx_volcan_eruption", 2, 23, at, 85); break;
+    case "SC_HYDRALISK": SC_flash(s, "flak_shot", 26, 14 + direction * 6, at, 40); break;
+    case "SC_SCOUT": SC_flash(s, "mg_shot_air", 32, 18 + direction * 6, at, 80); break;
+    case "SC_REAVER": SC_travel(s, "sc_fx_plasma", 1, 81, 46, 34, direction, at, end - at, 55); break;
+    case "SC_ARBITER": SC_travel(s, "sc_fx_dive", 1, 76, 81, 35, direction, 900, end - 900, 37); break;
+    case "SC_PHOENIX": SC_travel(s, "sc_fx_dive", 5, 21, 10, 80, direction, at, end - at, 75); break;
+    case "SC_CORRUPTOR":
+    case "SC_MUTALISK": SC_travel(s, "sc_fx_hoellium_die+mask", 5, 29, 15, 80, direction, at, end - at, 94, true); break;
+    }
+}
+
+
 // Both Viking forms use the same battle grid. Only the walker has river poses.
 function SC_vikingBattle(base, stem, airborne)
 {
@@ -164,7 +241,11 @@ function SC_vikingBattle(base, stem, airborne)
     {
         var dir = BATTLEANIMATION.getRelativePosition(u, target);
         pose(s, u, dir > 0 ? "+fire+up" : dir < 0 ? "+fire+down" : "+fire", 1);
-        if (airborne) { s.loadSound("missile_weapon_fire.wav", 1, 100); }
+        if (airborne)
+        {
+            SC_flash(s, "medium_shot", 22, 6 + dir * 6, 100, 100);
+            s.loadSound("missile_weapon_fire.wav", 1, 100);
+        }
         else
         {
             for (var i = 1; i < 7; i++) { s.loadSound("mg_weapon_fire.wav", 1, i * 100, 1, true); }
@@ -238,8 +319,8 @@ function SC_vehicleBattle(base, id, options)
         if (key === "yamato")
         {
             pose(s, u, "+fire", 1);
-            s.loadSound("nestlasercharge.wav", 1, 0);
-            s.loadSound("laserFire.wav", 1, 800);
+            s.loadSound("oozium_move.wav", 1, 0);
+            s.loadSound("blackcanon_shot.wav", 1, 800);
             return;
         }
         if (key === "missile") { pose(s, u, "+missile", 1); }
@@ -252,18 +333,36 @@ function SC_vehicleBattle(base, id, options)
         {
             for (var i = 1; i < 9; i += 2) { s.loadSound("mg_weapon_fire.wav", 1, i * 100, 1, true); }
         }
-        else { s.loadSound("missile_weapon_fire.wav", 1, 100); }
+        else
+        {
+            if (id === "SC_BANSHEE")
+            {
+                SC_flash(s, "rocket_launch+1", 19, 1, 100, 100);
+                SC_travel(s, "rocket_down", 5, 26, 10, 75, dir || -1, 100, 1100, 80);
+            }
+            s.loadSound("missile_weapon_fire.wav", 1, 100);
+        }
     };
     // Replace the inherited bomber bomb drop and stock aircraft volleys.
     animation.loadImpactUnitOverlayAnimation = function(s) { s.loadColorOverlayForLastLoadedFrame("#969696", 300, 1, 0); };
-    animation.getImpactDurationMS = function() { return 400; };
+    animation.getImpactDurationMS = function() { return id === "SC_GOLIATH" ? 700 : 400; };
     animation.loadImpactAnimation = function(s, u, target, weapon)
     {
         var key = attack(target, weapon);
         if (!key) { return; }
-        var hit = key === "yamato" ? "cannon_hit" : key === "guns" ? "mg_hit" : "rocket_hit";
+        if (key === "yamato")
+        {
+            SC_hit(s, "artillery_heavy_hit");
+            s.loadSound("explosion+land.wav", 1, 0);
+            return;
+        }
+        var hit = key === "guns" ? "mg_hit" : "rocket_hit";
         s.loadSprite(hit, false, s.getMaxUnitCount(), Qt.point(0, 20), 1, 1, 0, 0, true);
-        s.loadSound(key === "guns" ? "tank_hit.wav" : "impact_explosion.wav", 1, 0);
+        if (id === "SC_GOLIATH")
+        {
+            for (var i = 0; i < 4; ++i) { s.loadSound("mg_impact.wav", 1, i * 200, 1, true); }
+        }
+        else { s.loadSound("impact_explosion.wav", 1, 0); }
     };
     return animation;
 }
@@ -315,7 +414,7 @@ function SC_restoreVehiclePose(effect, map, id)
     if (unit && unit.getUnitID() === id) { unit.updateSprites(false); }
 }
 
-// Custom battle sheets have their effects baked into the fixed layer.
+// Additional cues layer over the approved fixed and team-color sheets.
 // Use the native casualty selector for squads so survivors keep their armor.
 function SC_protossBattle(base, id, art)
 {
@@ -329,6 +428,7 @@ function SC_spriteBattle(base, id, art)
     var count = art.single ? 1 : 5;
     var x = art.single ? 0 : -10;
     var y = art.height || 5;
+    var cue = SC_spriteCues[id] || {};
     var fireMs = art.fireMs || (art.frames === 18 ? 85 : 100);
     function layers(s, u, draw)
     {
@@ -382,18 +482,22 @@ function SC_spriteBattle(base, id, art)
         if (!art.frames) { pose(s, u, "", -1); return; }
         var direction = BATTLEANIMATION.getRelativePosition(u, target);
         pose(s, u, direction > 0 ? "+fire+up" : direction < 0 ? "+fire+down" : "+fire", 1, fireMs);
-        if (art.cues)
-        {
-            art.cues.forEach(function(frame) { s.loadSound(art.sound, 1, frame * fireMs); });
-            return;
-        }
-        s.loadSound(id === "SC_ZEALOT" ? "tank_hit.wav" : "laserFire.wav", 1, Math.floor(art.frames / 2) * fireMs);
+        var frames = art.cues || [Math.floor(art.frames / 2)];
+        var times = cue.at !== undefined ? [cue.at] : frames.map(function(frame) { return frame * fireMs; });
+        times.forEach(function(at) {
+            s.loadSound(cue.launch || art.sound || "laserFire.wav", 1, at);
+            SC_spriteLaunch(s, id, direction, at, art.frames * fireMs);
+        });
+        if (cue.travel) { s.loadSound(cue.travel, 1, 12 * fireMs); }
     };
     animation.getImpactDurationMS = function() { return 400; };
     animation.loadImpactUnitOverlayAnimation = function(s) { s.loadColorOverlayForLastLoadedFrame("#89dcff", 250, 1, 0); };
     animation.loadImpactAnimation = function(s)
     {
-        if (art.frames) { s.loadSound("impact_explosion.wav", 1, 0); }
+        if (!art.frames) { return; }
+        if (cue.hit) { SC_hit(s, cue.hit); }
+        if (cue.shake) { s.addBattleViewScreenshake(8, 0.95, 400, 0); }
+        if (cue.impact !== null) { s.loadSound(cue.impact || "impact_explosion.wav", 1, 0); }
     };
     function losses(s)
     {

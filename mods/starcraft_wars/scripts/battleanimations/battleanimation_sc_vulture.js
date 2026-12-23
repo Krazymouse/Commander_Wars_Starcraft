@@ -25,11 +25,21 @@ var BATTLEANIMATION_SC_VULTURE = (function () {
         BATTLEANIMATION.loadSpotterOrCoMini(s,u,false);
     };
     a.loadStopAnimation = function(s,u){ show(s,u,"+stop",1); };
-    a.loadFireAnimation = function(s,u){
+    a.loadFireAnimation = function(s,u,target){
         s.setUnitFrameDelay(75);
         show(s,u,"+fire",1);
-        s.loadSprite("light_shot",false,5,Qt.point(20,24),1,1,0,0);
-        for (var i=0;i<s.getUnitCount(5);++i) s.loadSound("tank_shot.wav",1,i*BATTLEANIMATION.defaultFrameDelay);
+        SC_flash(s, "bazooka_launch", 20, 12, 0, 95);
+        SC_travel(s, "bazooka_bh", 5, 26, 18, 83, BATTLEANIMATION.getRelativePosition(u,target), 0, 675, 100);
+        for (var i=0;i<s.getUnitCount(5);++i) s.loadSound("baazoka_fire.wav",1,i*75);
+    };
+    a.loadImpactUnitOverlayAnimation = function() {};
+    a.getImpactDurationMS = function() { return 500; };
+    a.loadImpactAnimation = function(s) {
+        SC_hit(s, "vehicle_dust");
+        for (var i=0;i<s.getUnitCount(5);++i) {
+            s.loadSound("tank_hit.wav",1,50+i*75);
+            s.loadSound("baazoka_fire.wav",1,100+i*75);
+        }
     };
     a.loadDyingAnimation = function(s,u){
         s.setUnitFrameDelay(0);

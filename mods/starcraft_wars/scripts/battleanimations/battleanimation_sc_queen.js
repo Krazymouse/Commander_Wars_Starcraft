@@ -29,8 +29,9 @@ var BATTLEANIMATION_SC_QUEEN = (function () {
     a.loadFireAnimation = function (s,u,target) {
         var dir = BATTLEANIMATION.getRelativePosition(u,target);
         pose(s,u,dir>0 ? "+fire+up" : dir<0 ? "+fire+down" : "+fire",85,false);
+        s.loadSound("stealthfighter_fire.wav",1,765);
     };
-    a.loadImpactAnimation = function (s) { s.loadSound("impact_explosion.wav",1,0); };
+    a.loadImpactAnimation = function (s) { s.loadSound("infantry_move.wav",1,0); };
     a.loadImpactUnitOverlayAnimation = function (s) { s.loadColorOverlayForLastLoadedFrame("#89dcff",250,1,0); };
     a.loadDyingAnimation = function (s,u) { pose(s,u,s.getDyingEndHp()>0 ? "+hit" : "+dying",100,false); };
     return a;
