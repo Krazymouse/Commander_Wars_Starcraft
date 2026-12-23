@@ -795,6 +795,38 @@ test("Zerg support animations follow movement, restore idle and respect cargo ch
     verify("overlord+unload", 1600, 100);
 });
 
+test("Lurker transitions restore idle during the final two frames at every animation speed", () =>
+{
+    let speed, wait;
+    const effect = {writeDataInt32() {}, setEndOfAnimationCall() {}, addTweenWait: ms => {wait = ms;}};
+    const ctx = vm.createContext({
+        GameEnums: { Recoloring_None: 0, Recoloring_Matrix: 1 },
+        GameAnimationFactory: { createAnimation: () => effect },
+        settings: { getAnimationSpeed: () => speed },
+    });
+    vm.runInContext(script, ctx);
+    const map = {getCurrentViewPlayer: () => ({})};
+    for (const [dest, key, sheet] of [
+        ["SC_LURKER_BURROWED", "lurkerDig", "sc_art_lurker_unburrowed+burrow"],
+        ["SC_LURKER_UNBURROWED", "lurkerEmerge", "sc_art_lurker_burrowed+unburrow"],
+    ])
+    {
+        const layers = [];
+        const unit = {getUnitID: () => dest, getX: () => 3, getY: () => 5, isStealthed: () => false,
+            resetSprites() {}, loadSpriteV2: (name, mode, flip, ms) => layers.push([name, ms])};
+        for (let setting = 1; setting <= 100; ++setting)
+        {
+            // Settings scales the end callback, while unit sprites use the supplied frame time directly.
+            speed = 100 / (101 - setting);
+            ctx.SC_castArtwork(unit, map, null, key, 16, 90);
+            const frame = Math.max(1, Math.round(90 / speed));
+            assert.deepEqual(layers.splice(0), [[sheet + "+mask", frame], [sheet, frame]]);
+            const elapsed = Math.floor(wait / speed);
+            assert.ok(elapsed >= 14 * frame && elapsed < 16 * frame, key + " at setting " + setting);
+        }
+    }
+});
+
 test("both Lurkers have complete paired atlases and one stationary attacker on land and river", () =>
 {
     for (const mobile of [true, false])

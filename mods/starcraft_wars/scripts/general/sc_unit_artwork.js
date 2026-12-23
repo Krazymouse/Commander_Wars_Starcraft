@@ -287,7 +287,20 @@ function SC_playVehiclePose(unit, map, key, frames, callback, ms)
     var name = SC_UNIT_ARTWORK[source][0] + key;
     effect.writeDataInt32(unit.getX());
     effect.writeDataInt32(unit.getY());
-    effect.addTweenWait(frames * ms);
+    // Unit sprite loops run on the unscaled clock. The completion tween uses animation speed.
+    // Both Lurker strips hold the destination on their last two cells. Restore during that hold.
+    var wait = frames * ms;
+    if ((key === "+burrow" && source === "SC_LURKER_UNBURROWED") ||
+        (key === "+unburrow" && source === "SC_LURKER_BURROWED"))
+    {
+        var speed = typeof settings !== "undefined" && settings.getAnimationSpeed ? settings.getAnimationSpeed() : 1;
+        if (speed > 0)
+        {
+            ms = Math.max(1, Math.round(ms / speed));
+            wait = Math.round((frames - 0.75) * ms * speed);
+        }
+    }
+    effect.addTweenWait(wait);
     effect.setEndOfAnimationCall(id, callback);
     unit.resetSprites();
     unit.loadSpriteV2(name + "+mask", GameEnums.Recoloring_Matrix, true, ms);
