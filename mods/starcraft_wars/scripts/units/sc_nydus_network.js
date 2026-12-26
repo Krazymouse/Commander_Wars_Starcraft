@@ -1,7 +1,7 @@
 var SC_NYDUS_NETWORK = SC_createZergUnit({
     unitId: "SC_NYDUS_NETWORK",
     name: qsTr("Nydus Network"),
-    description: qsTr("Ground units can enter and immediately emerge next to another owned Nydus structure without spending either structure’s action. Spend 200 energy and the Network’s action to spawn a Worm."),
+    description: qsTr("Unload here or at an owned Nydus exit, even after spawning. Only the passenger acts during transport. Spend 200 energy and the Network’s action to spawn a Worm."),
     cost: 0,
     movementType: "MOVE_SC_STATIONARY",
     movementPoints: 0,

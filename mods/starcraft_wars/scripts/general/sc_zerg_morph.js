@@ -1,7 +1,9 @@
 function SC_zergMorph(from, to, name, cost)
 {
     var script = Object.create(ACTION);
-    script.getName = script.getActionText = function() { return name; };
+    var label = cost ? qsTr("%1 (%2)").replace("%1", name)
+        .replace("%2", String(cost).replace(/\B(?=(\d{3})+(?!\d))/g, ",")) : name;
+    script.getName = script.getActionText = function() { return label; };
     script.getDescription = function()
     {
         return cost ? qsTr("Morph for %1 funds. Spends the unit’s action.").replace("%1", cost) :

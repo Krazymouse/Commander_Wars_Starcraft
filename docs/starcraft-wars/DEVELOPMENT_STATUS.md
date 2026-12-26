@@ -1,5 +1,9 @@
 # StarCraft Wars development status
 
+## v1.1.21 Archon, morph costs and Nydus logistics
+
+The [design update](StarCraft_Wars_GDD_v1.1.21.md), [damage matrix](StarCraft_Wars_Damage_Matrix_v1.1.21.csv) and [release notes](RELEASE_NOTES_v1.1.21.md) cover the Archon buff, paid morph labels, Immobilization Wave recharge and local or remote unloading from spent structures. All 126 automated checks passed. The official client completed the save/reload scenario and two local peers produced matching action records.
+
 ## v1.1.20 Psionic Storm and Adept movement
 
 The [design update](StarCraft_Wars_GDD_v1.1.20.md) and [release notes](RELEASE_NOTES_v1.1.20.md) cover lethal 3 HP Storm damage, the five-tile lightning animation and Adept base movement of 3. The [battle manifest](BATTLE_AV_v1.1.19.csv) and [damage matrix](StarCraft_Wars_Damage_Matrix_v1.1.17.csv) remain unchanged.

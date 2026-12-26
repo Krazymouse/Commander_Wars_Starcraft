@@ -255,3 +255,66 @@ test("Ordinary stored Nydus cargo unloads without spending the source or destina
     c.ACTION_SC_NYDUS_UNLOAD.perform(action(entrance,entrance.pos,[4,4,5,4]),map);
     assert.deepEqual([cargo.pos,cargo.moved,entrance.moved,exit.moved,entrance.cargo.length],[point(5,4),true,false,false,0]);
 });
+
+test("A spent Nydus carrier can unload at a legal corner without reactivating other actions", () =>
+{
+    for (const id of ["SC_NYDUS_NETWORK", "SC_NYDUS_WORM"])
+    {
+        const {context:c, map, add, point, action, selections} = fixture();
+        for (const script of ["ACTION_SC_ABILITIES", "ACTION_SC_SPAWN_NYDUS_WORM"])
+            vm.runInContext(fs.readFileSync(path.join(mod, "actions", script + ".js"), "utf8"), c);
+        c.SC_getEnergy = u => u.energy;
+        c[id] = {abilities: ["ACTION_SC_NYDUS_UNLOAD"]};
+        if (id === "SC_NYDUS_NETWORK") c[id].abilities.unshift("ACTION_SC_SPAWN_NYDUS_WORM");
+        const n = add(id, 0, 0, {moved:true, energy:200});
+        const cargo = add("SC_ZERGLING", 1, 0);
+        const unload = c.ACTION_SC_NYDUS_UNLOAD, menu = c.ACTION_SC_ABILITIES;
+        assert.equal(menu.canBePerformed(action(n), map), false);
+        n.loadUnit(cargo);
+        assert.equal(menu.canBePerformed(action(n), map), true);
+        assert.equal(c.ACTION_SC_SPAWN_NYDUS_WORM.canBePerformed(action(n), map), false);
+        assert.equal(unload.canBePerformed(action(n, point(1, 0)), map), false);
+        assert.deepEqual(selections(unload, action(n)), [n.pos]);
+        assert.deepEqual(selections(unload, action(n, n.pos, [0, 0])), [point(1, 0), point(0, 1)]);
+        assert.equal(c.SC_castTarget(action(n), map, n.pos), null);
+        for (const invalid of [[0,0,-1,0], [0,0,1,1], [0,0,0,0], [0,0,0,2]])
+        {
+            unload.perform(action(n, n.pos, invalid), map);
+            assert.equal(n.getLoadedUnit(0), cargo);
+        }
+        const a = action(n,n.pos,["ACTION_SC_NYDUS_UNLOAD",0,0,1,0]);
+        a.getInputStep = () => 3;
+        menu.perform(a,map);
+        assert.deepEqual([n.moved,n.energy,n.cargo.length,cargo.pos,cargo.moved], [true,200,0,point(1,0),true]);
+        assert.equal(menu.canBePerformed(action(n), map), false);
+    }
+});
+
+test("Nydus exit eligibility is checked again at execution and failed orders keep cargo", () =>
+{
+    const {context:c, map, add, point, enemy, action, selections} = fixture();
+    const n = add("SC_NYDUS_WORM",0,0,{moved:true});
+    const exit = add("SC_NYDUS_NETWORK",4,4,{energy:0});
+    const cargo = add("SC_ZERGLING",0,1);
+    n.loadUnit(cargo);
+    add("SC_ZERGLING",1,0);
+    map.getTerrain(0,1).blocked = true;
+    const unload = c.ACTION_SC_NYDUS_UNLOAD;
+    const order = action(n,n.pos,[4,4,3,4]);
+    assert.deepEqual(selections(unload,action(n)), [exit.pos]);
+    for (const [u,key,bad] of [[exit,"owner",enemy],[exit,"neural",1],[n,"neural",1],[n,"stasis",true]])
+    {
+        const prev = u[key];
+        u[key] = bad;
+        assert.equal(unload.canBePerformed(action(n),map),false);
+        unload.perform(order,map);
+        assert.equal(n.getLoadedUnit(0),cargo);
+        u[key] = prev;
+    }
+    map.getTerrain(3,4).blocked = true;
+    unload.perform(order,map);
+    assert.equal(n.getLoadedUnit(0),cargo);
+    map.getTerrain(3,4).blocked = false;
+    unload.perform(order,map);
+    assert.deepEqual([cargo.pos,cargo.moved,n.moved,exit.moved,exit.energy], [point(3,4),true,true,false,0]);
+});

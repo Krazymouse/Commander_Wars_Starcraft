@@ -74,7 +74,8 @@ function SC_installNydusLoadHook()
 
 function SC_nydusTravelArtwork(entrance, exit, map)
 {
-    [entrance, exit].forEach(function(unit)
+    var structures = entrance === exit ? [entrance] : [entrance, exit];
+    structures.forEach(function(unit)
     {
         if (unit && SC_NYDUS_IDS.indexOf(unit.getUnitID()) >= 0)
         {

@@ -98,7 +98,7 @@ CO_SC_KERRIGAN.getPowerDescription = function()
 CO_SC_KERRIGAN.getSuperPowerName = function() { return qsTr("Immobilization Wave"); };
 CO_SC_KERRIGAN.getSuperPowerDescription = function()
 {
-    return qsTr("Deal 1 nonlethal HP to all enemy ground and air units and prevent their counterattacks until your next turn. Gain +10 firepower and defence.");
+    return qsTr("Deal 1 nonlethal HP to all enemy ground and air units and prevent their counterattacks until your next turn. Fully recharge your existing Nydus Network without restoring its action. Gain +10 firepower and defence.");
 };
 CO_SC_KERRIGAN.getPowerSentences = function() { return [qsTr("The Swarm endures.")]; };
 CO_SC_KERRIGAN.getOffensiveBonus = function(co, attacker)
@@ -152,7 +152,11 @@ CO_SC_KERRIGAN.activateSuperpower = function(co, powerMode, map)
     SC_zergEachTile(map, function(terrain)
     {
         var unit = terrain.getUnit();
-        if (unit && owner.isEnemy(unit.getOwner()) && SC_isGroundOrAir(unit) && !SC_isJumpingIn(unit))
+        if (unit && unit.getOwner() === owner && unit.getUnitID() === "SC_NYDUS_NETWORK")
+        {
+            SC_setEnergy(unit, SC_ENERGY_MAX);
+        }
+        else if (unit && owner.isEnemy(unit.getOwner()) && SC_isGroundOrAir(unit) && !SC_isJumpingIn(unit))
         {
             SC_zergDamage(unit);
             SC_setZergUnitStatus(unit, SC_WAVE, owner.getPlayerID() + 1, map);

@@ -1,4 +1,4 @@
-function SC_actionUnit(action, map, unitId, executing)
+function SC_actionUnit(action, map, unitId, executing, nydusUnload = false)
 {
     var unit = action.getTargetUnit();
     var from = action.getTarget();
@@ -7,6 +7,7 @@ function SC_actionUnit(action, map, unitId, executing)
         SC_isInStasis(unit) || !map.onMap(to.x, to.y) ||
         (unitId === "SC_ARBITER" && unit.getLoadedUnitCount() > 0 && SC_distance(from, to) !== 0) ||
         (unit.getUnitID() === "SC_WARP_PRISM" && SC_isPrismPhased(unit) && SC_distance(from, to) !== 0) ||
+        !(nydusUnload && SC_NYDUS_IDS.indexOf(unit.getUnitID()) >= 0 && SC_distance(from, to) === 0) &&
         !ACTION.isEmptyFieldAndHasNotMoved(action, unit, to, from, map))
     {
         return null;
@@ -59,6 +60,14 @@ function SC_createUnitAction(spec)
             qsTr("%1 (%2)").replace("%1", spec.name).replace("%2", spec.energy || 0);
     };
 
+    // A stationary Nydus unload can use the source as its exit, even after spawning.
+    // Other casts still treat the original tile as vacated.
+    function castTarget(action, map, point)
+    {
+        return spec.nydusUnload && SC_distance(point, action.getTarget()) === 0 ?
+            action.getTargetUnit() : SC_castTarget(action, map, point);
+    }
+
     function eligible(unit)
     {
         return (spec.energy === undefined || SC_getEnergy(unit) >= spec.energy) && (!spec.ready || spec.ready(unit));
@@ -79,7 +88,7 @@ function SC_createUnitAction(spec)
         return map.onMap(point.x, point.y) && (!spec.range ||
             (SC_distance(action.getActionTarget(), point) >= 1 &&
              SC_distance(action.getActionTarget(), point) <= spec.range)) &&
-            spec.target(unit, SC_castTarget(action, map, point), point, map, action) &&
+            spec.target(unit, castTarget(action, map, point), point, map, action) &&
             (!spec.landing || findLanding(unit, action, map, point, function() { return true; }));
     }
 
@@ -119,7 +128,7 @@ function SC_createUnitAction(spec)
 
     script.canBePerformed = function(action, map)
     {
-        var unit = SC_actionUnit(action, map, spec.unit, false);
+        var unit = SC_actionUnit(action, map, spec.unit, false, spec.nydusUnload);
         return !!unit && eligible(unit) &&
             (!spec.stationary || SC_distance(action.getTarget(), action.getActionTarget()) === 0) &&
             (!spec.target ||
@@ -136,7 +145,7 @@ function SC_createUnitAction(spec)
         script.getStepInputType = function() { return "FIELD"; };
         script.getStepData = function(action, data, map, stepOffset = 0)
         {
-            var unit = SC_actionUnit(action, map, spec.unit, false);
+            var unit = SC_actionUnit(action, map, spec.unit, false, spec.nydusUnload);
             data.setColor("#C800FFFF");
             if (unit && eligible(unit))
             {
@@ -156,7 +165,7 @@ function SC_createUnitAction(spec)
 
     script.perform = function(action, map, stepOffset = 0)
     {
-        var unit = SC_actionUnit(action, map, spec.unit, true);
+        var unit = SC_actionUnit(action, map, spec.unit, true, spec.nydusUnload);
         if (!unit || !eligible(unit) || !script.isFinalStep(action, map, stepOffset) ||
             (spec.stationary && SC_distance(action.getTarget(), action.getActionTarget()) !== 0))
         {
@@ -173,7 +182,7 @@ function SC_createUnitAction(spec)
             {
                 return;
             }
-            target = SC_castTarget(action, map, point);
+            target = castTarget(action, map, point);
             if (spec.landing)
             {
                 landing = Qt.point(action.readDataInt32(), action.readDataInt32());
@@ -183,7 +192,7 @@ function SC_createUnitAction(spec)
                 }
             }
         }
-        var walking = SC_moveForAction(unit, action, map);
+        var walking = spec.nydusUnload ? null : SC_moveForAction(unit, action, map);
         if (spec.apply(unit, target, point, map, walking, landing) === false)
         {
             return;

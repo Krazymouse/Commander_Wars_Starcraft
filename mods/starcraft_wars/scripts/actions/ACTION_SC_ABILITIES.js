@@ -25,7 +25,12 @@ function SC_selectedAbility(action)
 ACTION_SC_ABILITIES.canBePerformed = function(action, map)
 {
     var unit = action.getTargetUnit();
-    return SC_listAbilities(action).length > 0 && !!SC_actionUnit(action, map, unit.getUnitID(), false);
+    var abilities = SC_listAbilities(action);
+    if (!abilities.length) { return false; }
+    if (SC_actionUnit(action, map, unit.getUnitID(), false)) { return true; }
+    // Keep the submenu accessible on a spent carrier only for a legal unload.
+    return abilities.indexOf("ACTION_SC_NYDUS_UNLOAD") >= 0 &&
+        ACTION_SC_NYDUS_UNLOAD.canBePerformed(action, map);
 };
 
 ACTION_SC_ABILITIES.isFinalStep = function(action, map)
