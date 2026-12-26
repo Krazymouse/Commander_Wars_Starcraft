@@ -8,6 +8,7 @@ const tabs = [
   "Visual Effects Library",
   "Overworld Sandbox",
   "Review Decisions",
+  "Psionic Storm",
 ];
 const statuses = ["Unreviewed", "Keep", "Adapt", "Replace", "Favorite"];
 const fx = Object.values(media).filter((a) => ["combat", "mapfx", "terrain"].includes(a.type));
@@ -103,6 +104,9 @@ function stop() {
 function go(n) {
   stop();
   page = n;
+  if (n === 6 || location.hash === "#storm")
+    history.replaceState(null, "", n === 6 ? "#storm" : location.pathname + location.search);
+  document.querySelector("header .primary").style.display = n === 6 ? "none" : "";
   animate = () => {};
   $("nav").innerHTML = tabs.map((t, i) => button(t, "go(" + i + ")", i === n ? "active" : "")).join("");
   $("main").innerHTML =
@@ -116,9 +120,10 @@ function go(n) {
       fx.length + " sheets",
       "Browser simulation · Local only",
       "Stored in this browser",
+      "Browser simulation · Creative review",
     ][n] +
     '</span></div><div id="body"></div>';
-  [battle, audit, () => library(true), () => library(false), overworld, decisions][n]();
+  [battle, audit, () => library(true), () => library(false), overworld, decisions, stormReview][n]();
 }
 function thumb(u) {
   return '<canvas class="thumb" width="64" height="56" data-unit="' + u.id + '"></canvas>';
@@ -275,7 +280,7 @@ function audit() {
       '</code></div><div class="sp ' +
       (u.changed ? "two comp" : "") +
       '">' +
-      column("Current · 1.1.19", view(u, false)) +
+      column("Current · 1.1.20", view(u, false)) +
       (u.changed ? column("Before · 1.1.18", view(u, true)) : "") +
       '</div><p class="sub sp">Full health · Times from attack start. Target settings preview poses and do not determine attack eligibility.</p>';
     $("variant").onchange = (e) => {
@@ -816,6 +821,7 @@ function library(audio) {
 }
 function overworld() {
   $("body").innerHTML =
+    button("Preview Psionic Storm →", "go(6)", "sp") +
     '<div class="grid"><div class="panel map grass" id="tiles">' +
     Array.from(
       { length: 35 },
@@ -933,5 +939,189 @@ function render(t) {
   animate(t);
   requestAnimationFrame(render);
 }
-go(0);
+go(location.hash === "#storm" ? 6 : 0);
 requestAnimationFrame(render);
+function stormReview() {
+  $("body").innerHTML = `<div class="grid storm">
+    <section class="panel pad">
+      <div class="row between"><h2>High Templar</h2><span class="badge" id="tileCount"></span></div>
+      <div class="stormStage"><canvas id="stormMap" width="576" height="448" aria-label="Select any tile to cast Psionic Storm"></canvas></div>
+      <div class="row between"><span class="sub">Click a tile to move the target</span><span class="sub" id="position"></span></div>
+    </section>
+    <section class="panel pad">
+      <div class="row between"><h2>Playback</h2><span id="phase" class="badge"></span></div>
+      <div class="row sp"><button class="primary" id="playStorm">Pause</button><button id="castAgain">Replay</button><label><input type="checkbox" id="repeatStorm" checked> Loop</label></div>
+      <div class="two sp">${select(
+        "stormSpeed",
+        "Speed",
+        [
+          ["0.25", "¼ speed"],
+          ["0.5", "½ speed"],
+          ["1", "Native"],
+          ["2", "Double"],
+        ],
+        "1",
+      )}
+      ${select(
+        "stormZoom",
+        "Zoom",
+        [
+          ["32", "1×"],
+          ["64", "2×"],
+        ],
+        "64",
+      )}</div>
+      <div class="row between sp"><h2>Discharge</h2><span class="sub">12 frames · 80 ms each</span></div>
+      <div id="stormFrames" class="sp">${Array.from({ length: 12 }, (_, i) => `<button aria-label="Frame ${i + 1}"><canvas width="48" height="48"></canvas>${i + 1}</button>`).join("")}</div>
+      <div class="row sp"><h2>Target</h2><button id="center">Center</button><button id="edge">Edge</button><button id="corner">Corner</button></div>
+      <div class="two sp">${select("stormBG", "Background", ["Grass", "Dark", "Light", "Checker"], "Grass")}
+      ${select("stormView", "Visibility", ["All visible", "Center fogged", "West fogged"], "All visible")}</div>
+      <div class="row sp"><label><input type="checkbox" id="models" checked> Units</label><label><input type="checkbox" id="gridLines" checked> Tile grid</label></div>
+    </section>
+  </div>`;
+  const map = $("stormMap"),
+    ctx = map.getContext("2d");
+  const parts = [
+    ["core", 0, 0, "MARINE"],
+    ["north", 0, -1, "ROACH"],
+    ["east", 1, 0, "ZEALOT"],
+    ["south", 0, 1, "HYDRALISK"],
+    ["west", -1, 0, "MARAUDER"],
+  ];
+  // The stock plains texture encodes palette indices in the red channel.
+  // Approximate the summer palette from the native capture on a separate canvas.
+  const indices = image("media/plains+0.png"),
+    grass = document.createElement("canvas");
+  grass.width = grass.height = 16;
+  indices.decode().then(() => {
+    const surface = grass.getContext("2d");
+    surface.drawImage(indices, 0, 0);
+    surface.globalCompositeOperation = "lighter";
+    surface.fillStyle = "#80dc28";
+    surface.fillRect(0, 0, 16, 16);
+  });
+  let x = 4,
+    y = 3,
+    elapsed = matchMedia("(prefers-reduced-motion: reduce)").matches ? 480 : 0,
+    last = performance.now(),
+    playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const buttons = Array.from($("stormFrames").children);
+  function playback(on) {
+    playing = on;
+    last = performance.now();
+    $("playStorm").textContent = playing ? "Pause" : "Play";
+  }
+  function restart() {
+    elapsed = 0;
+    playback(true);
+  }
+  function target(a, b) {
+    x = a;
+    y = b;
+    restart();
+  }
+  $("center").onclick = () => target(4, 3);
+  $("edge").onclick = () => target(0, 3);
+  $("corner").onclick = () => target(8, 0);
+  map.onclick = (event) => {
+    const r = map.getBoundingClientRect();
+    target(
+      Math.min(8, Math.floor(((event.clientX - r.left) * 9) / r.width)),
+      Math.min(6, Math.floor(((event.clientY - r.top) * 7) / r.height)),
+    );
+  };
+  $("castAgain").onclick = restart;
+  $("playStorm").onclick = () => {
+    if (elapsed >= 1280) restart();
+    else playback(!playing);
+  };
+  buttons.forEach((btn, i) => {
+    btn.onclick = () => {
+      playback(false);
+      elapsed = 240 + i * 80;
+    };
+  });
+  const strips = parts.map(([key]) => image(media["sc_storm_" + key].src));
+  Promise.all(strips.map((img) => img.decode())).then(() => {
+    buttons.forEach((btn, i) => {
+      const c = btn.firstChild.getContext("2d");
+      parts.forEach(([, dx, dy], j) =>
+        c.drawImage(strips[j], i * 64, 0, 64, 64, (dx + 1) * 16, (dy + 1) * 16, 16, 16),
+      );
+    });
+  });
+  playback(playing);
+  animate = (now) => {
+    if (playing) {
+      elapsed += Math.max(0, now - last) * Number($("stormSpeed").value);
+      if (!$("repeatStorm").checked && elapsed >= 1280) {
+        elapsed = 1280;
+        playback(false);
+      } else elapsed %= 2020;
+    }
+    last = now;
+    const frame = Math.floor((elapsed - 240) / 80),
+      size = +$("stormZoom").value;
+    const fog = ["", "core", "west"][$("stormView").selectedIndex];
+    const bg = $("stormBG").value;
+    if (map.width !== 9 * size) {
+      map.width = 9 * size;
+      map.height = 7 * size;
+    }
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, map.width, map.height);
+    for (let b = 0; b < 7; b++)
+      for (let a = 0; a < 9; a++) {
+        if (bg === "Grass") {
+          ctx.drawImage(grass, a * size, b * size, size, size);
+          ctx.fillStyle = "rgba(14,30,38,0.34)";
+        } else
+          ctx.fillStyle =
+            bg === "Light" ? "#ebeefa" : bg === "Checker" ? ((a + b) % 2 ? "#364059" : "#252c3d") : "#101423";
+        ctx.fillRect(a * size, b * size, size, size);
+        if ($("gridLines").checked) {
+          ctx.strokeStyle = "rgba(103,139,164,0.27)";
+          ctx.strokeRect(a * size + 0.5, b * size + 0.5, size - 1, size - 1);
+        }
+      }
+    function model(unit, a, b, cast = false) {
+      if (!$("models").checked) return;
+      const u = one("SC_" + unit),
+        gesture = cast && elapsed < 1280;
+      actor(
+        ctx,
+        u,
+        "map_" + u.stem + (gesture ? "+cast" : ""),
+        elapsed,
+        (a + 0.5) * size,
+        (b + 0.5) * size,
+        size / 64,
+        false,
+        gesture ? 80 : 200,
+        cast ? "#fa4545" : "#4e91ff",
+        !gesture,
+      );
+    }
+    model("HIGH_TEMPLAR", x < 3 ? x + 3 : x - 3, y, true);
+    model("GHOST", x + 1, y + 1);
+    let count = 0;
+    for (const [key, dx, dy, unit] of parts) {
+      const a = x + dx,
+        b = y + dy;
+      if (a < 0 || b < 0 || a >= 9 || b >= 7) continue;
+      if (fog === key) {
+        ctx.fillStyle = "rgba(13,19,30,0.82)";
+        ctx.fillRect(a * size, b * size, size, size);
+        continue;
+      }
+      count++;
+      model(unit, a, b);
+      if (frame >= 0 && frame < 12)
+        draw(ctx, "sc_storm_" + key, frame * 80, (a + 0.5) * size, (b + 0.5) * size, size / 64, false, 80);
+    }
+    $("position").textContent = "Tile (" + (x + 1) + ", " + (y + 1) + ")";
+    $("tileCount").textContent = count + " visible tiles";
+    $("phase").textContent = frame < 0 ? "Casting" : frame >= 12 ? "Recovery" : "Frame " + (frame + 1) + " / 12";
+    buttons.forEach((btn, i) => btn.classList.toggle("active", i === frame));
+  };
+}

@@ -4,5 +4,10 @@
     <image file="sc_medic_heal.png" cols="8" rows="1" />
     <image file="sc_medic_resupply.png" cols="8" rows="1" />
     <image file="sc_art_warp_prism+phase+arrival.png" cols="20" rows="1" />
+    <image file="sc_storm_core.png" cols="12" rows="1" />
+    <image file="sc_storm_north.png" cols="12" rows="1" />
+    <image file="sc_storm_east.png" cols="12" rows="1" />
+    <image file="sc_storm_south.png" cols="12" rows="1" />
+    <image file="sc_storm_west.png" cols="12" rows="1" />
   </atlas>
 </resources>

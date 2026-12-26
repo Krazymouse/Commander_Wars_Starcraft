@@ -10,7 +10,7 @@ python3 mods/starcraft_wars/package_mod.py --output-dir work/explorer
 python3 -m http.server 3000 --bind 127.0.0.1 --directory work/explorer
 ```
 
-Open http://127.0.0.1:3000/ in a browser. The page does not write game files. Review decisions use local storage. Export decisions before changing browser origins.
+Open http://127.0.0.1:3000/ in a browser. For the interactive Psionic Storm preview, open http://127.0.0.1:3000/#storm and click any tile to move the target. The preview uses the five in-game strips and simulates fog and boundary clipping. The page does not write game files. Review decisions use local storage. Export decisions before changing browser origins.
 
 The build reads XML frame counts, PNG headers and WAV files. The callback recorder in `mods/starcraft_wars/tests/battle_manifest.cjs` executes the stock base scripts and mod overrides with full-health unit fixtures. It skips CO miniatures and uses a five-model target. The roster compares only direct attack assignments and separately lists map movement audio. The browser uses representative colors and a continuous path between the two sides. Its library includes both original sheets and local aliases. A preview without a recorded cue uses the 100 ms engine frame default. The simulation does not enforce target restrictions.
 

@@ -53,8 +53,21 @@ atlas(
 );
 atlas(stock, "animations", "mapfx", () => true);
 atlas(mod, "animations", "mapfx", () => true);
+for (const tile of ["core", "north", "east", "south", "west"]) {
+  const strip = media["sc_storm_" + tile];
+  if (strip.cols !== 12 || strip.width !== 64 || strip.height !== 64) throw Error(strip.file);
+  strip.frame = 80;
+  strip.used = { "High Templar · Psionic Storm": true };
+}
 atlas(stock, "terrain", "terrain", (x) => ["fire.png", "plasma/plasma.png"].includes(x));
-atlas(mod, "units", "map", (x) => units.some((u) => u.stem + ".png" === x || u.stem + "+mask.png" === x));
+atlas(
+  mod,
+  "units",
+  "map",
+  (x) =>
+    x.startsWith("sc_art_high_templar+cast") ||
+    units.some((u) => u.stem + ".png" === x || u.stem + "+mask.png" === x),
+);
 atlas(stock, "units", "map", (x) => x === "air/black_bomb+mask.png");
 for (const file of [
   "game/battlesprites/background/back_planes.png",
@@ -84,7 +97,7 @@ for (const [i, u] of units.entries()) {
   if (media[u.move]) (media[u.move].used ??= {})[u.name] = true;
 }
 const manifest = {
-  version: "1.1.19",
+  version: "1.1.20",
   baseline: baseline ? "5be2fe692f1ac0f7a330da18b4a38303fa6c7ed4" : null,
   timing:
     "Attack-relative milliseconds at native speed, full HP against a five-model target. Impact is a separate engine phase. Variants are presentation probes, not target eligibility. Pose includes fixed artwork. Events are additional scripted layers. Empty variants mean no direct weapon.",

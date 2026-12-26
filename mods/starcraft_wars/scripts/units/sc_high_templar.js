@@ -1,6 +1,6 @@
 var SC_HIGH_TEMPLAR = SC_createUnit({
     name: qsTr("High Templar"),
-    description: qsTr("Unarmed infantry. Psionic Storm costs 100 energy. Khaydarin Amulet improves energy regeneration and starting energy."),
+    description: qsTr("Unarmed infantry. Psionic Storm costs 100 energy and deals 3 HP damage in a five-tile cross. It can destroy friendly and enemy units. Khaydarin Amulet improves energy regeneration and starting energy."),
     cost: 8000,
     movementType: "MOVE_MECH",
     movementPoints: 2,

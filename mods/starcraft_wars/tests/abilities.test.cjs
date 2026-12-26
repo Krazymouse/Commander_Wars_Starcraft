@@ -122,6 +122,7 @@ function fixture()
             unloadIconAndDuration() { this.icon = null; },
             setHidden(value) { this.hidden = value; },
             removeUnit() { this.position = null; },
+            killUnit() { this.kills = (this.kills || 0) + 1; this.removeUnit(); },
             moveUnitToField(x,y) { this.position = point(x,y); },
             getUnitType() { return this.type; },
             getPosition() { return this.position; },
@@ -246,12 +247,12 @@ test("Heal and Resupply isolate their targets, resources and effects", () =>
     assert.equal(aircraft.ammo, 3);
 });
 
-test("Storm targets fogged or empty tiles and uses a nonlethal cross after movement", () =>
+test("Storm after movement hits the caster, allies and hidden units but skips diagonals", () =>
 {
     const { context, ally, b, add, map, point, action, ability } = fixture();
     const caster = add("SC_HIGH_TEMPLAR", 1, 1, { hp: 6.7 });
     const observer = add("SC_OBSERVER", 3, 1, { type: 4, owner: b, hidden: true, hp: 1.6 });
-    const belowFloor = add("SC_MARINE", 3, 0, { hp: 0.7 });
+    const marine = add("SC_MARINE", 3, 0, { hp: 0.7 });
     const allyUnit = add("SC_ZEALOT", 3, 2, { owner: ally, hp: 9 });
     const enemy = add("SC_TEMPEST", 4, 2, { owner: b, type: 4, hp: 9 });
     const storm = ability("PSIONIC_STORM");
@@ -262,8 +263,47 @@ test("Storm targets fogged or empty tiles and uses a nonlethal cross after movem
     assert.ok(preview.some((p) => p.x === 3 && p.y === 1));
     assert.ok(preview.some((p) => p.x === 0 && p.y === 0));
     storm.perform(action(caster, point(2, 1), observer.position), map);
-    assert.deepEqual([caster.hp, observer.hp, belowFloor.hp, allyUnit.hp, enemy.hp, context.SC_getEnergy(caster), caster.moved],
-        [4.7, 1, 0.7, 7, 9, 0, true]);
+    assert.deepEqual([caster.hp, observer.kills, marine.kills, allyUnit.hp, enemy.hp, context.SC_getEnergy(caster), caster.moved],
+        [3.7, 1, 1, 6, 9, 0, true]);
+    assert.equal(map.getTerrain(3, 1).getUnit(), null);
+});
+
+test("Storm kills at 3 HP, preserves fractional survivors and leaves orbital strikes nonlethal", () =>
+{
+    const { context, b, add, map, point, action, ability } = fixture();
+    const caster = add("SC_HIGH_TEMPLAR", 4, 3);
+    const victim = add("SC_MARINE", 6, 2, { owner: b, hp: 3 });
+    const survivor = add("SC_SCOUT", 7, 3, { owner: b, hp: 3.5 });
+    const ally = add("SC_ZEALOT", 5, 3, { hp: 1 });
+    // Empty, fogged center. The three occupied arms still resolve.
+    ability("PSIONIC_STORM").perform(action(caster, caster.position, point(6, 3)), map);
+    assert.deepEqual([victim.hp, victim.kills, survivor.hp, ally.kills], [0, 1, 0.5, 1]);
+    const weak = add("SC_MARINE", 6, 3, { owner: b, hp: 3 });
+    context.SC_damageCross(map, point(6, 3), 3);
+    assert.deepEqual([weak.hp, weak.kills, survivor.hp], [1, undefined, 0.5]);
+});
+
+test("A lethal Storm hides the death cue for a cloaked unit but still completes native removal", () =>
+{
+    const { context, a, b, add, map, point, action, ability } = fixture();
+    const caster = add("SC_HIGH_TEMPLAR", 1, 1);
+    map.getCurrentViewPlayer = () => a;
+    const death = {
+        setStartOfAnimationCall(id, fn) { this.start = () => context[id][fn](this, map); },
+        setVisible(value) { this.visible = value; },
+        setSound(file, loops, delay, volume) { this.volume = volume; },
+    };
+    const unit = add("SC_GHOST", 3, 1, { owner: b, hidden: true, hp: 3 });
+    unit.killUnit = () => death;
+    context.UNIT.onKilled = (animation, board) => {
+        assert.equal(board, map);
+        assert.equal(animation.visible, false);
+        unit.removeUnit();
+    };
+    ability("PSIONIC_STORM").perform(action(caster, caster.position, unit.position), map);
+    assert.equal(death.volume, 0);
+    death.start();
+    assert.equal(unit.position, null);
 });
 
 test("Recall moves a ready carrier without spending its action and locks movement while loaded", () =>
@@ -827,7 +867,95 @@ test("Immortal absorbs one spell hit per unit across Storm and Zerg damage", () 
     assert.equal(first.hp, 10);
     assert.equal(context.SC_hasBarrier(second), true);
     ability("PSIONIC_STORM").perform(action(caster, point(2, 1), first.position), map);
-    assert.deepEqual([first.hp, second.hp, refreshes], [8, 10, 2]);
+    assert.deepEqual([first.hp, second.hp, refreshes], [7, 10, 2]);
     context.SC_zergDamage(second);
     assert.equal(second.hp, 9);
+});
+
+test("Storm queues one target-centered overlay after walking and keeps the caster callback", () =>
+{
+    const { context, a, add, map, point, action, ability } = fixture();
+    const unit = add("SC_HIGH_TEMPLAR", 1, 1);
+    const storm = ability("PSIONIC_STORM");
+    const calls = [], sprites = [], queued = [], payload = [];
+    const effect = { addSprite: (...args) => sprites.push(args) };
+    const walk = {
+        writeDataInt32: n => payload.push(n),
+        setEndOfAnimationCall: (...args) => payload.push(...args),
+        queueAnimation: animation => queued.push(animation),
+    };
+    context.Global.SC_HIGH_TEMPLAR = { doWalkingAnimation: () => walk };
+    map.getCurrentViewPlayer = () => a;
+    context.GameAnimationFactory = { createAnimation(m, ...args) {
+        assert.equal(m, map);
+        calls.push(args);
+        return effect;
+    }};
+    storm.perform(action(unit, point(2,1), point(6,1)), map);
+    assert.deepEqual(calls, []);
+    storm.perform(action(unit, point(2,1), point(4,1)), map);
+    assert.deepEqual(payload, [2, 1, "SC_HIGH_TEMPLAR", "cast"]);
+    assert.deepEqual(calls, [[4, 1, 80]]);
+    assert.deepEqual(queued, [effect]);
+    assert.deepEqual(sprites, [["core",0,0],["north",0,-32],["east",32,0],["south",0,32],["west",-32,0]]
+        .map(([id,x,y]) => ["sc_storm_" + id, x, y, 0, 0.5, 240, 1]));
+    assert.equal(context.SC_getEnergy(unit), 0);
+    storm.perform(action(unit, unit.position, point(4,1)), map);
+    assert.equal(calls.length, 1);
+});
+
+test("Storm queues a lethal self-hit after walking and discharging", () =>
+{
+    const { context, a, add, map, point, action, ability } = fixture();
+    const caster = add("SC_HIGH_TEMPLAR", 1, 1, { hp: 3 });
+    const queued = [];
+    const walk = {
+        writeDataInt32() {}, setEndOfAnimationCall() {},
+        queueAnimation: animation => queued.push(["walk", animation]),
+    };
+    const effect = {
+        addSprite() {},
+        queueAnimation: animation => queued.push(["storm", animation]),
+    };
+    const death = {};
+    caster.killUnit = () => death;
+    context.Global.SC_HIGH_TEMPLAR = { doWalkingAnimation: () => walk };
+    context.GameAnimationFactory = { createAnimation: () => effect };
+    map.getCurrentViewPlayer = () => a;
+    ability("PSIONIC_STORM").perform(action(caster, point(2, 1), point(3, 1)), map);
+    assert.deepEqual(queued, [["walk", effect], ["storm", death]]);
+    assert.deepEqual([caster.hp, caster.moved, context.SC_getEnergy(caster)], [0, true, 0]);
+});
+
+test("Storm clips individual arms to terrain visibility and map edges without reading occupants", () =>
+{
+    const { context, map, point, ability } = fixture();
+    let effects = 0;
+    const sprites = [];
+    context.GameAnimationFactory = { createAnimation() {
+        ++effects;
+        return { addSprite: id => sprites.push(id) };
+    }};
+    map.getTerrain = () => assert.fail("Storm presentation must not inspect units");
+    const storm = ability("PSIONIC_STORM");
+    for (let mask = 0; mask < 32; ++mask)
+    {
+        const names = ["core", "north", "east", "south", "west"];
+        const fields = ["3,3", "3,2", "4,3", "3,4", "2,3"];
+        map.getCurrentViewPlayer = () => ({getFieldVisibleType: (x,y) =>
+            mask & (1 << fields.indexOf(x + "," + y)) ? context.GameEnums.VisionType_Clear : 0});
+        const before = effects;
+        storm.showCross(point(3,3), map, null);
+        assert.equal(effects - before, mask === 0 ? 0 : 1);
+        assert.deepEqual(sprites.splice(0), names.filter((_,i) => mask & (1 << i)).map(n => "sc_storm_" + n));
+    }
+    map.getCurrentViewPlayer = () => ({getFieldVisibleType(x,y) {
+        assert.ok(map.onMap(x,y));
+        return context.GameEnums.VisionType_Clear;
+    }});
+    for (const x of [0, 1, 7]) for (const y of [0, 1, 7])
+    {
+        storm.showCross(point(x,y), map, null);
+        assert.equal(sprites.splice(0).length, 3 + Number(x === 1) + Number(y === 1));
+    }
 });

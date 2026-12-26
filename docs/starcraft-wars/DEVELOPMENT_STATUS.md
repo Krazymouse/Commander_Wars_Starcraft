@@ -1,5 +1,11 @@
 # StarCraft Wars development status
 
+## v1.1.20 Psionic Storm and Adept movement
+
+The [design update](StarCraft_Wars_GDD_v1.1.20.md) and [release notes](RELEASE_NOTES_v1.1.20.md) cover lethal 3 HP Storm damage, the five-tile lightning animation and Adept base movement of 3. The [battle manifest](BATTLE_AV_v1.1.19.csv) and [damage matrix](StarCraft_Wars_Damage_Matrix_v1.1.17.csv) remain unchanged.
+
+All 122 automated tests passed. Coverage includes fractional HP, friendly fire, fatal self-hits after movement, barrier absorption, hidden casualties, all 32 cross visibility masks and the nonlethal floor for Orbital Strikes. The official Linux client reported 3 base movement for the Adept. Storm removed units at 3 HP or less and left a 3.5 HP target at 0.5 HP. In a local two-client match, both peers logged a single Storm, three unit removals, identical survivor HP and 25 remaining energy. The Explorer preview is available at `#storm`.
+
 ## v1.1.19 Battle effects and audio
 
 The [release notes](RELEASE_NOTES_v1.1.19.md) cover the 28 updated forms, asset corrections, native playback checks and remaining coverage limits. The [49-form manifest](BATTLE_AV_v1.1.19.csv) records attack-relative timings. The [Explorer build guide](../../tools/starcraft-wars-explorer/README.md) explains how to compare the mod against 5be2fe6. All 117 automated tests passed, including the unchanged damage matrix. Gameplay and save formats remain at v1.1.18.

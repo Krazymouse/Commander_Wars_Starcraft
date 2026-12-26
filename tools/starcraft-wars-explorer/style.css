@@ -433,3 +433,34 @@ button:disabled:hover {
     font-size: 13px;
   }
 }
+.stormStage {
+  display: grid;
+  place-items: center;
+  min-height: min(448px, 65vw);
+  margin: 16px 0;
+  background: #0b0e14;
+  border-radius: 8px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.stormStage canvas {
+  max-width: 100%;
+  cursor: crosshair;
+}
+#stormFrames {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+#stormFrames button {
+  padding: 4px 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#stormFrames canvas {
+  display: block;
+  width: min(100%, 48px);
+  margin: auto;
+}
+.storm input {
+  accent-color: var(--mint);
+}

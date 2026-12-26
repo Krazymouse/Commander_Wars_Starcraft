@@ -240,7 +240,7 @@ var qaSteps = [
     [1, function()
     {
         qaAssert("Storm skips jumping Battlecruiser and hurts its adjacent Scout",
-            qaAt(13, 13).getHp() === 10 && qaAt(14, 13).getHp() === 8 &&
+            qaAt(13, 13).getHp() === 10 && qaAt(14, 13).getHp() === 7 &&
             qaAt(12, 15).getHasMoved() && SC_getEnergy(qaAt(12, 15)) === 100);
     }],
     [1, function() { qaAction("ACTION_FIRE", [10, 16], [10, 16], [11, 16]); }],
